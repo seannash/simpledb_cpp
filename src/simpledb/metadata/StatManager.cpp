@@ -41,7 +41,6 @@ void StatManager::refreshStats(simpledb::tx::Transaction& tx) {
         auto si = calculateStats(tblname, layout, tx);
         d_stats.emplace(tblname, si);
     }
-    tcat.close();
 }
 
 StatInfo StatManager::calculateStats(std::string tblname,
@@ -54,7 +53,6 @@ StatInfo StatManager::calculateStats(std::string tblname,
         numBlocks = ts.currentRid().blockNumber() + 1;
         numRecords++;
     }
-    ts.close();
     return StatInfo(numBlocks, numRecords);
 }
 

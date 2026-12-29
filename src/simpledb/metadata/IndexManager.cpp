@@ -28,7 +28,6 @@ void IndexManager::createIndex(std::string_view iname,
     ts.setString("indexname", iname);
     ts.setString("tablename", tname);
     ts.setString("fieldname", fname);
-    ts.close();
 }
 
 std::map<std::string, IndexInfo> IndexManager::getIndexInfo(std::string_view tname,
@@ -49,7 +48,6 @@ std::map<std::string, IndexInfo> IndexManager::getIndexInfo(std::string_view tna
             result.emplace(fieldname, indexInfo);
         }
     }
-    ts.close();
     return result;
 }
 

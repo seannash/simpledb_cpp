@@ -37,10 +37,8 @@ int IndexUpdatePlanner::executeInsert(const simpledb::parse::InsertData& data,
         if (ii != indexes.end()) {
             auto idx = ii->second.open();
             idx->insert(val, rid);
-            idx->close();
         }
     }
-    s->close();
     return 1;
 }
 
@@ -61,13 +59,11 @@ int IndexUpdatePlanner::executeDelete(const simpledb::parse::DeleteData& data,
             auto val = s->getVal(fldname);
             auto idx = ii.open();
             idx->deleteRow(val, rid);
-            idx->close();
         }
         // then delete the record
         s->deleteRecord();
         count++;
     }
-    s->close();
     return count;
 }
 
@@ -99,8 +95,6 @@ int IndexUpdatePlanner::executeModify(const simpledb::parse::ModifyData& data,
         }
         count++;
     }
-    if (idx) idx->close();
-    s->close();
     return count;
 }
 

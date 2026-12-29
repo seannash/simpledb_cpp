@@ -59,7 +59,6 @@ std::vector<TempTable> SortPlan::splitIntoRuns(simpledb::query::Scan& src) {
             currentscan = runs.back().open();
         }
     }
-    currentscan->close();
     return runs;
 }
 
@@ -99,9 +98,6 @@ TempTable SortPlan::mergeTwoRuns(const TempTable& t1, const TempTable& t2) {
             hasmore2 = copy(*src2, *dest);
         }
     }
-    dest->close();
-    src1->close();
-    src2->close();
     return result;
 }
 

@@ -55,7 +55,6 @@ void TableManager::createTable(std::string_view tableName,
         fcatScan.setInt("length", schema.getLength(field));
         fcatScan.setInt("offset", layout->offset(field));
     }
-    fcatScan.close();
 }
 
 
@@ -87,7 +86,6 @@ std::shared_ptr<const simpledb::record::Layout> TableManager::getLayout(
          schema.addField(field, type, length);
       }
    }
-   fcatScan.close();
    return std::make_shared<simpledb::record::Layout>(std::move(schema), std::move(offsets), size);
 }
 

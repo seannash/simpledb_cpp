@@ -22,7 +22,6 @@ int BasicUpdatePlanner::executeInsert(const parse::InsertData& data, tx::Transac
         auto val = *iter++;
         us->setVal(field, val);
     }
-    us->close();
     return 1;
 }
 
@@ -35,7 +34,6 @@ int BasicUpdatePlanner::executeDelete(const parse::DeleteData& data, tx::Transac
         us->deleteRecord();
         count++;
     }
-    us->close();
     return count;
 }
 
@@ -49,7 +47,6 @@ int BasicUpdatePlanner::executeModify(const parse::ModifyData& data, tx::Transac
         us->setVal(data.targetField(), val);
         count++;
     }
-    us->close();
     return count;
 }
 

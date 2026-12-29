@@ -35,7 +35,6 @@ void ViewManager::createView(std::string_view viewName,
     ts.insert();
     ts.setString("viewname", viewName);
     ts.setString("viewdef", vdef);
-    ts.close();
 }
 
 std::string ViewManager::getViewDef(std::string_view viewName,
@@ -49,7 +48,6 @@ std::string ViewManager::getViewDef(std::string_view viewName,
             break;
         }
     }
-    ts.close();
     return result;
 }
 

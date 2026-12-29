@@ -46,7 +46,6 @@ simpledb::file::BlockId BTPage::split(int splitpos, int flag)
     BTPage newpage(d_tx, newblk, d_layout);
     transferRecs(splitpos, newpage);
     newpage.setFlag(flag);
-    newpage.close();
     return newblk;
 }
 

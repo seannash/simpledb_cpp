@@ -38,7 +38,6 @@ BTreeIndex::BTreeIndex(simpledb::tx::Transaction& tx,
             ? simpledb::query::Constant(std::numeric_limits<int>::min())
             : simpledb::query::Constant("");
         node.insertDir(0, minval, 0);
-        node.close();
     }
 }
 
@@ -47,7 +46,7 @@ void BTreeIndex::beforeFirst(const simpledb::query::Constant& dataval)
     close();
     BTreeDir root{d_tx, d_rootblk, d_dirLayout};
     int blknum = root.search(dataval);
-    root.close();;
+    root.close();
     simpledb::file::BlockId leafblk{d_leaftbl, blknum};
     d_leaf = std::make_unique<BTreeLeaf>(d_tx, leafblk, d_leafLayout, dataval);
 }
@@ -75,7 +74,6 @@ void BTreeIndex::insert(const simpledb::query::Constant& key, const simpledb::re
     if (e2.has_value()) {
         root.makeNewRoot(e2.value());
     }
-    root.close();
 }
 
 void BTreeIndex::deleteRow(const simpledb::query::Constant& key, const simpledb::record::RID& rid)

@@ -59,8 +59,6 @@ simpledb::materialize::TempTable MultibufferProductPlan::copyRecordsFrom(std::sh
         }
     }
     
-    src->close();
-    dest->close();
     return tt;
 }
 

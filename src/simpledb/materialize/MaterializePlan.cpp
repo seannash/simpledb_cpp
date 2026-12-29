@@ -23,7 +23,6 @@ std::unique_ptr<simpledb::query::Scan> MaterializePlan::open() {
             dest->setVal(fldname, src->getVal(fldname));
         }
     }
-    src->close();
     dest->beforeFirst();
     return dest;
 }

@@ -4,6 +4,11 @@
 #include "simpledb/record/Layout.hpp"
 #include "simpledb/record/RecordPage.hpp"
 
+#include <cstdlib>
+#include <iostream>
+#include <stdexcept>
+#include <string>
+
 int main() {
     simpledb::server::SimpleDB db("testdb", 4096, 10);
     auto tx = db.newTx();
@@ -27,15 +32,15 @@ int main() {
             throw std::runtime_error("Slot is negative");
         }
         std::cout << "Inserting record at slot " << slot << std::endl;
-        int n = (int)(50 * rand());
+        int n = std::rand() % 51;  // 0 to 50
         rp.setInt(slot, "A", n);
-        //rp.setString(slot, "B", "Hello");
+        rp.setString(slot, "B", "rec" + std::to_string(n));
         std::cout << "Inserted record " << n << " at slot " << slot << std::endl;
         slot = rp.insertAfter(slot);
     }
 
     std::cout << "Will Delete records with a < 25" << std::endl;
-    slot = 0;
+    slot = rp.nextAfter(-1);
     int count = 0;
     while (rp.isSlotValid(slot)) {
         int a = rp.getInt(slot, "A");

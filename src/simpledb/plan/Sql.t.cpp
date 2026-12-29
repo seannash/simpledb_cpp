@@ -71,3 +71,11 @@ TEST_CASE("A view keeps the where clause of its definition", "[sql]") {
     CHECK(f.ints("select c from onex", "c") == std::vector<int>{1, 2});
     CHECK(f.ints("select c from onex where c = 2", "c") == std::vector<int>{2});
 }
+
+TEST_CASE("Negative integer constants can be stored and compared", "[sql]") {
+    Fixture f;
+    CHECK(f.update("insert into t (a, b, c) values (-5, 'neg', -7)") == 1);
+    CHECK(f.ints("select c from t where a = -5", "c") == std::vector<int>{-7});
+    CHECK(f.update("update t set c = -1 where a = -5") == 1);
+    CHECK(f.ints("select c from t where a = -5", "c") == std::vector<int>{-1});
+}

@@ -141,8 +141,9 @@ void Lexer::nextToken() {
         return;
     }
     
-    // Handle numbers
-    if (std::isdigit(c)) {
+    // Handle numbers; a minus sign directly before a digit starts a negative one
+    if (std::isdigit(static_cast<unsigned char>(c))
+        || (c == '-' && std::isdigit(d_stream.peek()))) {
         d_stream.unget();
         d_stream >> d_nval;
         d_ttype = TT_NUMBER;

@@ -55,3 +55,19 @@ TEST_CASE("Insert Statement") {
     REQUIRE(lexer.matchDelim(';'));
     lexer.eatDelim(';');
 }
+TEST_CASE("Negative integer constants") {
+    Lexer lexer("values (-5, 12, -0)");
+    lexer.eatKeyword("values");
+    lexer.eatDelim('(');
+    REQUIRE(lexer.matchIntConstant());
+    REQUIRE(lexer.eatIntConstant() == -5);
+    lexer.eatDelim(',');
+    REQUIRE(lexer.eatIntConstant() == 12);
+    lexer.eatDelim(',');
+    REQUIRE(lexer.eatIntConstant() == 0);
+    lexer.eatDelim(')');
+
+    // A minus sign that does not start a number is still not a token.
+    REQUIRE_THROWS_AS(Lexer("- 5"), BadSyntaxException);
+    REQUIRE_THROWS_AS(Lexer("-x"), BadSyntaxException);
+}

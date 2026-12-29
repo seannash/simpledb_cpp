@@ -32,3 +32,5 @@ target_link_libraries(parser_unit_tests
         Catch2::Catch2WithMain
 )
 
+
+add_test(NAME parser_unit_tests COMMAND parser_unit_tests)

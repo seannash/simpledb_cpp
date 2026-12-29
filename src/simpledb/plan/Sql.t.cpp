@@ -1,0 +1,55 @@
+#include "simpledb/plan/Planner.hpp"
+#include "simpledb/query/Scan.hpp"
+#include "simpledb/server/SimpleDB.hpp"
+#include "simpledb/testutil/TempDir.hpp"
+#include "simpledb/tx/Transaction.hpp"
+
+#include <catch2/catch_test_macros.hpp>
+
+#include <string>
+#include <vector>
+
+using namespace simpledb;
+
+namespace {
+
+// A database holding table t(a int, b varchar(9), c int) with four rows.
+class Fixture {
+public:
+    Fixture() : d_db(d_dir.path(), 400, 200), d_tx(d_db.newTx()) {
+        update("create table t (a int, b varchar(9), c int)");
+        update("insert into t (a, b, c) values (1, 'x', 1)");
+        update("insert into t (a, b, c) values (1, 'x', 2)");
+        update("insert into t (a, b, c) values (1, 'y', 2)");
+        update("insert into t (a, b, c) values (2, 'x', 2)");
+    }
+
+    int update(const std::string& sql) {
+        return d_db.planner()->executeUpdate(sql, d_tx);
+    }
+
+    // The values of an int column, in scan order.
+    std::vector<int> ints(const std::string& sql, const std::string& field) {
+        auto scan = d_db.planner()->createQueryPlan(sql, d_tx)->open();
+        std::vector<int> values;
+        while (values.size() < 1000 && scan->next()) {
+            values.push_back(scan->getInt(field));
+        }
+        scan->close();
+        return values;
+    }
+
+private:
+    testutil::TempDir d_dir;
+    server::SimpleDB d_db;
+    std::shared_ptr<tx::Transaction> d_tx;
+};
+
+} // namespace
+
+TEST_CASE("A predicate may join any number of terms with and", "[sql]") {
+    Fixture f;
+    CHECK(f.ints("select c from t where a = 1 and b = 'x'", "c") == std::vector<int>{1, 2});
+    CHECK(f.ints("select c from t where a = 1 and b = 'x' and c = 2", "c") == std::vector<int>{2});
+    CHECK(f.ints("select c from t where a = 1 and b = 'x' and c = 2 and a = 2", "c").empty());
+}

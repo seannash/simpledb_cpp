@@ -38,7 +38,7 @@ std::shared_ptr<simpledb::query::Predicate> Parser::parsePredicate() {
     auto pred = std::make_shared<simpledb::query::Predicate>(parseTerm());
     if (d_lex.matchKeyword("and")) {
         d_lex.eatKeyword("and");
-        pred->conjoinWith(std::make_shared<simpledb::query::Predicate>(parseTerm()));
+        pred->conjoinWith(parsePredicate());
     }
     return pred;
 }

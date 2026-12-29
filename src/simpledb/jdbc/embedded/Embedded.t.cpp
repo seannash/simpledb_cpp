@@ -58,3 +58,19 @@ TEST_CASE("Closing a connection commits its transaction", "[jdbc]") {
     CHECK(tx->getInt(blk, 0) == 42);
     tx->commit();
 }
+
+TEST_CASE("Columns are displayed one wider than their contents", "[jdbc]") {
+    testutil::TempDir dir;
+    simpledb::jdbc::embedded::EmbeddedDriver driver;
+    auto conn = driver.connect(dir.path(), {});
+    auto stmt = conn->createStatement();
+    stmt->executeUpdate("create table t (a int, b varchar(9), longname varchar(2))");
+
+    auto rs = stmt->executeQuery("select a, b, longname from t");
+    const auto& md = rs->getMetaData();
+    CHECK(md.getColumnDisplaySize(1) == 7);
+    CHECK(md.getColumnDisplaySize(2) == 10);
+    CHECK(md.getColumnDisplaySize(3) == 9);
+    rs->close();
+    conn->close();
+}

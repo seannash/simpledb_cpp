@@ -34,7 +34,7 @@ int EmbeddedMetadata::getColumnDisplaySize(int columnIndex) const {
     std::string fldname = getColumnName(columnIndex);
     auto fldtype = d_schema.getType(fldname);
     auto fldlength = (fldtype == ::jdbc::ColumnType::INT) ? 6 : d_schema.getLength(fldname);
-    return std::max((int)fldname.length(), fldlength);
+    return std::max((int)fldname.length(), fldlength) + 1;  // one space between columns
 }
 
 } // namespace simpledb::jdbc::embedded 

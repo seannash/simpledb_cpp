@@ -1,5 +1,6 @@
 #include "simpledb/materialize/GroupByPlan.hpp"
 #include "simpledb/materialize/GroupByScan.hpp"
+#include "simpledb/materialize/SortPlan.hpp"
 
 #include <algorithm>
 namespace simpledb::materialize {
@@ -8,7 +9,7 @@ GroupByPlan::GroupByPlan(std::shared_ptr<simpledb::tx::Transaction> tx,
                         std::shared_ptr<simpledb::plan::Plan> p,
                         std::vector<std::string> groupfields,
                         std::vector<std::shared_ptr<AggregateFn>> aggfns)
-    : d_plan(std::move(p))
+    : d_plan(std::make_shared<SortPlan>(std::move(p), groupfields, std::move(tx)))
     , d_groupfields(std::move(groupfields))
     , d_aggfns(std::move(aggfns))
 {

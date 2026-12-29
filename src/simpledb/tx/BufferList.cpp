@@ -26,7 +26,7 @@ void BufferList::unpin(const file::BlockId& blk) {
         if (pinIt != d_pins.end()) {
             d_pins.erase(pinIt);
         }
-        if (std::find(d_pins.begin(), d_pins.end(), blk) == d_pins.end()) {
+        if (!std::ranges::contains(d_pins, blk)) {
             d_buffers.erase(it);
         }
     }

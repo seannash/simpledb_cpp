@@ -10,7 +10,7 @@ ConcurrencyManager::~ConcurrencyManager() {
 }
 
 void ConcurrencyManager::sLock(const simpledb::file::BlockId& blk) {
-    if (d_locks.find(blk) == d_locks.end()) {
+    if (!d_locks.contains(blk)) {
         s_lockTable.sLock(blk);
         d_locks[blk] = "S";
     }

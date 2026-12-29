@@ -39,7 +39,7 @@ int GroupByPlan::recordsOutput() const {
 }
 
 int GroupByPlan::distinctValues(std::string_view field) const {
-    if (std::find(d_groupfields.begin(), d_groupfields.end(), field) != d_groupfields.end()) {
+    if (std::ranges::contains(d_groupfields, field)) {
         return d_plan->distinctValues(field);
     }
     return recordsOutput();

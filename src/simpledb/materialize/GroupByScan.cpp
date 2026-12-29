@@ -50,7 +50,7 @@ std::string GroupByScan::getString(std::string_view field) {
 }
 
 simpledb::query::Constant GroupByScan::getVal(std::string_view field) {
-    if (std::find(d_groupfields.begin(), d_groupfields.end(), field) != d_groupfields.end()) {
+    if (std::ranges::contains(d_groupfields, field)) {
         return d_groupval.getVal(std::string(field));
     }
     for (const auto& fn : d_aggfns) {
@@ -62,7 +62,7 @@ simpledb::query::Constant GroupByScan::getVal(std::string_view field) {
 }
 
 bool GroupByScan::hasField(std::string_view field) {
-    if (std::find(d_groupfields.begin(), d_groupfields.end(), field) != d_groupfields.end()) {
+    if (std::ranges::contains(d_groupfields, field)) {
         return true;
     }
     for (const auto& fn : d_aggfns) {

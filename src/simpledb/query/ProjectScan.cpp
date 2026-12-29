@@ -39,7 +39,7 @@ simpledb::query::Constant ProjectScan::getVal(std::string_view field) {
 }
 
 bool ProjectScan::hasField(std::string_view field) {
-    return std::find(d_fields.begin(), d_fields.end(), field) != d_fields.end();
+    return std::ranges::contains(d_fields, field);
 }
 
 void ProjectScan::close() {

@@ -68,7 +68,7 @@ bool Lexer::matchId() const {
     }
     std::string word = d_sval;
     std::transform(word.begin(), word.end(), word.begin(), ::tolower);
-    return d_keywords.find(word) == d_keywords.end();
+    return !d_keywords.contains(word);
 }
 
 void Lexer::eatDelim(char d) {

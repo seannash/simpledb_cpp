@@ -39,7 +39,7 @@ std::span<const std::string> Schema::fields() const {
 }
 
 bool Schema::hasField(std::string_view name) const {
-    return d_info.find(std::string(name)) != d_info.end();
+    return d_info.contains(std::string(name));
 }
 
 ::jdbc::ColumnType Schema::getType(std::string_view name) const {

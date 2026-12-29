@@ -82,7 +82,7 @@ void RecoveryManager::doRecover() {
             return;
         if (rec->op() == LogRecord::COMMIT || rec->op() == LogRecord::ROLLBACK) {
             finnishedTxs.push_back(rec->txnum());
-        } else if (std::find(finnishedTxs.begin(), finnishedTxs.end(), rec->txnum()) == finnishedTxs.end()) {
+        } else if (!std::ranges::contains(finnishedTxs, rec->txnum())) {
             rec->undo(*d_tx);
         }
     }

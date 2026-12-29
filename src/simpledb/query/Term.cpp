@@ -49,7 +49,7 @@ Constant Term::equatesWithConstant(std::string_view field) const {
     if (d_rhs->isFieldName() && d_rhs->asFieldName() == field && !d_lhs->isFieldName()) {
         return d_lhs->asConstant();
     }
-    throw std::runtime_error("Term does not equate field with constant");
+    return Constant();  // null: the term does not equate the field with a constant
 }
 
 std::string Term::equatesWithField(std::string_view field) const {
@@ -59,7 +59,7 @@ std::string Term::equatesWithField(std::string_view field) const {
     if (d_rhs->isFieldName() && d_rhs->asFieldName() == field && d_lhs->isFieldName()) {
         return d_lhs->asFieldName();
     }
-    return ""; // TODO How to represent null?
+    return "";  // empty: the term does not equate the field with another field
 }
 
 std::string Term::toString() const {

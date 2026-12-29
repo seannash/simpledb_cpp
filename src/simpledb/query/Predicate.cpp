@@ -76,9 +76,9 @@ Constant Predicate::equatesWithConstant(std::string_view field) const {
 
 Constant Predicate::equatesWithField(std::string_view field) const {
     for (const auto& term : d_terms) {
-        Constant c = term->equatesWithField(field);
-        if (!c.isNull()) {
-            return c;
+        std::string other = term->equatesWithField(field);
+        if (!other.empty()) {
+            return Constant(other);
         }
     }
     return Constant();

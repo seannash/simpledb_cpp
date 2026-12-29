@@ -24,6 +24,7 @@ target_link_libraries(simpledb_query
 
 add_executable(query_unit_tests
     Constant.t.cpp
+    Predicate.t.cpp
 )
 target_include_directories(query_unit_tests
     PUBLIC
@@ -32,7 +33,7 @@ target_include_directories(query_unit_tests
 )
 target_link_libraries(query_unit_tests
     PUBLIC
-        simpledb_query
+        simpledb
         Catch2::Catch2WithMain
 )
 

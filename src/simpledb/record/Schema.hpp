@@ -17,7 +17,7 @@ public:
     void addField(std::string_view name, ::jdbc::ColumnType type, int length);
     void addIntField(std::string_view name);
     void addStringField(std::string_view name, int length);
-    void add(std::string_view name, Schema schema);
+    void add(std::string_view name, const Schema& schema);
     void addAll(const Schema& schema);
 
     std::span<const std::string> fields() const;

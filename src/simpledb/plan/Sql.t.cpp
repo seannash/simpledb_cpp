@@ -25,12 +25,12 @@ public:
     }
 
     int update(const std::string& sql) {
-        return d_db.planner()->executeUpdate(sql, d_tx);
+        return d_db.planner()->executeUpdate(sql, *d_tx);
     }
 
     // The values of an int column, in scan order.
     std::vector<int> ints(const std::string& sql, const std::string& field) {
-        auto scan = d_db.planner()->createQueryPlan(sql, d_tx)->open();
+        auto scan = d_db.planner()->createQueryPlan(sql, *d_tx)->open();
         std::vector<int> values;
         while (values.size() < 1000 && scan->next()) {
             values.push_back(scan->getInt(field));
@@ -42,7 +42,7 @@ public:
 private:
     testutil::TempDir d_dir;
     server::SimpleDB d_db;
-    std::shared_ptr<tx::Transaction> d_tx;
+    std::unique_ptr<tx::Transaction> d_tx;
 };
 
 } // namespace

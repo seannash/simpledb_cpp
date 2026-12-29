@@ -2,7 +2,7 @@
 
 namespace simpledb::plan {
 
-TablePlan::TablePlan(std::shared_ptr<simpledb::tx::Transaction> tx, std::string_view tableName, std::shared_ptr<simpledb::metadata::MetadataManager> metadataManager)
+TablePlan::TablePlan(simpledb::tx::Transaction& tx, std::string_view tableName, std::shared_ptr<simpledb::metadata::MetadataManager> metadataManager)
     : d_tx(tx)
     , d_tableName(tableName)
     , d_layout(metadataManager->getLayout(tableName, tx))
@@ -12,8 +12,8 @@ TablePlan::TablePlan(std::shared_ptr<simpledb::tx::Transaction> tx, std::string_
 
 TablePlan::~TablePlan() = default;
 
-std::shared_ptr<simpledb::query::Scan> TablePlan::open() {
-    return std::make_shared<simpledb::record::TableScan>(d_tx, d_tableName, d_layout);
+std::unique_ptr<simpledb::query::Scan> TablePlan::open() {
+    return std::make_unique<simpledb::record::TableScan>(d_tx, d_tableName, d_layout);
 }
 
 int TablePlan::blocksAccessed() const {

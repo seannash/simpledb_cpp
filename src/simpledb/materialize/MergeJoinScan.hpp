@@ -13,8 +13,8 @@ namespace simpledb::materialize {
 class MergeJoinScan : public simpledb::query::Scan {
 public:
 
-    MergeJoinScan(std::shared_ptr<simpledb::query::Scan> s1,
-                 std::shared_ptr<SortScan> s2,
+    MergeJoinScan(std::unique_ptr<simpledb::query::Scan> s1,
+                 std::unique_ptr<SortScan> s2,
                  std::string fldname1,
                  std::string fldname2);
 
@@ -28,8 +28,8 @@ public:
     bool hasField(std::string_view field) override;
 
 private:
-    std::shared_ptr<simpledb::query::Scan> d_s1;
-    std::shared_ptr<SortScan> d_s2;
+    std::unique_ptr<simpledb::query::Scan> d_s1;
+    std::unique_ptr<SortScan> d_s2;
     std::string d_fldname1;
     std::string d_fldname2;
     simpledb::query::Constant d_joinval;

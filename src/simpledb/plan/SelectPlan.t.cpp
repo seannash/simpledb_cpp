@@ -23,14 +23,14 @@ TEST_CASE("Equated fields share the smaller distinct value estimate", "[plan]") 
         server::SimpleDB db(dir.path(), 400, 200);
         auto tx = db.newTx();
         auto planner = db.planner();
-        planner->executeUpdate("create table small (" + few + " int)", tx);
-        planner->executeUpdate("create table large (" + many + " int, other int)", tx);
+        planner->executeUpdate("create table small (" + few + " int)", *tx);
+        planner->executeUpdate("create table large (" + many + " int, other int)", *tx);
         for (int i = 0; i < 3; i++) {
-            planner->executeUpdate("insert into small (" + few + ") values (" + std::to_string(i) + ")", tx);
+            planner->executeUpdate("insert into small (" + few + ") values (" + std::to_string(i) + ")", *tx);
         }
         for (int i = 0; i < 30; i++) {
             planner->executeUpdate("insert into large (" + many + ", other) values ("
-                                   + std::to_string(i) + ", 0)", tx);
+                                   + std::to_string(i) + ", 0)", *tx);
         }
         tx->commit();
     }
@@ -39,8 +39,8 @@ TEST_CASE("Equated fields share the smaller distinct value estimate", "[plan]") 
     server::SimpleDB db(dir.path(), 400, 200);
     auto tx = db.newTx();
     auto mdm = db.metadataManager();
-    auto small = std::make_shared<plan::TablePlan>(tx, "small", mdm);
-    auto large = std::make_shared<plan::TablePlan>(tx, "large", mdm);
+    auto small = std::make_shared<plan::TablePlan>(*tx, "small", mdm);
+    auto large = std::make_shared<plan::TablePlan>(*tx, "large", mdm);
     REQUIRE(small->distinctValues(few) < large->distinctValues(many));
 
     auto product = std::make_shared<plan::ProductPlan>(small, large);
@@ -57,15 +57,15 @@ TEST_CASE("Terms on constants alone keep every record or none", "[plan]") {
     {
         server::SimpleDB db(dir.path(), 400, 200);
         auto tx = db.newTx();
-        db.planner()->executeUpdate("create table t (a int)", tx);
+        db.planner()->executeUpdate("create table t (a int)", *tx);
         for (int i = 0; i < 30; i++) {
-            db.planner()->executeUpdate("insert into t (a) values (" + std::to_string(i) + ")", tx);
+            db.planner()->executeUpdate("insert into t (a) values (" + std::to_string(i) + ")", *tx);
         }
         tx->commit();
     }
     server::SimpleDB db(dir.path(), 400, 200);
     auto tx = db.newTx();
-    auto table = std::make_shared<plan::TablePlan>(tx, "t", db.metadataManager());
+    auto table = std::make_shared<plan::TablePlan>(*tx, "t", db.metadataManager());
     auto estimate = [&](const std::string& predicate) {
         parse::Parser parser(predicate);
         return plan::SelectPlan(table, parser.parsePredicate()).recordsOutput();

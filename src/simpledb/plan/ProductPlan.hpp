@@ -15,11 +15,11 @@ public:
     ProductPlan(std::shared_ptr<Plan> p1, std::shared_ptr<Plan> p2);
     ~ProductPlan();
 
-    std::shared_ptr<query::Scan> open() override;
+    std::unique_ptr<query::Scan> open() override;
     int blocksAccessed() const override;
     int recordsOutput() const override;
     int distinctValues(std::string_view field) const override;
-    record::Schema& schema() const override;
+    const record::Schema& schema() const override;
 
 private:
     std::shared_ptr<Plan> d_plan1;

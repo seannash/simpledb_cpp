@@ -4,8 +4,8 @@
 
 namespace simpledb::metadata {
 
-StatManager::StatManager(std::shared_ptr<simpledb::metadata::TableManager> tblManager,
-                        std::shared_ptr<simpledb::tx::Transaction> tx)
+StatManager::StatManager(simpledb::metadata::TableManager& tblManager,
+                        simpledb::tx::Transaction& tx)
 : d_mutex()
 , d_tblManager(tblManager)
 , d_stats()
@@ -14,8 +14,8 @@ StatManager::StatManager(std::shared_ptr<simpledb::metadata::TableManager> tblMa
 }
 
 StatInfo StatManager::getStatInfo(std::string tblname,
-                              std::shared_ptr<simpledb::record::Layout> layout,
-                              std::shared_ptr<simpledb::tx::Transaction> tx) {
+                              std::shared_ptr<const simpledb::record::Layout> layout,
+                              simpledb::tx::Transaction& tx) {
     std::lock_guard<std::mutex> lock(d_mutex);
     d_numCalls++;
     if (d_numCalls > 100) {
@@ -30,14 +30,14 @@ StatInfo StatManager::getStatInfo(std::string tblname,
     return it->second;
 }
 
-void StatManager::refreshStats(std::shared_ptr<simpledb::tx::Transaction> tx) {
+void StatManager::refreshStats(simpledb::tx::Transaction& tx) {
     d_stats.clear();
     d_numCalls = 0;
-    auto tcatLayout = d_tblManager->getLayout("tblcat", tx);
+    auto tcatLayout = d_tblManager.getLayout("tblcat", tx);
     simpledb::record::TableScan tcat(tx, "tblcat", tcatLayout);
     while (tcat.next()) {
         std::string tblname = tcat.getString("tblname");
-        auto layout = d_tblManager->getLayout(tblname, tx);
+        auto layout = d_tblManager.getLayout(tblname, tx);
         auto si = calculateStats(tblname, layout, tx);
         d_stats.emplace(tblname, si);
     }
@@ -45,8 +45,8 @@ void StatManager::refreshStats(std::shared_ptr<simpledb::tx::Transaction> tx) {
 }
 
 StatInfo StatManager::calculateStats(std::string tblname,
-                                      std::shared_ptr<simpledb::record::Layout> layout,
-                                      std::shared_ptr<simpledb::tx::Transaction> tx) {
+                                      std::shared_ptr<const simpledb::record::Layout> layout,
+                                      simpledb::tx::Transaction& tx) {
     int numBlocks = 0;
     int numRecords = 0;
     simpledb::record::TableScan ts(tx, tblname, layout);

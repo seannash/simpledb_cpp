@@ -12,8 +12,8 @@ namespace simpledb::index::query {
 class IndexSelectScan : public simpledb::query::Scan {
 public:
 
-    IndexSelectScan(std::shared_ptr<simpledb::record::TableScan> ts,
-                   std::shared_ptr<simpledb::index::Index> idx,
+    IndexSelectScan(std::unique_ptr<simpledb::record::TableScan> ts,
+                   std::unique_ptr<simpledb::index::Index> idx,
                    const simpledb::query::Constant& val);
 
     void beforeFirst() override;
@@ -25,8 +25,8 @@ public:
     void close() override;
 
 private:
-    std::shared_ptr<simpledb::record::TableScan> d_ts;
-    std::shared_ptr<simpledb::index::Index> d_idx;
+    std::unique_ptr<simpledb::record::TableScan> d_ts;
+    std::unique_ptr<simpledb::index::Index> d_idx;
     simpledb::query::Constant d_val;
 };
 

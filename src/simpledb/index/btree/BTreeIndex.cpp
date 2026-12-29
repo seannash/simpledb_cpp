@@ -7,10 +7,10 @@
 
 namespace simpledb::index::btree {
 
-BTreeIndex::BTreeIndex(std::shared_ptr<simpledb::tx::Transaction> tx,
+BTreeIndex::BTreeIndex(simpledb::tx::Transaction& tx,
                        const std::string& idxname,
-                       std::shared_ptr<simpledb::record::Layout> leafLayout)
-    : d_tx(std::move(tx))
+                       std::shared_ptr<const simpledb::record::Layout> leafLayout)
+    : d_tx(tx)
     , d_dirLayout(nullptr)
     , d_leafLayout(leafLayout)
     , d_leaftbl(idxname + "leaf")
@@ -19,8 +19,8 @@ BTreeIndex::BTreeIndex(std::shared_ptr<simpledb::tx::Transaction> tx,
     , d_rootblk(simpledb::file::BlockId(idxname + "dir", 0))
 {
     
-    if (d_tx->size(d_leaftbl) == 0) {
-        auto blk = d_tx->append(d_leaftbl);
+    if (d_tx.size(d_leaftbl) == 0) {
+        auto blk = d_tx.append(d_leaftbl);
         BTPage node{d_tx, blk, d_leafLayout};
         node.format(blk, -1);
     }
@@ -29,8 +29,8 @@ BTreeIndex::BTreeIndex(std::shared_ptr<simpledb::tx::Transaction> tx,
     dirsch.add("dataval", d_leafLayout->schema());
     std::string dirtbl = idxname + "dir";
     d_dirLayout = std::make_shared<simpledb::record::Layout>(dirsch);
-    if (d_tx->size(dirtbl) == 0) {
-        d_tx->append(dirtbl);
+    if (d_tx.size(dirtbl) == 0) {
+        d_tx.append(dirtbl);
         BTPage node{d_tx, d_rootblk, d_dirLayout};
         node.format(d_rootblk, 0);
         auto fldtype = dirsch.getType("dataval");

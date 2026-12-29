@@ -13,16 +13,16 @@ public:
            std::unordered_map<std::string, int> offsets,
            int slotSize);
 
-    int slotSize();
-    int offset(std::string_view field);
-    Schema& schema();
+    int slotSize() const;
+    int offset(std::string_view field) const;
+    const Schema& schema() const;
     
 private:
     Schema d_schema;
     std::unordered_map<std::string, int> d_offsets;
     int d_slotSize;
 
-    int lengthInBytes(std::string_view field);
+    int lengthInBytes(std::string_view field) const;
 };
 
 } // namespace simpledb::record

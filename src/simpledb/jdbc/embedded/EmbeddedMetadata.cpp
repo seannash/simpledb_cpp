@@ -6,8 +6,8 @@
 
 namespace simpledb::jdbc::embedded {
 
-EmbeddedMetadata::EmbeddedMetadata(const record::Schema schema)
-    : d_schema(schema) {
+EmbeddedMetadata::EmbeddedMetadata(record::Schema schema)
+    : d_schema(std::move(schema)) {
 }
 
 std::size_t EmbeddedMetadata::getColumnCount() const {

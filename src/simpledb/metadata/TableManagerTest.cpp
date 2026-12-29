@@ -7,16 +7,16 @@
 int main() {
     simpledb::server::SimpleDB simpledb("tblmgrtest", 400, 8);
     auto tx = simpledb.newTx();
-    simpledb::metadata::TableManager tm(true, tx);
+    simpledb::metadata::TableManager tm(true, *tx);
 
-    auto sch = std::make_shared<simpledb::record::Schema>();
-    sch->addIntField("A");
-    sch->addStringField("B", 9);
-    tm.createTable("MyTable", sch, tx);
+    simpledb::record::Schema sch;
+    sch.addIntField("A");
+    sch.addStringField("B", 9);
+    tm.createTable("MyTable", sch, *tx);
     tx->commit();
 
     //auto layout = std::make_shared<simpledb::record::Layout>(*sch);
-    auto layout = tm.getLayout("MyTable", tx);
+    auto layout = tm.getLayout("MyTable", *tx);
     int size = layout->slotSize();
     auto& sch2 = layout->schema();
     

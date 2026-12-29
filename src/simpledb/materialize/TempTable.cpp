@@ -9,22 +9,22 @@ namespace simpledb::materialize {
 std::mutex TempTable::s_mutex;
 static int nextTableNum = 0;
 
-TempTable::TempTable(std::shared_ptr<simpledb::tx::Transaction> tx, 
-                    std::shared_ptr<simpledb::record::Schema> schema)
-: d_tx(std::move(tx))
+TempTable::TempTable(simpledb::tx::Transaction& tx, 
+                    const simpledb::record::Schema& schema)
+: d_tx(tx)
 , d_tblname(nextTableName())
-, d_layout(std::make_shared<simpledb::record::Layout>(*schema))
+, d_layout(std::make_shared<const simpledb::record::Layout>(schema))
 {}
 
-std::shared_ptr<simpledb::record::TableScan> TempTable::open() const {
-    return std::make_shared<simpledb::record::TableScan>(d_tx, d_tblname, d_layout);
+std::unique_ptr<simpledb::record::TableScan> TempTable::open() const {
+    return std::make_unique<simpledb::record::TableScan>(d_tx, d_tblname, d_layout);
 }
 
 std::string_view TempTable::tableName() const {
     return d_tblname;
 }
 
-std::shared_ptr<simpledb::record::Layout> TempTable::getLayout() const {
+std::shared_ptr<const simpledb::record::Layout> TempTable::getLayout() const {
     return d_layout;
 }
 

@@ -19,14 +19,14 @@ TEST_CASE("B-tree index finds every row after its pages split", "[btree]") {
     server::SimpleDB db(dir.path(), 400, 1000);  // small blocks split often
     auto tx = db.newTx();
     auto planner = db.planner();
-    planner->executeUpdate("create table t (a int)", tx);
-    planner->executeUpdate("create index ia on t (a)", tx);
+    planner->executeUpdate("create table t (a int)", *tx);
+    planner->executeUpdate("create index ia on t (a)", *tx);
     for (int i = 0; i < ROWS; i++) {
         int key = (i * 7) % ROWS;  // visits every key, out of order
-        planner->executeUpdate("insert into t (a) values (" + std::to_string(key) + ")", tx);
+        planner->executeUpdate("insert into t (a) values (" + std::to_string(key) + ")", *tx);
     }
 
-    auto idx = db.metadataManager()->getIndexInfo("t", tx).at("a").open();
+    auto idx = db.metadataManager()->getIndexInfo("t", *tx).at("a").open();
     int found = 0;
     for (int i = 0; i < ROWS; i++) {
         idx->beforeFirst(query::Constant(i));
@@ -55,7 +55,7 @@ TEST_CASE("IndexInfo estimates the cost of a B-tree search", "[btree]") {
     record::Schema schema;
     schema.addIntField("a");
     // 400-byte blocks hold 25 index records of 16 bytes: 2500 records, 100 blocks.
-    metadata::IndexInfo info("ia", "a", std::make_shared<record::Schema>(schema), tx,
+    metadata::IndexInfo info("ia", "a", schema, *tx,
                              metadata::StatInfo(50, 2500));
     CHECK(info.blocksAccessed() == 2);
     tx->commit();

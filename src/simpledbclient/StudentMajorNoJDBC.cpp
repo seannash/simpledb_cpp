@@ -20,7 +20,7 @@ int main() {
         std::string qry = "select SName, DName "
                 "from DEPT, STUDENT "
                 "where MajorId = DId";
-        auto p = planner->createQueryPlan(qry, tx);
+        auto p = planner->createQueryPlan(qry, *tx);
         
         // analogous to the result set
         auto s = p->open();

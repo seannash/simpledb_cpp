@@ -12,7 +12,7 @@ namespace simpledb::materialize {
 
 class GroupByScan : public simpledb::query::Scan {
 public:
-    GroupByScan(std::shared_ptr<simpledb::query::Scan> s,
+    GroupByScan(std::unique_ptr<simpledb::query::Scan> s,
                 std::vector<std::string> groupfields,
                 std::vector<std::shared_ptr<AggregateFn>> aggfns);
 
@@ -25,7 +25,7 @@ public:
     void close() override;
 
 private:
-    std::shared_ptr<simpledb::query::Scan> d_scan;
+    std::unique_ptr<simpledb::query::Scan> d_scan;
     std::vector<std::string> d_groupfields;
     std::vector<std::shared_ptr<AggregateFn>> d_aggfns;
     GroupValue d_groupval;

@@ -3,7 +3,7 @@
 
 namespace simpledb::materialize {
 
-SortScan::SortScan(std::vector<std::shared_ptr<TempTable>> runs,
+SortScan::SortScan(const std::vector<TempTable>& runs,
                   RecordComparator comp)
 : d_s1(nullptr)
 , d_s2(nullptr)
@@ -13,10 +13,10 @@ SortScan::SortScan(std::vector<std::shared_ptr<TempTable>> runs,
 , d_hasmore2(false)
 , d_savedpositions(2)
 {
-    d_s1 = std::dynamic_pointer_cast<simpledb::query::UpdateScan>(runs.at(0)->open());
+    d_s1 = runs.at(0).open();
     d_hasmore1 = d_s1->next();
     if (runs.size() > 1) {
-        d_s2 = std::dynamic_pointer_cast<simpledb::query::UpdateScan>(runs.at(1)->open());
+        d_s2 = runs.at(1).open();
         d_hasmore2 = d_s2->next();
     }
 }
@@ -33,7 +33,7 @@ void SortScan::beforeFirst() {
 
 bool SortScan::next() {
     // No current scan means both runs are already on their first record.
-    if (d_currentscan && d_currentscan == d_s1) {
+    if (d_currentscan && d_currentscan == d_s1.get()) {
         d_hasmore1 = d_s1->next();
     } else if (d_currentscan) {
         d_hasmore2 = d_s2->next();
@@ -43,14 +43,14 @@ bool SortScan::next() {
         return false;
     } else if (d_hasmore1 && d_hasmore2) {
         if (d_comp.compare(*d_s1, *d_s2) < 0) {
-            d_currentscan = d_s1;
+            d_currentscan = d_s1.get();
         } else {
-            d_currentscan = d_s2;
+            d_currentscan = d_s2.get();
         }
     } else if (d_hasmore1) {
-        d_currentscan = d_s1;
+        d_currentscan = d_s1.get();
     } else {
-        d_currentscan = d_s2;
+        d_currentscan = d_s2.get();
     }
     return true;
 }

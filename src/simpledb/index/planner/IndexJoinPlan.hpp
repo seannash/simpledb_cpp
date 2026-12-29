@@ -15,11 +15,11 @@ public:
 
     IndexJoinPlan(std::shared_ptr<simpledb::plan::Plan> p1,
                   std::shared_ptr<simpledb::plan::Plan> p2,
-                  std::shared_ptr<simpledb::metadata::IndexInfo> ii,
+                  simpledb::metadata::IndexInfo ii,
                   std::string joinfield);
 
 
-    std::shared_ptr<simpledb::query::Scan> open() override;
+    std::unique_ptr<simpledb::query::Scan> open() override;
     int blocksAccessed() const override;
     int recordsOutput() const override;
     int distinctValues(std::string_view fldname) const override;
@@ -28,7 +28,7 @@ public:
 private:
     std::shared_ptr<simpledb::plan::Plan> d_p1;
     std::shared_ptr<simpledb::plan::Plan> d_p2;
-    std::shared_ptr<simpledb::metadata::IndexInfo> d_ii;
+    simpledb::metadata::IndexInfo d_ii;
     std::string d_joinfield;
     simpledb::record::Schema d_sch;
 };

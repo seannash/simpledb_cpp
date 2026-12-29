@@ -12,8 +12,11 @@ HeuristicQueryPlanner::HeuristicQueryPlanner(
 
 std::shared_ptr<simpledb::plan::Plan> HeuristicQueryPlanner::createPlan(
       const simpledb::parse::QueryData& data,
-      std::shared_ptr<simpledb::tx::Transaction> tx) {
+      simpledb::tx::Transaction& tx) {
     
+    // A plan that failed half way may have left planners for another transaction.
+    d_tableplanners.clear();
+
     // Step 1: Create a TablePlanner object for each mentioned table
     // FIXME: Should predicate be a pointer?
     for (const auto& tblname : data.tableList()) {

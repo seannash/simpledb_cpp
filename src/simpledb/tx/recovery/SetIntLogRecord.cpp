@@ -1,4 +1,5 @@
 #include "simpledb/tx/recovery/SetIntLogRecord.hpp"
+#include "simpledb/tx/PinnedPage.hpp"
 #include <stdexcept>
 #include <sstream>
 #include <span>
@@ -48,9 +49,8 @@ int SetIntLogRecord::txnum() const {
 }
 
 void SetIntLogRecord::undo(Transaction& tx) {
-    tx.pin(d_blk);
+    PinnedPage page(tx, d_blk);
     tx.setInt(d_blk, d_offset, d_val, false); // Do not log this
-    tx.unpin(d_blk);
 }
 
 std::string SetIntLogRecord::toString() const {

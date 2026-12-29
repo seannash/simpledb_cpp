@@ -15,14 +15,14 @@ int main() {
     simpledb::record::Schema sch{};
     sch.addIntField("A");
     sch.addStringField("B", 9);
-    simpledb::record::Layout layout{sch};
+    auto layout = std::make_shared<const simpledb::record::Layout>(sch);
     for (const auto& field : sch.fields()) {
-        int offset = layout.offset(field);
+        int offset = layout->offset(field);
         std::cout << "offset of " << field << " is " << offset << std::endl;
     }
     auto blk = tx->append("testfile");
     tx->pin(blk);
-    simpledb::record::RecordPage rp{tx, blk, layout};
+    simpledb::record::RecordPage rp{*tx, blk, layout};
     rp.format();
 
     std::cout << "Filling the page with random records..." << std::endl;

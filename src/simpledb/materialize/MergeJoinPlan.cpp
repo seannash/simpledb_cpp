@@ -5,7 +5,7 @@
 
 namespace simpledb::materialize {
 
-MergeJoinPlan::MergeJoinPlan(std::shared_ptr<simpledb::tx::Transaction> tx,
+MergeJoinPlan::MergeJoinPlan(simpledb::tx::Transaction& tx,
                            std::shared_ptr<simpledb::plan::Plan> p1,
                            std::shared_ptr<simpledb::plan::Plan> p2,
                            std::string fldname1,
@@ -21,10 +21,10 @@ MergeJoinPlan::MergeJoinPlan(std::shared_ptr<simpledb::tx::Transaction> tx,
     d_sch.addAll(d_p2->schema());
 }
 
-std::shared_ptr<simpledb::query::Scan> MergeJoinPlan::open() {
+std::unique_ptr<simpledb::query::Scan> MergeJoinPlan::open() {
     auto s1 = d_p1->open();
-    auto s2 = std::dynamic_pointer_cast<SortScan>(d_p2->open());
-    return std::make_shared<MergeJoinScan>(std::move(s1), std::move(s2), d_fldname1, d_fldname2);
+    auto s2 = simpledb::query::scanCast<SortScan>(d_p2->open());
+    return std::make_unique<MergeJoinScan>(std::move(s1), std::move(s2), d_fldname1, d_fldname2);
 }
 
 int MergeJoinPlan::blocksAccessed() const {

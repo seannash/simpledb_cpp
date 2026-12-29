@@ -16,12 +16,12 @@ public:
     ProjectPlan(std::shared_ptr<Plan> p, std::vector<std::string> fieldList);
     ~ProjectPlan() override;
 
-    std::shared_ptr<query::Scan> open() override;
+    std::unique_ptr<query::Scan> open() override;
 
     int blocksAccessed() const override;
     int recordsOutput() const override;
     int distinctValues(std::string_view field) const override;
-    record::Schema& schema() const override;
+    const record::Schema& schema() const override;
 
 private:
     std::shared_ptr<Plan> d_plan;

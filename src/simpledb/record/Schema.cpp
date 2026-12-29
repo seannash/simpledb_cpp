@@ -22,7 +22,7 @@ void Schema::addStringField(std::string_view name, int length) {
     addField(name, ::jdbc::ColumnType::STRING, length);
 }
 
-void Schema::add(std::string_view name, Schema schema) {
+void Schema::add(std::string_view name, const Schema& schema) {
     auto type = schema.getType(name);
     auto length = schema.getLength(name);
     addField(name, type, length);

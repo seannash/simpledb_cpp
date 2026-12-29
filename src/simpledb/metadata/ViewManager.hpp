@@ -12,14 +12,14 @@ namespace simpledb::metadata {
 
 class ViewManager {
 public:
-    ViewManager(bool isNew, std::shared_ptr<simpledb::metadata::TableManager> tblManager, std::shared_ptr<simpledb::tx::Transaction> tx);
+    ViewManager(bool isNew, simpledb::metadata::TableManager& tblManager, simpledb::tx::Transaction& tx);
     ~ViewManager() = default;
     
-    void createView(std::string_view viewName, std::string_view vdef, std::shared_ptr<simpledb::tx::Transaction> tx);
-    std::string getViewDef(std::string_view viewName, std::shared_ptr<simpledb::tx::Transaction> tx);
+    void createView(std::string_view viewName, std::string_view vdef, simpledb::tx::Transaction& tx);
+    std::string getViewDef(std::string_view viewName, simpledb::tx::Transaction& tx);
 
 private:
-    std::shared_ptr<simpledb::metadata::TableManager> d_tblManager;
+    simpledb::metadata::TableManager& d_tblManager;
        
 };
 

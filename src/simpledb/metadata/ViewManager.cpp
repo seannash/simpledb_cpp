@@ -15,22 +15,22 @@ const int MAX_VIEW_DEF = 100;
 }
 
 ViewManager::ViewManager(bool isNew, 
-                        std::shared_ptr<simpledb::metadata::TableManager> tblManager,
-                        std::shared_ptr<simpledb::tx::Transaction> tx)
+                        simpledb::metadata::TableManager& tblManager,
+                        simpledb::tx::Transaction& tx)
 : d_tblManager(tblManager)
 {
     if (isNew) {
-        auto schema = std::make_shared<simpledb::record::Schema>();
-        schema->addField("viewname", ::jdbc::ColumnType::STRING, TableManager::MAX_NAME_LEN);
-        schema->addField("viewdef", ::jdbc::ColumnType::STRING, MAX_VIEW_DEF);
-        d_tblManager->createTable("viewcat", schema, tx);
+        simpledb::record::Schema schema;
+        schema.addField("viewname", ::jdbc::ColumnType::STRING, TableManager::MAX_NAME_LEN);
+        schema.addField("viewdef", ::jdbc::ColumnType::STRING, MAX_VIEW_DEF);
+        d_tblManager.createTable("viewcat", schema, tx);
     }
 }
 
 void ViewManager::createView(std::string_view viewName, 
                             std::string_view vdef,
-                            std::shared_ptr<simpledb::tx::Transaction> tx) {
-    auto layout = d_tblManager->getLayout("viewcat", tx);
+                            simpledb::tx::Transaction& tx) {
+    auto layout = d_tblManager.getLayout("viewcat", tx);
     simpledb::record::TableScan ts(tx, "viewcat", layout);
     ts.insert();
     ts.setString("viewname", viewName);
@@ -39,9 +39,9 @@ void ViewManager::createView(std::string_view viewName,
 }
 
 std::string ViewManager::getViewDef(std::string_view viewName,
-                                    std::shared_ptr<simpledb::tx::Transaction> tx) {
+                                    simpledb::tx::Transaction& tx) {
     std::string result;
-    auto layout = d_tblManager->getLayout("viewcat", tx);
+    auto layout = d_tblManager.getLayout("viewcat", tx);
     simpledb::record::TableScan ts(tx, "viewcat", layout);
     while (ts.next()) {
         if (ts.getString("viewname") == viewName) {

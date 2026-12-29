@@ -17,9 +17,9 @@ namespace simpledb::index::btree {
 class BTreeLeaf {
 public:
 
-    BTreeLeaf(std::shared_ptr<simpledb::tx::Transaction> tx,
+    BTreeLeaf(simpledb::tx::Transaction& tx,
               simpledb::file::BlockId blk,
-              std::shared_ptr<simpledb::record::Layout> layout,
+              std::shared_ptr<const simpledb::record::Layout> layout,
               simpledb::query::Constant searchkey);
 
 
@@ -32,8 +32,8 @@ public:
     std::optional<DirEntry> insert(const simpledb::record::RID& datarid);
 
 private:
-    std::shared_ptr<simpledb::tx::Transaction> d_tx;
-    std::shared_ptr<simpledb::record::Layout> d_layout;
+    simpledb::tx::Transaction& d_tx;
+    std::shared_ptr<const simpledb::record::Layout> d_layout;
     simpledb::query::Constant d_searchkey;
     std::unique_ptr<BTPage> d_contents;
     int d_currentslot;

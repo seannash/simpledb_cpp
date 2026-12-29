@@ -3,7 +3,9 @@
 #include "simpledb/query/Constant.hpp"
 
 #include <string>
-#include <any>
+#include <memory>
+#include <stdexcept>
+#include <string_view>
 
 namespace simpledb::query {
 
@@ -21,5 +23,17 @@ public:
     virtual void close() = 0;    
 
 };
+
+// Turns a scan into the more specific kind it is known to be, for instance the
+// UpdateScan of a table. Throws if it is something else.
+template <typename T>
+std::unique_ptr<T> scanCast(std::unique_ptr<Scan> scan) {
+    T* specific = dynamic_cast<T*>(scan.get());
+    if (!specific) {
+        throw std::runtime_error("The scan does not support this operation");
+    }
+    scan.release();
+    return std::unique_ptr<T>(specific);
+}
 
 } // namespace simpledb::query

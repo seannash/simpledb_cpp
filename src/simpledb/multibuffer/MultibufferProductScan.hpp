@@ -13,10 +13,10 @@ namespace simpledb::multibuffer {
 class MultibufferProductScan : public simpledb::query::Scan {
 public:
 
-    MultibufferProductScan(std::shared_ptr<simpledb::tx::Transaction> tx,
-                          std::shared_ptr<simpledb::query::Scan> lhsscan,
+    MultibufferProductScan(simpledb::tx::Transaction& tx,
+                          std::unique_ptr<simpledb::query::Scan> lhsscan,
                           std::string tblname,
-                          simpledb::record::Layout layout);
+                          std::shared_ptr<const simpledb::record::Layout> layout);
 
     void close() override;
     void beforeFirst() override;
@@ -29,12 +29,11 @@ public:
 private:
     bool useNextChunk();
 
-    std::shared_ptr<simpledb::tx::Transaction> d_tx;
-    std::shared_ptr<simpledb::query::Scan> d_lhsscan;
-    std::shared_ptr<simpledb::query::Scan> d_rhsscan;
-    std::shared_ptr<simpledb::query::Scan> d_prodscan;
+    simpledb::tx::Transaction& d_tx;
+    std::unique_ptr<simpledb::query::Scan> d_lhsscan;  // until d_prodscan takes it over
+    std::unique_ptr<simpledb::query::ProductScan> d_prodscan;
     std::string d_filename;
-    simpledb::record::Layout d_layout;
+    std::shared_ptr<const simpledb::record::Layout> d_layout;
     int d_chunksize;
     int d_nextblknum;
     int d_filesize;

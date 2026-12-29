@@ -8,7 +8,10 @@
 
 namespace simpledb::jdbc::embedded {
 
-class EmbeddedConnection : public simpledb::jdbc::ConnectionAdapter {
+// Statements and result sets share ownership of their connection, so it has to be
+// created with std::make_shared, as EmbeddedDriver does.
+class EmbeddedConnection : public simpledb::jdbc::ConnectionAdapter,
+                           public std::enable_shared_from_this<EmbeddedConnection> {
 public:
     explicit EmbeddedConnection(std::unique_ptr<server::SimpleDB> db);
     ~EmbeddedConnection() = default;
@@ -27,7 +30,7 @@ public:
 
 private:
     std::unique_ptr<simpledb::server::SimpleDB> d_db;
-    // FIXME: Change to unique_ptr
+    // Shared with open result sets, whose scans refer to it.
     std::shared_ptr<simpledb::tx::Transaction> d_currentTx;
 };
 

@@ -3,8 +3,8 @@
 
 namespace simpledb::materialize {
 
-MergeJoinScan::MergeJoinScan(std::shared_ptr<simpledb::query::Scan> s1,
-                           std::shared_ptr<SortScan> s2,
+MergeJoinScan::MergeJoinScan(std::unique_ptr<simpledb::query::Scan> s1,
+                           std::unique_ptr<SortScan> s2,
                            std::string fldname1,
                            std::string fldname2)
     : d_s1(std::move(s1))

@@ -10,21 +10,20 @@ namespace simpledb::materialize {
 
 SortPlan::SortPlan(std::shared_ptr<simpledb::plan::Plan> plan,
                   std::vector<std::string> sortFields,
-                  std::shared_ptr<simpledb::tx::Transaction> tx)
+                  simpledb::tx::Transaction& tx)
 : d_plan(std::move(plan))
-, d_tx(std::move(tx))
-, d_schema(std::make_shared<simpledb::record::Schema>(d_plan->schema())) // FIXME: unneeded conversion
+, d_tx(tx)
 , d_comp(sortFields)
 {}
 
-std::shared_ptr<simpledb::query::Scan> SortPlan::open() {
+std::unique_ptr<simpledb::query::Scan> SortPlan::open() {
     auto src = d_plan->open();
-    auto runs = splitIntoRuns(src);
+    auto runs = splitIntoRuns(*src);
     src->close();
     while (runs.size() > 2) {
-        runs = doAllMergeIntervals(runs);
+        runs = doAllMergeIntervals(std::move(runs));
     }
-    return std::make_shared<SortScan>(runs, d_comp);
+    return std::make_unique<SortScan>(runs, d_comp);
 }
 
 int SortPlan::blocksAccessed() const {
@@ -44,48 +43,42 @@ const simpledb::record::Schema& SortPlan::schema() const {
     return d_plan->schema();
 }
 
-std::vector<std::shared_ptr<TempTable>> SortPlan::splitIntoRuns(std::shared_ptr<simpledb::query::Scan> src) {
-    std::vector<std::shared_ptr<TempTable>> temps;
-    src->beforeFirst();
-    bool hasmore = src->next();
+std::vector<TempTable> SortPlan::splitIntoRuns(simpledb::query::Scan& src) {
+    std::vector<TempTable> runs;
+    src.beforeFirst();
+    bool hasmore = src.next();
     // An empty source still gets one (empty) run for SortScan to read.
-    auto currenttemp = std::make_shared<TempTable>(d_tx, d_schema);
-    temps.push_back(currenttemp);
-    auto currentscan = std::dynamic_pointer_cast<simpledb::query::UpdateScan>(currenttemp->open());
+    runs.emplace_back(d_tx, schema());
+    auto currentscan = runs.back().open();
+
     // Start a new run whenever the next record sorts before the last one copied
-    while (hasmore && copy(*src, *currentscan)) {
-        if (d_comp.compare(*src, *currentscan) < 0) {
+    while (hasmore && copy(src, *currentscan)) {
+        if (d_comp.compare(src, *currentscan) < 0) {
             currentscan->close();
-            currenttemp = std::make_shared<TempTable>(d_tx, d_schema);
-            temps.push_back(currenttemp);
-            currentscan = std::dynamic_pointer_cast<simpledb::query::UpdateScan>(currenttemp->open());
+            runs.emplace_back(d_tx, schema());
+            currentscan = runs.back().open();
         }
     }
     currentscan->close();
-    return temps;
+    return runs;
 }
 
-std::vector<std::shared_ptr<TempTable>> SortPlan::doAllMergeIntervals(std::vector<std::shared_ptr<TempTable>>& runs) {
-    std::vector<std::shared_ptr<TempTable>> result {};
-    while(runs.size() > 1) {
-        // FIXME: removeing front is not efficient
-        auto p1 = runs.front();
-        runs.erase(runs.begin());
-        auto p2 = runs.front();
-        runs.erase(runs.begin());
-        result.push_back(mergeTwoRuns(p1, p2));
+std::vector<TempTable> SortPlan::doAllMergeIntervals(std::vector<TempTable> runs) {
+    std::vector<TempTable> result;
+    for (std::size_t i = 0; i + 1 < runs.size(); i += 2) {
+        result.push_back(mergeTwoRuns(runs[i], runs[i + 1]));
     }
-    if (runs.size() == 1) {
-        result.push_back(runs.front());
+    if (runs.size() % 2 == 1) {
+        result.push_back(std::move(runs.back()));
     }
     return result;
 }
 
-std::shared_ptr<TempTable> SortPlan::mergeTwoRuns(std::shared_ptr<TempTable> t1, std::shared_ptr<TempTable> t2) {
-    auto src1 = t1->open();
-    auto src2 = t2->open();
-    auto result = std::make_shared<TempTable>(d_tx, d_schema);
-    auto dest = std::dynamic_pointer_cast<simpledb::query::UpdateScan>(result->open());
+TempTable SortPlan::mergeTwoRuns(const TempTable& t1, const TempTable& t2) {
+    auto src1 = t1.open();
+    auto src2 = t2.open();
+    TempTable result(d_tx, schema());
+    auto dest = result.open();
     
     bool hasmore1 = src1->next();
     bool hasmore2 = src2->next();
@@ -114,7 +107,7 @@ std::shared_ptr<TempTable> SortPlan::mergeTwoRuns(std::shared_ptr<TempTable> t1,
 
 bool SortPlan::copy(simpledb::query::Scan& src, simpledb::query::UpdateScan& dest) {
     dest.insert();
-    for (const auto& fldname : d_schema->fields()) {
+    for (const auto& fldname : schema().fields()) {
         dest.setVal(fldname, src.getVal(fldname));
     }
     return src.next();

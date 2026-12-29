@@ -40,19 +40,19 @@ TEST_CASE("A multibuffer product returns every pair of rows", "[multibuffer]") {
     server::SimpleDB db(dir.path(), 400, 12);
     auto tx = db.newTx();
     auto planner = db.planner();
-    planner->executeUpdate("create table l (a int, x int)", tx);
-    planner->executeUpdate("create table r (b int, y int)", tx);
+    planner->executeUpdate("create table l (a int, x int)", *tx);
+    planner->executeUpdate("create table r (b int, y int)", *tx);
     for (int i = 0; i < LEFT; i++) {
-        planner->executeUpdate("insert into l (a, x) values (" + std::to_string(i) + ", 0)", tx);
+        planner->executeUpdate("insert into l (a, x) values (" + std::to_string(i) + ", 0)", *tx);
     }
     for (int i = 0; i < RIGHT; i++) {
-        planner->executeUpdate("insert into r (b, y) values (" + std::to_string(i) + ", 0)", tx);
+        planner->executeUpdate("insert into r (b, y) values (" + std::to_string(i) + ", 0)", *tx);
     }
     REQUIRE(tx->size("r.tbl") > tx->availableBuffers());
 
-    auto left = std::make_shared<plan::TablePlan>(tx, "l", db.metadataManager());
-    auto right = std::make_shared<plan::TablePlan>(tx, "r", db.metadataManager());
-    multibuffer::MultibufferProductPlan product(tx, left, right);
+    auto left = std::make_shared<plan::TablePlan>(*tx, "l", db.metadataManager());
+    auto right = std::make_shared<plan::TablePlan>(*tx, "r", db.metadataManager());
+    multibuffer::MultibufferProductPlan product(*tx, left, right);
 
     auto scan = product.open();
     std::set<std::pair<int, int>> pairs;

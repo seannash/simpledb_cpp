@@ -24,11 +24,11 @@ int main() {
         auto mdm = db->metadataManager();
 
         // Open a scan on the data table
-        auto studentplan = std::make_unique<plan::TablePlan>(tx, "student", mdm);
-        auto studentscan = std::dynamic_pointer_cast<simpledb::query::UpdateScan>(studentplan->open());
+        auto studentplan = std::make_unique<plan::TablePlan>(*tx, "student", mdm);
+        auto studentscan = simpledb::query::scanCast<simpledb::query::UpdateScan>(studentplan->open());
 
         // Open the index on MajorId
-        auto indexes = mdm->getIndexInfo("student", tx);
+        auto indexes = mdm->getIndexInfo("student", *tx);
         auto ii = indexes.at("majorid");
         auto idx = ii.open();
 

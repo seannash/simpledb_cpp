@@ -30,20 +30,20 @@ public:
     std::shared_ptr<plan::Plan> table(const std::string& name, const std::string& f1,
                                       const std::string& f2, const Rows& rows) {
         auto planner = d_db.planner();
-        planner->executeUpdate("create table " + name + " (" + f1 + " int, " + f2 + " int)", d_tx);
+        planner->executeUpdate("create table " + name + " (" + f1 + " int, " + f2 + " int)", *d_tx);
         for (const auto& [x, y] : rows) {
             planner->executeUpdate("insert into " + name + " (" + f1 + ", " + f2 + ") values ("
-                                   + std::to_string(x) + ", " + std::to_string(y) + ")", d_tx);
+                                   + std::to_string(x) + ", " + std::to_string(y) + ")", *d_tx);
         }
-        return std::make_shared<plan::TablePlan>(d_tx, name, d_db.metadataManager());
+        return std::make_shared<plan::TablePlan>(*d_tx, name, d_db.metadataManager());
     }
 
-    std::shared_ptr<tx::Transaction> tx() { return d_tx; }
+    tx::Transaction& tx() { return *d_tx; }
 
 private:
     testutil::TempDir d_dir;
     server::SimpleDB d_db;
-    std::shared_ptr<tx::Transaction> d_tx;
+    std::unique_ptr<tx::Transaction> d_tx;
 };
 
 // Stops early if a scan returns too many rows, so a broken scan cannot hang.

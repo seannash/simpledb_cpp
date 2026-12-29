@@ -12,7 +12,7 @@ namespace simpledb::query {
 
 class ProjectScan : public Scan {
 public:
-    ProjectScan(std::shared_ptr<Scan> scan, std::span<std::string> fields);
+    ProjectScan(std::unique_ptr<Scan> scan, std::span<std::string> fields);
 
     void beforeFirst() override;
     bool next() override;
@@ -23,7 +23,7 @@ public:
     void close() override;
 
 private:
-    std::shared_ptr<Scan> d_scan;
+    std::unique_ptr<Scan> d_scan;
     std::vector<std::string> d_fields;  
 };
 

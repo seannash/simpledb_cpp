@@ -14,14 +14,14 @@ namespace simpledb::materialize {
 class MergeJoinPlan : public simpledb::plan::Plan {
 public:
 
-    MergeJoinPlan(std::shared_ptr<simpledb::tx::Transaction> tx,
+    MergeJoinPlan(simpledb::tx::Transaction& tx,
                  std::shared_ptr<simpledb::plan::Plan> p1,
                  std::shared_ptr<simpledb::plan::Plan> p2,
                  std::string fldname1,
                  std::string fldname2);
 
 
-    std::shared_ptr<simpledb::query::Scan> open() override;
+    std::unique_ptr<simpledb::query::Scan> open() override;
     int blocksAccessed() const override;
     int recordsOutput() const override;
     int distinctValues(std::string_view fldname) const override;

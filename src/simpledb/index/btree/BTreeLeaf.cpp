@@ -3,11 +3,11 @@
 
 namespace simpledb::index::btree {
 
-BTreeLeaf::BTreeLeaf(std::shared_ptr<simpledb::tx::Transaction> tx,
+BTreeLeaf::BTreeLeaf(simpledb::tx::Transaction& tx,
                      simpledb::file::BlockId blk,
-                     std::shared_ptr<simpledb::record::Layout> layout,
+                     std::shared_ptr<const simpledb::record::Layout> layout,
                      simpledb::query::Constant searchkey)
-    : d_tx(std::move(tx))
+    : d_tx(tx)
     , d_layout(std::move(layout))
     , d_searchkey(std::move(searchkey))
     , d_contents(std::make_unique<BTPage>(d_tx, blk, d_layout))

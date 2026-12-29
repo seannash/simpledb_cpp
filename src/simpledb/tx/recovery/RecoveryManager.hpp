@@ -1,13 +1,11 @@
 #pragma once
 
-#include "simpledb/tx/Transaction.hpp"
 #include "simpledb/log/LogManager.hpp"
 #include "simpledb/buffer/BufferManager.hpp"
 
 #include <memory>
 #include <string>
 
-// TODO: Refactor to not need this
 namespace simpledb::tx {
 class Transaction;
 }

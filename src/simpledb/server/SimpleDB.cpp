@@ -31,14 +31,14 @@ SimpleDB::SimpleDB(std::string_view dbDirectory, int blockSize, int bufferSize)
     if (!isNew) {
         tx->recover();
     }
-    d_metadataManager = std::make_shared<simpledb::metadata::MetadataManager>(isNew, tx);
+    d_metadataManager = std::make_shared<simpledb::metadata::MetadataManager>(isNew, *tx);
     tx->commit();
-    std::shared_ptr<simpledb::plan::QueryPlanner> qplanner = std::make_shared<simpledb::plan::BasicQueryPlanner>(d_metadataManager);
+    auto qplanner = std::make_unique<simpledb::plan::BasicQueryPlanner>(d_metadataManager);
     
     //std::shared_ptr<simpledb::plan::UpdatePlanner> uplanner = std::make_shared<simpledb::plan::BasicUpdatePlanner>(d_metadataManager);
-    std::shared_ptr<simpledb::plan::UpdatePlanner> uplanner = std::make_shared<simpledb::index::planner::IndexUpdatePlanner>(d_metadataManager);
+    auto uplanner = std::make_unique<simpledb::index::planner::IndexUpdatePlanner>(d_metadataManager);
     
-    d_planner = std::make_shared<simpledb::plan::Planner>(qplanner, uplanner);
+    d_planner = std::make_shared<simpledb::plan::Planner>(std::move(qplanner), std::move(uplanner));
 }
 
 SimpleDB::SimpleDB(std::string_view dbDirectory)
@@ -58,8 +58,8 @@ std::shared_ptr<simpledb::buffer::BufferManager> SimpleDB::bufferManager() {
     return d_bufferManager;
 }
 
-std::shared_ptr<simpledb::tx::Transaction> SimpleDB::newTx() {
-    return std::make_shared<simpledb::tx::Transaction>(d_fileManager, d_logManager, d_bufferManager);
+std::unique_ptr<simpledb::tx::Transaction> SimpleDB::newTx() {
+    return std::make_unique<simpledb::tx::Transaction>(d_fileManager, d_logManager, d_bufferManager);
 }
 
 std::shared_ptr<simpledb::metadata::MetadataManager> SimpleDB::metadataManager() {

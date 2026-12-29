@@ -17,7 +17,7 @@ namespace simpledb::index::btree {
 
 class BTreeIndex : public simpledb::index::Index {
 public:
-    BTreeIndex(std::shared_ptr<simpledb::tx::Transaction> tx, const std::string& idxname, std::shared_ptr<simpledb::record::Layout> leafLayout);
+    BTreeIndex(simpledb::tx::Transaction& tx, const std::string& idxname, std::shared_ptr<const simpledb::record::Layout> leafLayout);
 
     void beforeFirst(const simpledb::query::Constant& dataval) override;
     bool next() override;
@@ -31,9 +31,9 @@ public:
     static int searchCost(int numBlocks, int rpb);
     
 private:
-    std::shared_ptr<simpledb::tx::Transaction> d_tx;
-    std::shared_ptr<simpledb::record::Layout> d_dirLayout;
-    std::shared_ptr<simpledb::record::Layout> d_leafLayout;
+    simpledb::tx::Transaction& d_tx;
+    std::shared_ptr<const simpledb::record::Layout> d_dirLayout;
+    std::shared_ptr<const simpledb::record::Layout> d_leafLayout;
     std::string d_leaftbl;
     simpledb::file::BlockId d_root;
     std::unique_ptr<BTreeLeaf> d_leaf;

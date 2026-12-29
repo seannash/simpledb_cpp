@@ -2,8 +2,8 @@
 
 namespace simpledb::index::query {
 
-IndexSelectScan::IndexSelectScan(std::shared_ptr<simpledb::record::TableScan> ts,
-                                std::shared_ptr<simpledb::index::Index> idx,
+IndexSelectScan::IndexSelectScan(std::unique_ptr<simpledb::record::TableScan> ts,
+                                std::unique_ptr<simpledb::index::Index> idx,
                                 const simpledb::query::Constant& val)
 : d_ts(std::move(ts))
 , d_idx(std::move(idx))

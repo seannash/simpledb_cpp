@@ -4,7 +4,7 @@
 
 namespace simpledb::materialize {
 
-GroupByScan::GroupByScan(std::shared_ptr<simpledb::query::Scan> s,
+GroupByScan::GroupByScan(std::unique_ptr<simpledb::query::Scan> s,
                         std::vector<std::string> groupfields,
                         std::vector<std::shared_ptr<AggregateFn>> aggfns)
     : d_scan(std::move(s))

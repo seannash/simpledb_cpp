@@ -45,12 +45,12 @@ TEST_CASE("Closing a connection commits its transaction", "[jdbc]") {
     testutil::TempDir dir;
     file::BlockId blk("data", 0);
     {
-        simpledb::jdbc::embedded::EmbeddedConnection conn(std::make_unique<server::SimpleDB>(dir.path()));
-        auto tx = conn.getTransaction();
+        auto conn = std::make_shared<simpledb::jdbc::embedded::EmbeddedConnection>(std::make_unique<server::SimpleDB>(dir.path()));
+        auto tx = conn->getTransaction();
         blk = tx->append("data");
         tx->pin(blk);
         tx->setInt(blk, 0, 42, true);
-        conn.close();
+        conn->close();
     }
     server::SimpleDB db(dir.path());
     auto tx = db.newTx();
@@ -90,4 +90,41 @@ TEST_CASE("Metadata reports the type of a column by name", "[jdbc]") {
     CHECK_THROWS_AS(md.getColumnTypeName(3), ::jdbc::SQLException);
     rs->close();
     conn->close();
+}
+
+TEST_CASE("A result set survives a commit on its connection", "[jdbc]") {
+    testutil::TempDir dir;
+    simpledb::jdbc::embedded::EmbeddedDriver driver;
+    auto conn = driver.connect(dir.path(), {});
+    auto stmt = conn->createStatement();
+    stmt->executeUpdate("create table t (a int)");
+    stmt->executeUpdate("create table u (b int)");
+    stmt->executeUpdate("insert into t (a) values (1)");
+
+    auto rs = stmt->executeQuery("select a from t");
+    REQUIRE(rs->next());
+    stmt->executeUpdate("insert into u (b) values (2)");  // commits
+    // The transaction has ended, so reading reports an error instead of crashing.
+    CHECK_THROWS_AS(rs->getInt("a"), ::jdbc::SQLException);
+    rs.reset();
+
+    auto again = stmt->executeQuery("select a from t");
+    REQUIRE(again->next());
+    CHECK(again->getInt("a") == 1);
+}
+
+TEST_CASE("Statements and result sets keep their connection alive", "[jdbc]") {
+    testutil::TempDir dir;
+    simpledb::jdbc::embedded::EmbeddedDriver driver;
+    auto conn = driver.connect(dir.path(), {});
+    auto stmt = conn->createStatement();
+    stmt->executeUpdate("create table t (a int)");
+    stmt->executeUpdate("insert into t (a) values (1)");
+    conn.reset();
+
+    auto rs = stmt->executeQuery("select a from t");
+    stmt.reset();
+    REQUIRE(rs->next());
+    CHECK(rs->getInt("a") == 1);
+    rs->close();
 }

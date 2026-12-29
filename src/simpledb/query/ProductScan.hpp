@@ -8,7 +8,7 @@ namespace simpledb::query {
 
 class ProductScan : public Scan {
 public:
-    ProductScan(std::shared_ptr<Scan> leftScan, std::shared_ptr<Scan> rightScan);
+    ProductScan(std::unique_ptr<Scan> leftScan, std::unique_ptr<Scan> rightScan);
 
     void beforeFirst() override;
     bool next() override;
@@ -18,9 +18,14 @@ public:
     bool hasField(std::string_view field) override;
     void close() override;
 
+    // Replaces the right-hand scan and starts again. releaseRight comes first,
+    // so that the old scan gives up its buffers before the new one is opened.
+    void releaseRight();
+    void setRight(std::unique_ptr<Scan> rightScan);
+
 private:
-    std::shared_ptr<Scan> d_leftScan;
-    std::shared_ptr<Scan> d_rightScan;
+    std::unique_ptr<Scan> d_leftScan;
+    std::unique_ptr<Scan> d_rightScan;
 };
 
 } // namespace simpledb::query

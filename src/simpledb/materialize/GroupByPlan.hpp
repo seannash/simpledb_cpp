@@ -14,12 +14,12 @@ namespace simpledb::materialize {
 
 class GroupByPlan : public simpledb::plan::Plan {
 public:
-    GroupByPlan(std::shared_ptr<simpledb::tx::Transaction> tx,
+    GroupByPlan(simpledb::tx::Transaction& tx,
                 std::shared_ptr<simpledb::plan::Plan> p,
                 std::vector<std::string> groupfields,
                 std::vector<std::shared_ptr<AggregateFn>> aggfns);
 
-    std::shared_ptr<simpledb::query::Scan> open() override;
+    std::unique_ptr<simpledb::query::Scan> open() override;
     int blocksAccessed() const override;
     int recordsOutput() const override;
     int distinctValues(std::string_view field) const override;

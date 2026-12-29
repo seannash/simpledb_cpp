@@ -4,7 +4,10 @@
 #include <string>
 #include <string_view>
 
+#include <optional>
+
 #include "simpledb/file/BlockId.hpp"
+#include "simpledb/tx/PinnedPage.hpp"
 #include "simpledb/tx/Transaction.hpp"
 #include "simpledb/record/Layout.hpp"
 #include "simpledb/record/RID.hpp"
@@ -21,9 +24,9 @@ namespace simpledb::index::btree {
 class BTPage {
 public:
 
-    BTPage(std::shared_ptr<simpledb::tx::Transaction> tx,
+    BTPage(simpledb::tx::Transaction& tx,
            simpledb::file::BlockId currentblk,
-           std::shared_ptr<simpledb::record::Layout> layout);
+           std::shared_ptr<const simpledb::record::Layout> layout);
 
 
     int findSlotBefore(const simpledb::query::Constant& searchkey);
@@ -47,10 +50,11 @@ public:
     int getNumRecs() const;
 
 private:
-    std::shared_ptr<simpledb::tx::Transaction> d_tx;
-    simpledb::file::BlockId d_currentblk;
-    std::shared_ptr<simpledb::record::Layout> d_layout;
+    simpledb::tx::Transaction& d_tx;
+    std::optional<simpledb::tx::PinnedPage> d_page;  // empty once closed
+    std::shared_ptr<const simpledb::record::Layout> d_layout;
 
+    const simpledb::file::BlockId& block() const;  // throws if the page is closed
     int getInt(int slot, std::string_view fldname) const;
     std::string getString(int slot, std::string_view fldname) const;
     simpledb::query::Constant getVal(int slot, std::string_view fldname) const;

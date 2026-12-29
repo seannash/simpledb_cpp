@@ -1,15 +1,16 @@
 #pragma once
 
+#include "simpledb/tx/PinnedPage.hpp"
 #include "simpledb/tx/Transaction.hpp"
 #include "simpledb/file/BlockId.hpp"
 #include "simpledb/record/Layout.hpp"
 
 namespace simpledb::record {
 
+// The block stays pinned for as long as the object lives.
 class RecordPage {
 public:
-    RecordPage(std::shared_ptr<simpledb::tx::Transaction> tx, simpledb::file::BlockId& blk, Layout layout);
-    ~RecordPage() = default;
+    RecordPage(simpledb::tx::Transaction& tx, simpledb::file::BlockId blk, std::shared_ptr<const Layout> layout);
 
     int getInt(int slot, std::string_view field);
     std::string getString(int slot, std::string_view field);
@@ -26,9 +27,9 @@ public:
     simpledb::file::BlockId block() const;
     
 private:
-    std::shared_ptr<simpledb::tx::Transaction> d_tx;
-    simpledb::file::BlockId d_blk;
-    Layout d_layout;
+    simpledb::tx::Transaction& d_tx;
+    simpledb::tx::PinnedPage d_page;
+    std::shared_ptr<const Layout> d_layout;
 
     int offset(int slot);
     

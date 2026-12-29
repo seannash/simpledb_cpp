@@ -20,16 +20,16 @@ int main() {
         auto db = std::make_unique<server::SimpleDB>("studentdb");
         auto tx = db->newTx();
         auto mdm = db->metadataManager();
-        auto studentplan = std::make_unique<plan::TablePlan>(tx, "student", mdm);
-        auto studentscan = std::dynamic_pointer_cast<query::UpdateScan>(studentplan->open());
+        auto studentplan = std::make_unique<plan::TablePlan>(*tx, "student", mdm);
+        auto studentscan = simpledb::query::scanCast<query::UpdateScan>(studentplan->open());
 
         // Create a map containing all indexes for STUDENT
         std::unordered_map<std::string, std::shared_ptr<index::Index>> indexes;
         
-        auto idxinfo = mdm->getIndexInfo("student", tx);
+        auto idxinfo = mdm->getIndexInfo("student", *tx);
         if (idxinfo.empty()) {
-            mdm->createIndex("student-sid", "student", "sid", tx);    
-            idxinfo= mdm->getIndexInfo("student", tx);
+            mdm->createIndex("student-sid", "student", "sid", *tx);    
+            idxinfo= mdm->getIndexInfo("student", *tx);
         }
         for (auto& [fldname, info] : idxinfo) {
             std::cout << "Index on " << fldname << std::endl;

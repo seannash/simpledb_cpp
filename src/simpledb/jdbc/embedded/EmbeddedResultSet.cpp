@@ -21,12 +21,13 @@ std::string toLower(std::string s) {
 
 EmbeddedResultSet::EmbeddedResultSet(
     std::shared_ptr<plan::Plan> plan,
-    EmbeddedConnection* conn)
-    : d_plan(plan)
-    , d_scan(plan->open())
-    , d_schema(plan->schema())
-    , d_conn(conn)
-    , d_metaData(std::make_shared<EmbeddedMetadata>(plan->schema())) {
+    std::shared_ptr<EmbeddedConnection> conn,
+    std::shared_ptr<tx::Transaction> tx)
+    : d_conn(std::move(conn))
+    , d_tx(std::move(tx))
+    , d_plan(std::move(plan))
+    , d_scan(d_plan->open())
+    , d_metaData(d_plan->schema()) {
 }
 
 bool EmbeddedResultSet::next() {
@@ -62,7 +63,7 @@ void EmbeddedResultSet::close() {
 }
 
 const ::jdbc::MetaData& EmbeddedResultSet::getMetaData() {
-    return *d_metaData;
+    return d_metaData;
 }
 
 } // namespace simpledb::jdbc::embedded 

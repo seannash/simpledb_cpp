@@ -19,15 +19,15 @@ TEST_CASE("HeuristicQueryPlanner plans a query on one table", "[opt]") {
     server::SimpleDB db(dir.path(), 400, 200);
     auto tx = db.newTx();
     auto planner = db.planner();
-    planner->executeUpdate("create table h (k int, v int)", tx);
+    planner->executeUpdate("create table h (k int, v int)", *tx);
     for (int k = 1; k <= 20; k++) {
         planner->executeUpdate("insert into h (k, v) values (" + std::to_string(k % 4) + ", "
-                               + std::to_string(k) + ")", tx);
+                               + std::to_string(k) + ")", *tx);
     }
 
     opt::HeuristicQueryPlanner heuristic(db.metadataManager());
     parse::Parser parser("select v from h where k = 1");
-    auto plan = heuristic.createPlan(parser.query(), tx);
+    auto plan = heuristic.createPlan(parser.query(), *tx);
 
     auto scan = plan->open();
     std::vector<int> values;
@@ -45,17 +45,17 @@ TEST_CASE("HeuristicQueryPlanner joins two tables", "[opt]") {
     server::SimpleDB db(dir.path(), 400, 200);
     auto tx = db.newTx();
     auto planner = db.planner();
-    planner->executeUpdate("create table h (k int, v int)", tx);
-    planner->executeUpdate("create table g (j int, w int)", tx);
+    planner->executeUpdate("create table h (k int, v int)", *tx);
+    planner->executeUpdate("create table g (j int, w int)", *tx);
     for (int i = 0; i < 6; i++) {
         std::string key = std::to_string(i % 3);
-        planner->executeUpdate("insert into h (k, v) values (" + key + ", " + std::to_string(i) + ")", tx);
-        planner->executeUpdate("insert into g (j, w) values (" + key + ", " + std::to_string(i) + ")", tx);
+        planner->executeUpdate("insert into h (k, v) values (" + key + ", " + std::to_string(i) + ")", *tx);
+        planner->executeUpdate("insert into g (j, w) values (" + key + ", " + std::to_string(i) + ")", *tx);
     }
 
     opt::HeuristicQueryPlanner heuristic(db.metadataManager());
     parse::Parser parser("select v, w from h, g where k = j");
-    auto scan = heuristic.createPlan(parser.query(), tx)->open();
+    auto scan = heuristic.createPlan(parser.query(), *tx)->open();
     int count = 0;
     while (count < 1000 && scan->next()) {
         CHECK(scan->getInt("v") % 3 == scan->getInt("w") % 3);
@@ -72,13 +72,13 @@ TEST_CASE("HeuristicQueryPlanner looks up constants in an index", "[opt]") {
     server::SimpleDB db(dir.path(), 400, 200);
     auto tx = db.newTx();
     auto planner = db.planner();
-    planner->executeUpdate("create table h (k int, s varchar(5), v int)", tx);
-    planner->executeUpdate("create index hk on h (k)", tx);
-    planner->executeUpdate("create index hs on h (s)", tx);
+    planner->executeUpdate("create table h (k int, s varchar(5), v int)", *tx);
+    planner->executeUpdate("create index hk on h (k)", *tx);
+    planner->executeUpdate("create index hs on h (s)", *tx);
     for (int i = 0; i < 12; i++) {
         std::string key = std::to_string(i % 3);
         planner->executeUpdate("insert into h (k, s, v) values (" + key + ", 's" + key + "', "
-                               + std::to_string(i) + ")", tx);
+                               + std::to_string(i) + ")", *tx);
     }
 
     std::string where;
@@ -87,7 +87,7 @@ TEST_CASE("HeuristicQueryPlanner looks up constants in an index", "[opt]") {
 
     opt::HeuristicQueryPlanner heuristic(db.metadataManager());
     parse::Parser parser("select v from h where " + where);
-    auto scan = heuristic.createPlan(parser.query(), tx)->open();
+    auto scan = heuristic.createPlan(parser.query(), *tx)->open();
     std::set<int> values;
     int count = 0;
     while (count < 1000 && scan->next()) {
@@ -106,28 +106,28 @@ TEST_CASE("TablePlanner joins only tables that a term connects", "[opt]") {
     server::SimpleDB db(dir.path(), 400, 200);
     auto tx = db.newTx();
     auto planner = db.planner();
-    planner->executeUpdate("create table h (k int)", tx);
-    planner->executeUpdate("create table g (j int)", tx);
-    planner->executeUpdate("create table u (z int)", tx);
+    planner->executeUpdate("create table h (k int)", *tx);
+    planner->executeUpdate("create table g (j int)", *tx);
+    planner->executeUpdate("create table u (z int)", *tx);
     for (int i = 0; i < 3; i++) {
         std::string value = std::to_string(i);
-        planner->executeUpdate("insert into h (k) values (" + value + ")", tx);
-        planner->executeUpdate("insert into g (j) values (" + value + ")", tx);
+        planner->executeUpdate("insert into h (k) values (" + value + ")", *tx);
+        planner->executeUpdate("insert into g (j) values (" + value + ")", *tx);
     }
-    planner->executeUpdate("insert into u (z) values (0)", tx);
-    planner->executeUpdate("insert into u (z) values (1)", tx);
+    planner->executeUpdate("insert into u (z) values (0)", *tx);
+    planner->executeUpdate("insert into u (z) values (1)", *tx);
 
     auto mdm = db.metadataManager();
     parse::Parser predicate("k = j");
     auto pred = predicate.parsePredicate();
-    auto h = opt::TablePlanner("h", *pred, tx, mdm).makeSelectPlan();
-    CHECK(opt::TablePlanner("g", *pred, tx, mdm).makeJoinPlan(h));
-    CHECK_FALSE(opt::TablePlanner("u", *pred, tx, mdm).makeJoinPlan(h));
+    auto h = opt::TablePlanner("h", *pred, *tx, mdm).makeSelectPlan();
+    CHECK(opt::TablePlanner("g", *pred, *tx, mdm).makeJoinPlan(h));
+    CHECK_FALSE(opt::TablePlanner("u", *pred, *tx, mdm).makeJoinPlan(h));
 
     // The unrelated table is still part of the result, as a product.
     opt::HeuristicQueryPlanner heuristic(mdm);
     parse::Parser parser("select k, j, z from h, g, u where k = j");
-    auto scan = heuristic.createPlan(parser.query(), tx)->open();
+    auto scan = heuristic.createPlan(parser.query(), *tx)->open();
     std::set<std::pair<int, int>> rows;
     int count = 0;
     while (count < 1000 && scan->next()) {

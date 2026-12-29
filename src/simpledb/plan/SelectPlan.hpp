@@ -11,7 +11,7 @@ public:
     SelectPlan(std::shared_ptr<Plan> p, std::shared_ptr<query::Predicate> pred);
     ~SelectPlan() override;
 
-    std::shared_ptr<query::Scan> open() override;
+    std::unique_ptr<query::Scan> open() override;
     int blocksAccessed() const override;
     int recordsOutput() const override;
     int distinctValues(std::string_view field) const override;

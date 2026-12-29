@@ -5,20 +5,18 @@
 
 namespace simpledb::materialize {
 
-MaterializePlan::MaterializePlan(std::shared_ptr<simpledb::tx::Transaction> tx,
+MaterializePlan::MaterializePlan(simpledb::tx::Transaction& tx,
                                        std::shared_ptr<simpledb::plan::Plan> srcplan)
-: d_tx(std::move(tx))
+: d_tx(tx)
 , d_srcplan(std::move(srcplan))
 {
 }
 
-std::shared_ptr<simpledb::query::Scan> MaterializePlan::open() {
-    auto sch = d_srcplan->schema();
-    // FIXME: this is a hack to get around the fact that the schema() is not a shared_ptr
-    auto schPtr = std::make_shared<simpledb::record::Schema>(sch);
-    std::shared_ptr<simpledb::materialize::TempTable> tempTable = std::make_shared<TempTable>(d_tx, schPtr);
+std::unique_ptr<simpledb::query::Scan> MaterializePlan::open() {
+    const auto& sch = d_srcplan->schema();
+    TempTable tempTable(d_tx, sch);
     auto src = d_srcplan->open();
-    auto dest = tempTable->open();
+    auto dest = tempTable.open();
     while (src->next()) {
         dest->insert();
         for (const auto& fldname : sch.fields()) {
@@ -32,7 +30,7 @@ std::shared_ptr<simpledb::query::Scan> MaterializePlan::open() {
 
 int MaterializePlan::blocksAccessed() const {
     simpledb::record::Layout layout {d_srcplan->schema()};
-    double rpb = (double) (d_tx->blockSize() / layout.slotSize());
+    double rpb = (double) (d_tx.blockSize() / layout.slotSize());
     return (int) std::ceil(d_srcplan->recordsOutput() / rpb);
 }
 

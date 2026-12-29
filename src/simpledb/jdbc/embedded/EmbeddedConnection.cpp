@@ -15,7 +15,7 @@ std::unique_ptr<::jdbc::Statement> EmbeddedConnection::createStatement() {
     if (!d_db) {
         throw ::jdbc::SQLException("Connection is closed");
     }
-    return std::make_unique<EmbeddedStatement>(this, d_db->planner());
+    return std::make_unique<EmbeddedStatement>(shared_from_this(), d_db->planner());
 }
 
 void EmbeddedConnection::close() {

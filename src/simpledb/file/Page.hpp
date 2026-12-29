@@ -12,6 +12,10 @@ public:
     Page(int pageSize);
 
     virtual ~Page() = default;
+
+    // d_bufferWrapper refers to d_data, so a copy would point at the original.
+    Page(const Page&) = delete;
+    Page& operator=(const Page&) = delete;
   
     int getInt(int offset) const;
     void setInt(int offset, int value);

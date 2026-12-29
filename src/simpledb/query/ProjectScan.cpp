@@ -4,8 +4,8 @@
 
 namespace simpledb::query {
 
-ProjectScan::ProjectScan(std::shared_ptr<Scan> scan, std::span<std::string> fields)
-: d_scan(scan)
+ProjectScan::ProjectScan(std::unique_ptr<Scan> scan, std::span<std::string> fields)
+: d_scan(std::move(scan))
 , d_fields(fields.begin(), fields.end())
 {}
 

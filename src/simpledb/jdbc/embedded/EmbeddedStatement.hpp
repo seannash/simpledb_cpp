@@ -12,7 +12,7 @@ namespace simpledb::jdbc::embedded {
 
 class EmbeddedStatement : public simpledb::jdbc::StatementAdapter {
 public:
-    explicit EmbeddedStatement(EmbeddedConnection* conn, std::shared_ptr<plan::Planner> planner);
+    explicit EmbeddedStatement(std::shared_ptr<EmbeddedConnection> conn, std::shared_ptr<plan::Planner> planner);
     ~EmbeddedStatement() = default;
 
     std::unique_ptr<::jdbc::ResultSet> executeQuery(std::string_view sql) override;
@@ -20,7 +20,7 @@ public:
     void close() override;
 
 private:
-    EmbeddedConnection* d_conn;
+    std::shared_ptr<EmbeddedConnection> d_conn;
     std::shared_ptr<plan::Planner> d_planner;
 };
 

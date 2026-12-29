@@ -62,3 +62,13 @@ target_link_libraries(transaction_test
 )
 
 add_test(NAME transaction_test COMMAND transaction_test)
+
+add_executable(pinned_page_test
+    PinnedPage.t.cpp
+)
+target_link_libraries(pinned_page_test
+    PRIVATE
+        simpledb
+        Catch2::Catch2WithMain
+)
+add_test(NAME pinned_page_test COMMAND pinned_page_test)

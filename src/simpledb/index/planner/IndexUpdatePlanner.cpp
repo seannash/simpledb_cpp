@@ -16,13 +16,13 @@ IndexUpdatePlanner::IndexUpdatePlanner(std::shared_ptr<simpledb::metadata::Metad
 }
 
 int IndexUpdatePlanner::executeInsert(const simpledb::parse::InsertData& data, 
-                                     std::shared_ptr<simpledb::tx::Transaction> tx)
+                                     simpledb::tx::Transaction& tx)
 {
     auto tblname = data.tableName();
     auto p = std::make_shared<simpledb::plan::TablePlan>(tx, tblname, d_mdm);
     
     // first, insert the record
-    auto s = std::dynamic_pointer_cast<simpledb::query::UpdateScan>(p->open());
+    auto s = simpledb::query::scanCast<simpledb::query::UpdateScan>(p->open());
     s->insert();
     auto rid = s->currentRid();
     
@@ -45,14 +45,14 @@ int IndexUpdatePlanner::executeInsert(const simpledb::parse::InsertData& data,
 }
 
 int IndexUpdatePlanner::executeDelete(const simpledb::parse::DeleteData& data,
-                                     std::shared_ptr<simpledb::tx::Transaction> tx)
+                                     simpledb::tx::Transaction& tx)
 {
     auto tblname = data.tableName();
     std::shared_ptr<simpledb::plan::Plan> p = std::make_shared<simpledb::plan::TablePlan>(tx, tblname, d_mdm);
     p = std::make_shared<simpledb::plan::SelectPlan>(p, data.predicate());
     auto indexes = d_mdm->getIndexInfo(tblname, tx);
     
-    auto s = std::dynamic_pointer_cast<simpledb::query::UpdateScan>(p->open());
+    auto s = simpledb::query::scanCast<simpledb::query::UpdateScan>(p->open());
     int count = 0;
     while (s->next()) {
         // first, delete the record's RID from every index
@@ -72,7 +72,7 @@ int IndexUpdatePlanner::executeDelete(const simpledb::parse::DeleteData& data,
 }
 
 int IndexUpdatePlanner::executeModify(const simpledb::parse::ModifyData& data,
-                                     std::shared_ptr<simpledb::tx::Transaction> tx)
+                                     simpledb::tx::Transaction& tx)
 {
     auto tblname = data.tableName();
     auto fldname = data.targetField();
@@ -81,9 +81,9 @@ int IndexUpdatePlanner::executeModify(const simpledb::parse::ModifyData& data,
     
     auto indexes = d_mdm->getIndexInfo(tblname, tx);
     auto ii = indexes.find(fldname);
-    std::shared_ptr<simpledb::index::Index> idx = (ii == indexes.end()) ? nullptr : ii->second.open();
+    std::unique_ptr<simpledb::index::Index> idx = (ii == indexes.end()) ? nullptr : ii->second.open();
     
-    auto s = std::dynamic_pointer_cast<simpledb::query::UpdateScan>(p->open());
+    auto s = simpledb::query::scanCast<simpledb::query::UpdateScan>(p->open());
     int count = 0;
     while (s->next()) {
         // first, update the record
@@ -105,23 +105,21 @@ int IndexUpdatePlanner::executeModify(const simpledb::parse::ModifyData& data,
 }
 
 int IndexUpdatePlanner::executeCreateTable(const simpledb::parse::CreateTableData& data,
-                                           std::shared_ptr<simpledb::tx::Transaction> tx)
+                                           simpledb::tx::Transaction& tx)
 {
-    // FIXME: Useless conversion
-    std::shared_ptr<simpledb::record::Schema> sch = std::make_shared<simpledb::record::Schema>(data.newSchema());
-    d_mdm->createTable(data.tableName(), sch, tx);
+    d_mdm->createTable(data.tableName(), data.newSchema(), tx);
     return 0;
 }
 
 int IndexUpdatePlanner::executeCreateView(const simpledb::parse::CreateViewData& data,
-                                          std::shared_ptr<simpledb::tx::Transaction> tx)
+                                          simpledb::tx::Transaction& tx)
 {
     d_mdm->createView(data.viewName(), data.viewDef(), tx);
     return 0;
 }
 
 int IndexUpdatePlanner::executeCreateIndex(const simpledb::parse::CreateIndexData& data,
-                                          std::shared_ptr<simpledb::tx::Transaction> tx)
+                                          simpledb::tx::Transaction& tx)
 {
     d_mdm->createIndex(data.indexName(), data.tableName(), data.fieldName(), tx);
     return 0;

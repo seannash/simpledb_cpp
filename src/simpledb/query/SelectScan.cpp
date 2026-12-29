@@ -3,9 +3,9 @@
 
 namespace simpledb::query {
 
-SelectScan::SelectScan(std::shared_ptr<Scan> scan, std::shared_ptr<Predicate> pred)
-: d_scan(scan)
-, d_predicate(pred) {
+SelectScan::SelectScan(std::unique_ptr<Scan> scan, std::shared_ptr<Predicate> pred)
+: d_scan(std::move(scan))
+, d_predicate(std::move(pred)) {
 }
 
 void SelectScan::beforeFirst() {
@@ -42,7 +42,7 @@ void SelectScan::close() {
 }
 
 void SelectScan::setInt(std::string_view field, int val) {
-    auto us = std::dynamic_pointer_cast<UpdateScan>(d_scan);
+    auto* us = dynamic_cast<UpdateScan*>(d_scan.get());
     if (us) {
         us->setInt(field, val);
     } else {
@@ -51,7 +51,7 @@ void SelectScan::setInt(std::string_view field, int val) {
 }
 
 void SelectScan::setString(std::string_view field, std::string_view val) {
-    auto us = std::dynamic_pointer_cast<UpdateScan>(d_scan);
+    auto* us = dynamic_cast<UpdateScan*>(d_scan.get());
     if (us) {
         us->setString(field, val);
     } else {
@@ -60,7 +60,7 @@ void SelectScan::setString(std::string_view field, std::string_view val) {
 }
 
 void SelectScan::setVal(std::string_view field, simpledb::query::Constant val) {
-    auto us = std::dynamic_pointer_cast<UpdateScan>(d_scan);
+    auto* us = dynamic_cast<UpdateScan*>(d_scan.get());
     if (us) {
         us->setVal(field, val);
     } else {
@@ -69,7 +69,7 @@ void SelectScan::setVal(std::string_view field, simpledb::query::Constant val) {
 }
 
 void SelectScan::insert() {
-    auto us = std::dynamic_pointer_cast<UpdateScan>(d_scan);
+    auto* us = dynamic_cast<UpdateScan*>(d_scan.get());
     if (us) {
         us->insert();
     } else {
@@ -78,7 +78,7 @@ void SelectScan::insert() {
 }
 
 void SelectScan::deleteRecord() {
-    auto us = std::dynamic_pointer_cast<UpdateScan>(d_scan);
+    auto* us = dynamic_cast<UpdateScan*>(d_scan.get());
     if (us) {
         us->deleteRecord();
     } else {
@@ -87,7 +87,7 @@ void SelectScan::deleteRecord() {
 }
 
 simpledb::record::RID SelectScan::currentRid() {
-    auto us = std::dynamic_pointer_cast<UpdateScan>(d_scan);
+    auto* us = dynamic_cast<UpdateScan*>(d_scan.get());
     if (us) {
         return us->currentRid();
     } else {
@@ -96,7 +96,7 @@ simpledb::record::RID SelectScan::currentRid() {
 }
 
 void SelectScan::moveToRid(simpledb::record::RID rid) {
-    auto us = std::dynamic_pointer_cast<UpdateScan>(d_scan);
+    auto* us = dynamic_cast<UpdateScan*>(d_scan.get());
     if (us) {
         us->moveToRid(rid);
     } else {

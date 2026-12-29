@@ -2,20 +2,22 @@
 #include "simpledb/multibuffer/BufferNeeds.hpp"
 #include "simpledb/multibuffer/ChunkScan.hpp"
 
+#include <algorithm>
+
 namespace simpledb::multibuffer {
 
 MultibufferProductScan::MultibufferProductScan(
-      std::shared_ptr<simpledb::tx::Transaction> tx,
-      std::shared_ptr<simpledb::query::Scan> lhsscan,
+      simpledb::tx::Transaction& tx,
+      std::unique_ptr<simpledb::query::Scan> lhsscan,
       std::string tblname,
-      simpledb::record::Layout layout)
-: d_tx(std::move(tx))
+      std::shared_ptr<const simpledb::record::Layout> layout)
+: d_tx(tx)
 , d_lhsscan(std::move(lhsscan))
 , d_filename(tblname + ".tbl")
 , d_layout(std::move(layout))
 {
-    d_filesize = d_tx->size(d_filename);
-    int available = d_tx->availableBuffers();
+    d_filesize = d_tx.size(d_filename);
+    int available = d_tx.availableBuffers();
     d_chunksize = BufferNeeds::bestFactor(available, d_filesize);
     beforeFirst();
 }
@@ -55,19 +57,20 @@ bool MultibufferProductScan::hasField(std::string_view field) {
 }
 
 bool MultibufferProductScan::useNextChunk() {
-    if (d_rhsscan) {
-        d_rhsscan->close();
-    }
     if (d_nextblknum >= d_filesize) {
         return false;
     }
-    int end = d_nextblknum + d_chunksize - 1;
-    if (end >= d_filesize) {
-        end = d_filesize - 1;
+    int end = std::min(d_nextblknum + d_chunksize, d_filesize) - 1;
+    // Let go of the previous chunk before pinning the next one.
+    if (d_prodscan) {
+        d_prodscan->releaseRight();
     }
-    d_rhsscan = std::make_shared<ChunkScan>(d_tx, d_filename, d_layout, d_nextblknum, end);
-    d_lhsscan->beforeFirst();
-    d_prodscan = std::make_shared<simpledb::query::ProductScan>(d_lhsscan, d_rhsscan);
+    auto chunk = std::make_unique<ChunkScan>(d_tx, d_filename, d_layout, d_nextblknum, end);
+    if (d_prodscan) {
+        d_prodscan->setRight(std::move(chunk));
+    } else {
+        d_prodscan = std::make_unique<simpledb::query::ProductScan>(std::move(d_lhsscan), std::move(chunk));
+    }
     d_nextblknum = end + 1;
     return true;
 }

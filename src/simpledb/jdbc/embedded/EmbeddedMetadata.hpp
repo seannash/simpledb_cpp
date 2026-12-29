@@ -10,7 +10,7 @@ namespace simpledb::jdbc::embedded {
 
 class EmbeddedMetadata : public jdbc::MetadataAdapter {
 public:
-    explicit EmbeddedMetadata(const record::Schema schema);
+    explicit EmbeddedMetadata(record::Schema schema);
     ~EmbeddedMetadata() = default;
 
     std::size_t getColumnCount() const override;

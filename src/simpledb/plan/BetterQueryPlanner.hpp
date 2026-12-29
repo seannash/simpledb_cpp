@@ -14,7 +14,7 @@ public:
 
     std::shared_ptr<Plan> createPlan(
         const parse::QueryData& data,
-        std::shared_ptr<tx::Transaction> tx) override;
+        tx::Transaction& tx) override;
 
 private:
     std::shared_ptr<metadata::MetadataManager> d_metadataManager;

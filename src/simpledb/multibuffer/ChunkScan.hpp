@@ -14,9 +14,9 @@ namespace simpledb::multibuffer {
 class ChunkScan : public simpledb::query::Scan {
 public:
 
-    ChunkScan(std::shared_ptr<simpledb::tx::Transaction> tx,
+    ChunkScan(simpledb::tx::Transaction& tx,
               std::string filename,
-              simpledb::record::Layout layout,
+              std::shared_ptr<const simpledb::record::Layout> layout,
               int startbnum,
               int endbnum);
 
@@ -30,15 +30,14 @@ public:
 
 private:
     void moveToBlock(int blknum);
+    simpledb::record::RecordPage& page();
 
-    std::vector<std::shared_ptr<simpledb::record::RecordPage>> d_buffs;
-    std::shared_ptr<simpledb::tx::Transaction> d_tx;
+    std::vector<simpledb::record::RecordPage> d_buffs;  // one page per block of the chunk
     std::string d_filename;
-    simpledb::record::Layout d_layout;
+    std::shared_ptr<const simpledb::record::Layout> d_layout;
     int d_startbnum;
     int d_endbnum;
     int d_currentbnum;
-    std::shared_ptr<simpledb::record::RecordPage> d_rp;
     int d_currentslot;
 };
 

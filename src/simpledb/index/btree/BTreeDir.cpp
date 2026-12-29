@@ -3,10 +3,10 @@
 
 namespace simpledb::index::btree {
 
-BTreeDir::BTreeDir(std::shared_ptr<simpledb::tx::Transaction> tx,
+BTreeDir::BTreeDir(simpledb::tx::Transaction& tx,
                    simpledb::file::BlockId blk,
-                   std::shared_ptr<simpledb::record::Layout> layout)
-: d_tx(std::move(tx))
+                   std::shared_ptr<const simpledb::record::Layout> layout)
+: d_tx(tx)
 , d_layout(std::move(layout))
 , d_contents(std::make_unique<BTPage>(d_tx, blk, d_layout))
 , d_filename(blk.fileName())

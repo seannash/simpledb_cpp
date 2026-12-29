@@ -14,7 +14,7 @@ BasicQueryPlanner::BasicQueryPlanner(std::shared_ptr<metadata::MetadataManager> 
 
 std::shared_ptr<Plan> BasicQueryPlanner::createPlan(
     const parse::QueryData& data,
-    std::shared_ptr<tx::Transaction> tx)
+    tx::Transaction& tx)
 {
     std::vector<std::shared_ptr<Plan>> plans;
     for (const auto& tableName : data.tableList()) {

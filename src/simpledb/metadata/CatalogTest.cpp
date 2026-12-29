@@ -10,26 +10,26 @@ using namespace simpledb::server;
 int main () {
     SimpleDB simpledb("catalogtest", 400, 8);
     auto tx = simpledb.newTx();
-    TableManager tm(true, tx);
+    TableManager tm(true, *tx);
 
-    auto sch = std::make_shared<Schema>();
-    sch->addIntField("A");
-    sch->addStringField("B", 9);
-    tm.createTable("MyTable", sch, tx);
+    Schema sch;
+    sch.addIntField("A");
+    sch.addStringField("B", 9);
+    tm.createTable("MyTable", sch, *tx);
 
     std::cout << "All tables have theur lengths: " << std::endl;
-    auto layout = tm.getLayout("tblcat", tx);
-    TableScan ts(tx, "tblcat", layout);
+    auto layout = tm.getLayout("tblcat", *tx);
+    TableScan ts(*tx, "tblcat", layout);
     while (ts.next()) {
         std::cout << ts.getString("tblname") << " " << ts.getInt("slotsize") << std::endl;
     }
     ts.close();
 
     std::cout << "All fields have their offsets: " << std::endl;
-    layout = tm.getLayout("fldcat", tx);
-    ts = TableScan(tx, "fldcat", layout);
-    while (ts.next()) {
-        std::cout << ts.getString("tblname") << " " << ts.getString("fldname") << " " << ts.getInt("offset") << std::endl;
+    layout = tm.getLayout("fldcat", *tx);
+    TableScan fts(*tx, "fldcat", layout);
+    while (fts.next()) {
+        std::cout << fts.getString("tblname") << " " << fts.getString("fldname") << " " << fts.getInt("offset") << std::endl;
     }
-    ts.close();
+    fts.close();
 }

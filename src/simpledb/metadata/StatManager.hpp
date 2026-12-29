@@ -15,19 +15,19 @@ namespace simpledb::metadata {
 
 class StatManager {
 public:
-    StatManager(std::shared_ptr<simpledb::metadata::TableManager> tblManager, std::shared_ptr<simpledb::tx::Transaction> tx);
+    StatManager(simpledb::metadata::TableManager& tblManager, simpledb::tx::Transaction& tx);
     ~StatManager() = default;
 
-    StatInfo getStatInfo(std::string tblname, std::shared_ptr<simpledb::record::Layout> layout, std::shared_ptr<simpledb::tx::Transaction> tx);
+    StatInfo getStatInfo(std::string tblname, std::shared_ptr<const simpledb::record::Layout> layout, simpledb::tx::Transaction& tx);
     
 private:
     std::mutex d_mutex;
-    std::shared_ptr<simpledb::metadata::TableManager> d_tblManager;
+    simpledb::metadata::TableManager& d_tblManager;
     std::unordered_map<std::string, StatInfo> d_stats;
     int d_numCalls;
 
-    void refreshStats(std::shared_ptr<simpledb::tx::Transaction> tx);
-    StatInfo calculateStats(std::string tblname, std::shared_ptr<simpledb::record::Layout> layout, std::shared_ptr<simpledb::tx::Transaction> tx);
+    void refreshStats(simpledb::tx::Transaction& tx);
+    StatInfo calculateStats(std::string tblname, std::shared_ptr<const simpledb::record::Layout> layout, simpledb::tx::Transaction& tx);
 
 };
 } // namespace simpledb::metadata

@@ -11,7 +11,7 @@ namespace simpledb::query {
 
 class SelectScan : public UpdateScan {
 public:
-    SelectScan(std::shared_ptr<Scan> scan, std::shared_ptr<Predicate> pred);
+    SelectScan(std::unique_ptr<Scan> scan, std::shared_ptr<Predicate> pred);
 
     // Scan interface methods
     void beforeFirst() override;
@@ -32,7 +32,7 @@ public:
     void moveToRid(simpledb::record::RID rid) override;
 
 private:
-    std::shared_ptr<Scan> d_scan;
+    std::unique_ptr<Scan> d_scan;
     std::shared_ptr<Predicate> d_predicate;
 };
 

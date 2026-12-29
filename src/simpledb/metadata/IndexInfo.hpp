@@ -14,15 +14,12 @@ class IndexInfo {
 public:
     IndexInfo(std::string_view iname,
               std::string_view fname,
-              std::shared_ptr<simpledb::record::Schema> tableSchema,
-              std::shared_ptr<simpledb::tx::Transaction> tx,
+              const simpledb::record::Schema& tableSchema,
+              simpledb::tx::Transaction& tx,
               StatInfo statInfo);
-    // FIXME: Should these be here
-    IndexInfo(const IndexInfo& other) = default;
-    IndexInfo& operator=(const IndexInfo& other) = default;
     ~IndexInfo() = default;
 
-    std::shared_ptr<simpledb::index::Index> open();
+    std::unique_ptr<simpledb::index::Index> open();
 
     int blocksAccessed() const;
     int recordsOutput() const;
@@ -31,12 +28,11 @@ public:
 private:
     std::string d_indexName;
     std::string d_fieldName;
-    std::shared_ptr<simpledb::tx::Transaction> d_tx;
-    std::shared_ptr<simpledb::record::Schema> d_tableSchema;
-    std::shared_ptr<simpledb::record::Layout> d_indexLayout;
+    simpledb::tx::Transaction& d_tx;
+    std::shared_ptr<const simpledb::record::Layout> d_indexLayout;
     StatInfo d_statInfo;
 
-    std::shared_ptr<simpledb::record::Layout> createIndexLayout();
+    std::shared_ptr<const simpledb::record::Layout> createIndexLayout(const simpledb::record::Schema& tableSchema) const;
 
 };
 

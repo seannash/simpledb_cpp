@@ -50,9 +50,13 @@ private:
     int d_txnum;
     bool d_ended;  // committed or rolled back
 
-    std::shared_ptr<simpledb::tx::concurrency::ConcurrencyManager> d_concurrencyManager;
-    std::shared_ptr<recovery::RecoveryManager> d_recoveryManager;
-    std::shared_ptr<BufferList> d_myBuffers;
+    simpledb::tx::concurrency::ConcurrencyManager d_concurrencyManager;
+    recovery::RecoveryManager d_recoveryManager;
+    BufferList d_myBuffers;
+
+    // The buffer holding a block this transaction has pinned. Throws if it has not.
+    simpledb::buffer::Buffer& pinnedBuffer(const simpledb::file::BlockId& blk);
+
     static int nextTxnum();
 };
 

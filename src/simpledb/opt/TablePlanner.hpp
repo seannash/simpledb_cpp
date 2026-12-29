@@ -18,7 +18,7 @@ public:
 
    TablePlanner(std::string tblname,
                 simpledb::query::Predicate mypred,
-                std::shared_ptr<simpledb::tx::Transaction> tx,
+                simpledb::tx::Transaction& tx,
                 std::shared_ptr<simpledb::metadata::MetadataManager> mdm);
    
    std::shared_ptr<simpledb::plan::Plan> makeSelectPlan();
@@ -47,7 +47,7 @@ private:
    simpledb::query::Predicate d_mypred;
    simpledb::record::Schema d_myschema;
    std::map<std::string, simpledb::metadata::IndexInfo> d_indexes;
-   std::shared_ptr<simpledb::tx::Transaction> d_tx;
+   simpledb::tx::Transaction& d_tx;
 };
 
 } // namespace simpledb::opt

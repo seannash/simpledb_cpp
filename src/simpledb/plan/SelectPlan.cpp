@@ -15,9 +15,9 @@ SelectPlan::SelectPlan(std::shared_ptr<Plan> p, std::shared_ptr<query::Predicate
 
 SelectPlan::~SelectPlan() = default;
 
-std::shared_ptr<query::Scan> SelectPlan::open() {
-    std::shared_ptr<query::Scan> s = d_plan->open();
-    return std::make_shared<query::SelectScan>(s, d_pred);
+std::unique_ptr<query::Scan> SelectPlan::open() {
+    std::unique_ptr<query::Scan> s = d_plan->open();
+    return std::make_unique<query::SelectScan>(std::move(s), d_pred);
 }
 
 int SelectPlan::blocksAccessed() const {

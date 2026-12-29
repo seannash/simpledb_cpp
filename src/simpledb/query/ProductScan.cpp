@@ -3,9 +3,9 @@
 
 namespace simpledb::query {
 
-ProductScan::ProductScan(std::shared_ptr<Scan> leftScan, std::shared_ptr<Scan> rightScan)
-    : d_leftScan(leftScan)
-    , d_rightScan(rightScan)
+ProductScan::ProductScan(std::unique_ptr<Scan> leftScan, std::unique_ptr<Scan> rightScan)
+    : d_leftScan(std::move(leftScan))
+    , d_rightScan(std::move(rightScan))
 {
     beforeFirst();
 }
@@ -53,6 +53,15 @@ bool ProductScan::hasField(std::string_view field) {
 void ProductScan::close() {
     d_leftScan->close();
     d_rightScan->close();
+}
+
+void ProductScan::releaseRight() {
+    d_rightScan.reset();
+}
+
+void ProductScan::setRight(std::unique_ptr<Scan> rightScan) {
+    d_rightScan = std::move(rightScan);
+    beforeFirst();
 }
 
 } // namespace simpledb::query

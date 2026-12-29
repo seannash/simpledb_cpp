@@ -16,9 +16,9 @@ namespace simpledb::index::btree {
 class BTreeDir {
 public:
 
-    BTreeDir(std::shared_ptr<simpledb::tx::Transaction> tx,
+    BTreeDir(simpledb::tx::Transaction& tx,
              simpledb::file::BlockId blk,
-             std::shared_ptr<simpledb::record::Layout> layout);
+             std::shared_ptr<const simpledb::record::Layout> layout);
 
 
     void close();
@@ -27,8 +27,8 @@ public:
     std::optional<DirEntry> insert(const DirEntry& e);
 
 private:
-    std::shared_ptr<simpledb::tx::Transaction> d_tx;
-    std::shared_ptr<simpledb::record::Layout> d_layout;
+    simpledb::tx::Transaction& d_tx;
+    std::shared_ptr<const simpledb::record::Layout> d_layout;
     std::unique_ptr<BTPage> d_contents;
     std::string d_filename;
 

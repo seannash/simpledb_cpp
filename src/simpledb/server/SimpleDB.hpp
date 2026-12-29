@@ -15,7 +15,9 @@ public:
     SimpleDB(std::string_view dbDirectory);
     ~SimpleDB() = default;
 
-    std::shared_ptr<simpledb::tx::Transaction> newTx();
+    // The caller owns the transaction. Plans, scans and indexes only refer to it,
+    // so it has to outlive them.
+    std::unique_ptr<simpledb::tx::Transaction> newTx();
 
     std::shared_ptr<simpledb::file::FileManager> fileManager();
     std::shared_ptr<simpledb::log::LogManager> logManager();

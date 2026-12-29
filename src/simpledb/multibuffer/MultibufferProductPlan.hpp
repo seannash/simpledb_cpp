@@ -12,11 +12,11 @@ namespace simpledb::multibuffer {
 class MultibufferProductPlan : public simpledb::plan::Plan {
 public:
 
-    MultibufferProductPlan(std::shared_ptr<simpledb::tx::Transaction> tx,
+    MultibufferProductPlan(simpledb::tx::Transaction& tx,
                           std::shared_ptr<simpledb::plan::Plan> lhs,
                           std::shared_ptr<simpledb::plan::Plan> rhs);
 
-    std::shared_ptr<simpledb::query::Scan> open() override;
+    std::unique_ptr<simpledb::query::Scan> open() override;
 
     int blocksAccessed() const override;
     int recordsOutput() const override;
@@ -26,7 +26,7 @@ public:
 private:
     simpledb::materialize::TempTable copyRecordsFrom(std::shared_ptr<simpledb::plan::Plan> p);
 
-    std::shared_ptr<simpledb::tx::Transaction> d_tx;
+    simpledb::tx::Transaction& d_tx;
     std::shared_ptr<simpledb::plan::Plan> d_lhs;
     std::shared_ptr<simpledb::plan::Plan> d_rhs;
     simpledb::record::Schema d_schema;

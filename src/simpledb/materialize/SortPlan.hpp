@@ -17,9 +17,9 @@ class SortPlan : public simpledb::plan::Plan {
 public:
     SortPlan(std::shared_ptr<simpledb::plan::Plan> plan,
             std::vector<std::string> sortFields,
-            std::shared_ptr<simpledb::tx::Transaction> tx);
+            simpledb::tx::Transaction& tx);
 
-    std::shared_ptr<simpledb::query::Scan> open() override;
+    std::unique_ptr<simpledb::query::Scan> open() override;
 
     int blocksAccessed() const override;
     int recordsOutput() const override;
@@ -28,13 +28,12 @@ public:
 
 private:
     std::shared_ptr<simpledb::plan::Plan> d_plan;
-    std::shared_ptr<simpledb::tx::Transaction> d_tx;
-    std::shared_ptr<simpledb::record::Schema> d_schema;
+    simpledb::tx::Transaction& d_tx;
     RecordComparator d_comp;
 
-    std::vector<std::shared_ptr<TempTable>> splitIntoRuns(std::shared_ptr<simpledb::query::Scan> src);
-    std::vector<std::shared_ptr<TempTable>> doAllMergeIntervals(std::vector<std::shared_ptr<TempTable>>& runs);
-    std::shared_ptr<TempTable> mergeTwoRuns(std::shared_ptr<TempTable> t1, std::shared_ptr<TempTable> t2);
+    std::vector<TempTable> splitIntoRuns(simpledb::query::Scan& src);
+    std::vector<TempTable> doAllMergeIntervals(std::vector<TempTable> runs);
+    TempTable mergeTwoRuns(const TempTable& t1, const TempTable& t2);
     bool copy(simpledb::query::Scan& src, simpledb::query::UpdateScan& dest);
 
 };

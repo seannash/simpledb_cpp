@@ -13,10 +13,10 @@ namespace simpledb::index::query {
 class IndexJoinScan : public simpledb::query::Scan {
 public:
 
-   IndexJoinScan(std::shared_ptr<simpledb::query::Scan> lhs,
-                 std::shared_ptr<simpledb::index::Index> idx,
+   IndexJoinScan(std::unique_ptr<simpledb::query::Scan> lhs,
+                 std::unique_ptr<simpledb::index::Index> idx,
                  std::string joinfield,
-                 std::shared_ptr<simpledb::record::TableScan> rhs);
+                 std::unique_ptr<simpledb::record::TableScan> rhs);
    
 
    void beforeFirst() override;
@@ -28,10 +28,10 @@ public:
    void close() override;
 
 private:
-   std::shared_ptr<simpledb::query::Scan> d_lhs;
-   std::shared_ptr<simpledb::index::Index> d_idx;
+   std::unique_ptr<simpledb::query::Scan> d_lhs;
+   std::unique_ptr<simpledb::index::Index> d_idx;
    std::string d_joinfield;
-   std::shared_ptr<simpledb::record::TableScan> d_rhs;
+   std::unique_ptr<simpledb::record::TableScan> d_rhs;
 
    void resetIndex();
 };

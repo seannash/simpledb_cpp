@@ -17,7 +17,7 @@ public:
 
     virtual std::shared_ptr<Plan> createPlan(
         const parse::QueryData& data,
-        std::shared_ptr<tx::Transaction> tx) = 0;
+        tx::Transaction& tx) = 0;
 };
 
 } // namespace simpledb::plan

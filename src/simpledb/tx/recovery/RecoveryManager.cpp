@@ -1,4 +1,5 @@
 #include "simpledb/tx/recovery/RecoveryManager.hpp"
+#include "simpledb/tx/Transaction.hpp"
 #include "simpledb/tx/recovery/StartLogRecord.hpp"
 #include "simpledb/tx/recovery/CommitLogRecord.hpp"
 #include "simpledb/tx/recovery/RollbackLogRecord.hpp"

@@ -6,10 +6,10 @@
 namespace simpledb::record {
 
 Layout::Layout(Schema schema):
-    d_schema(schema),
+    d_schema(std::move(schema)),
     d_offsets(),
     d_slotSize(sizeof(int)) {
-    for (const auto& field : schema.fields()) {
+    for (const auto& field : d_schema.fields()) {
         d_offsets[field] = d_slotSize;
         d_slotSize += lengthInBytes(field);
     }
@@ -18,24 +18,24 @@ Layout::Layout(Schema schema):
 Layout::Layout(Schema schema,
                std::unordered_map<std::string, int> offsets,
                int slotSize)
-    : d_schema(schema)
+    : d_schema(std::move(schema))
     , d_offsets(std::move(offsets))
     , d_slotSize(slotSize) {
 }
 
-int Layout::slotSize() {
+int Layout::slotSize() const {
     return d_slotSize;
 }
 
-int Layout::offset(std::string_view field) {
+int Layout::offset(std::string_view field) const {
     return d_offsets.at(std::string(field));
 }
 
-Schema& Layout::schema() {
+const Schema& Layout::schema() const {
     return d_schema;
 }
 
-int Layout::lengthInBytes(std::string_view field) {
+int Layout::lengthInBytes(std::string_view field) const {
     auto type = d_schema.getType(field);
     switch (type) {
         case ::jdbc::ColumnType::INT:

@@ -20,15 +20,15 @@ namespace simpledb::plan {
 
 class Planner {
 public:
-    Planner(std::shared_ptr<QueryPlanner> qplanner, std::shared_ptr<UpdatePlanner> uplanner);
+    Planner(std::unique_ptr<QueryPlanner> qplanner, std::unique_ptr<UpdatePlanner> uplanner);
     ~Planner() = default;
 
-    std::shared_ptr<Plan> createQueryPlan(const std::string& qry, std::shared_ptr<tx::Transaction> tx);
-    int executeUpdate(const std::string& cmd, std::shared_ptr<tx::Transaction> tx);
+    std::shared_ptr<Plan> createQueryPlan(const std::string& qry, tx::Transaction& tx);
+    int executeUpdate(const std::string& cmd, tx::Transaction& tx);
 
 private:
-    std::shared_ptr<QueryPlanner> d_qplanner;
-    std::shared_ptr<UpdatePlanner> d_uplanner;
+    std::unique_ptr<QueryPlanner> d_qplanner;
+    std::unique_ptr<UpdatePlanner> d_uplanner;
 
 };
 

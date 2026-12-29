@@ -2,10 +2,10 @@
 
 namespace simpledb::index::query {
 
-IndexJoinScan::IndexJoinScan(std::shared_ptr<simpledb::query::Scan> lhs,
-                           std::shared_ptr<simpledb::index::Index> idx,
+IndexJoinScan::IndexJoinScan(std::unique_ptr<simpledb::query::Scan> lhs,
+                           std::unique_ptr<simpledb::index::Index> idx,
                            std::string joinfield,
-                           std::shared_ptr<simpledb::record::TableScan> rhs)
+                           std::unique_ptr<simpledb::record::TableScan> rhs)
 : d_lhs(std::move(lhs))
 , d_idx(std::move(idx))
 , d_joinfield(std::move(joinfield))

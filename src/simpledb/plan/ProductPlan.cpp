@@ -13,10 +13,10 @@ ProductPlan::ProductPlan(std::shared_ptr<Plan> p1, std::shared_ptr<Plan> p2)
 
 ProductPlan::~ProductPlan() = default;
 
-std::shared_ptr<query::Scan> ProductPlan::open() {
-    std::shared_ptr<query::Scan> s1 = d_plan1->open();
-    std::shared_ptr<query::Scan> s2 = d_plan2->open();
-    return std::make_shared<query::ProductScan>(s1, s2);
+std::unique_ptr<query::Scan> ProductPlan::open() {
+    std::unique_ptr<query::Scan> s1 = d_plan1->open();
+    std::unique_ptr<query::Scan> s2 = d_plan2->open();
+    return std::make_unique<query::ProductScan>(std::move(s1), std::move(s2));
 }
 
 int ProductPlan::blocksAccessed() const {
@@ -35,8 +35,8 @@ int ProductPlan::distinctValues(std::string_view field) const {
     }
 }
 
-record::Schema& ProductPlan::schema() const {
-    return const_cast<record::Schema&>(d_schema);
+const record::Schema& ProductPlan::schema() const {
+    return d_schema;
 }
 
 } // namespace simpledb::plan 

@@ -6,14 +6,14 @@ const int NUM_BUCKETS = 100;
 
 namespace simpledb::index::hash {
 
-HashIndex::HashIndex(std::shared_ptr<simpledb::tx::Transaction> tx, 
+HashIndex::HashIndex(simpledb::tx::Transaction& tx, 
                     std::string_view indexName, 
-                    std::shared_ptr<simpledb::record::Layout> indexLayout)
-    : d_tx(std::move(tx))
+                    std::shared_ptr<const simpledb::record::Layout> indexLayout)
+    : d_tx(tx)
     , d_indexName(indexName)
     , d_indexLayout(std::move(indexLayout))
     , d_searchKey()
-    , d_ts(nullptr)
+    , d_ts()
 {
 }
 
@@ -23,7 +23,7 @@ void HashIndex::beforeFirst(const simpledb::query::Constant& dataval)
     d_searchKey = dataval;
     int bucket = d_searchKey.hashCode() % NUM_BUCKETS;
     std::string tableName = d_indexName + std::to_string(bucket);
-    d_ts = std::make_shared<simpledb::record::TableScan>(d_tx, tableName, d_indexLayout);
+    d_ts = std::make_unique<simpledb::record::TableScan>(d_tx, tableName, d_indexLayout);
 }
 
 bool HashIndex::next()

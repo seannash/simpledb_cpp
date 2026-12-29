@@ -24,7 +24,7 @@ public:
 
     std::shared_ptr<simpledb::plan::Plan> createPlan(
         const simpledb::parse::QueryData& data,
-        std::shared_ptr<simpledb::tx::Transaction> tx) override;
+        simpledb::tx::Transaction& tx) override;
 
     void setPlanner(std::shared_ptr<simpledb::plan::Planner> p);
 

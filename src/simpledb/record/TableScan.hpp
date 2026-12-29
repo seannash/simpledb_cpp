@@ -3,6 +3,8 @@
 #include <memory>
 #include <string_view>
 
+#include <optional>
+
 #include "simpledb/query/Constant.hpp"
 #include "simpledb/tx/Transaction.hpp"
 #include "simpledb/record/Layout.hpp"
@@ -14,12 +16,14 @@ namespace simpledb::record {
 
 class TableScan : public simpledb::query::UpdateScan {
 public:
-    TableScan(std::shared_ptr<simpledb::tx::Transaction> tx,
+    TableScan(simpledb::tx::Transaction& tx,
               std::string_view tableName,
-              std::shared_ptr<Layout> layout);
+              std::shared_ptr<const Layout> layout);
 
-    void close();
-    bool hasField(std::string_view field);
+    // Releases the current block. Closing twice is harmless, and so is not
+    // closing at all: the destructor releases the block too.
+    void close() override;
+    bool hasField(std::string_view field) override;
     
     void beforeFirst() override;
     bool next() override;
@@ -37,15 +41,16 @@ public:
     void deleteRecord() override;
 
 private:
-    std::shared_ptr<simpledb::tx::Transaction> d_tx;
-    std::shared_ptr<simpledb::record::Layout> d_layout;
-    std::shared_ptr<simpledb::record::RecordPage> d_rp;
-    std::string d_filename;;
+    simpledb::tx::Transaction& d_tx;
+    std::shared_ptr<const simpledb::record::Layout> d_layout;
+    std::optional<RecordPage> d_rp;  // empty while the scan is closed
+    std::string d_filename;
     int d_currentSlot;
 
     void moveToNewBlock();
     void moveToBlock(int blockNumber);
     bool atLastBlock();
+    RecordPage& page();  // throws if the scan is closed
     
 };
 

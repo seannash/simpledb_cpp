@@ -5,11 +5,11 @@
 #include <algorithm>
 namespace simpledb::materialize {
 
-GroupByPlan::GroupByPlan(std::shared_ptr<simpledb::tx::Transaction> tx,
+GroupByPlan::GroupByPlan(simpledb::tx::Transaction& tx,
                         std::shared_ptr<simpledb::plan::Plan> p,
                         std::vector<std::string> groupfields,
                         std::vector<std::shared_ptr<AggregateFn>> aggfns)
-    : d_plan(std::make_shared<SortPlan>(std::move(p), groupfields, std::move(tx)))
+    : d_plan(std::make_shared<SortPlan>(std::move(p), groupfields, tx))
     , d_groupfields(std::move(groupfields))
     , d_aggfns(std::move(aggfns))
 {
@@ -21,9 +21,9 @@ GroupByPlan::GroupByPlan(std::shared_ptr<simpledb::tx::Transaction> tx,
    }
 }
 
-std::shared_ptr<simpledb::query::Scan> GroupByPlan::open() {
+std::unique_ptr<simpledb::query::Scan> GroupByPlan::open() {
     auto s = d_plan->open();
-    return std::make_shared<GroupByScan>(s, d_groupfields, d_aggfns);
+    return std::make_unique<GroupByScan>(std::move(s), d_groupfields, d_aggfns);
 }
 
 int GroupByPlan::blocksAccessed() const {

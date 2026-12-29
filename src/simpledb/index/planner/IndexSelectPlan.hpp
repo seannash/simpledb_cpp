@@ -7,9 +7,9 @@ namespace simpledb::index::planner {
 
 class IndexSelectPlan : public simpledb::plan::Plan {
 public:
-    IndexSelectPlan(std::shared_ptr<simpledb::plan::Plan> p, std::shared_ptr<simpledb::metadata::IndexInfo> ii, const simpledb::query::Constant& val);
+    IndexSelectPlan(std::shared_ptr<simpledb::plan::Plan> p, simpledb::metadata::IndexInfo ii, const simpledb::query::Constant& val);
 
-    std::shared_ptr<simpledb::query::Scan> open() override;
+    std::unique_ptr<simpledb::query::Scan> open() override;
     int blocksAccessed() const override;
     int recordsOutput() const override;
     int distinctValues(std::string_view field) const override;
@@ -17,7 +17,7 @@ public:
 
 private:
     std::shared_ptr<simpledb::plan::Plan> d_plan;
-    std::shared_ptr<simpledb::metadata::IndexInfo> d_ii;
+    simpledb::metadata::IndexInfo d_ii;
     simpledb::query::Constant d_val;
 };
 

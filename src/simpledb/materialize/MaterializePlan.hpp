@@ -9,10 +9,10 @@ namespace simpledb::materialize {
 
 class MaterializePlan : public simpledb::plan::Plan {
 public:
-    MaterializePlan(std::shared_ptr<simpledb::tx::Transaction> tx, 
+    MaterializePlan(simpledb::tx::Transaction& tx, 
                         std::shared_ptr<simpledb::plan::Plan> srcplan);
 
-    std::shared_ptr<simpledb::query::Scan> open() override;
+    std::unique_ptr<simpledb::query::Scan> open() override;
     int blocksAccessed() const override;
     int recordsOutput() const override;
     int distinctValues(std::string_view fldname) const override;
@@ -20,7 +20,7 @@ public:
     const simpledb::record::Schema& schema() const override;
     
 private:
-    std::shared_ptr<simpledb::tx::Transaction> d_tx;
+    simpledb::tx::Transaction& d_tx;
     std::shared_ptr<simpledb::plan::Plan> d_srcplan;
 
 };

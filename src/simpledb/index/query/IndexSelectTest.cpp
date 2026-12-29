@@ -13,13 +13,13 @@
 #include "simpledb/record/TableScan.hpp"
 
 // Find the grades of student 6.
-void useIndexManually(std::shared_ptr<simpledb::metadata::IndexInfo> ii,
+void useIndexManually(simpledb::metadata::IndexInfo ii,
                        std::shared_ptr<simpledb::plan::Plan> p,
                        const simpledb::query::Constant& c)
 {
     // Open a scan on the table.
-    auto s = std::dynamic_pointer_cast<simpledb::record::TableScan>(p->open());  // must be a table scan
-    auto idx = ii->open();
+    auto s = simpledb::query::scanCast<simpledb::record::TableScan>(p->open());  // must be a table scan
+    auto idx = ii.open();
 
     // Retrieve all index records having the specified dataval.
     idx->beforeFirst(c);
@@ -33,7 +33,7 @@ void useIndexManually(std::shared_ptr<simpledb::metadata::IndexInfo> ii,
     s->close();
 }
 
-void useIndexScan(std::shared_ptr<simpledb::metadata::IndexInfo> ii,
+void useIndexScan(simpledb::metadata::IndexInfo ii,
                    std::shared_ptr<simpledb::plan::Plan> p,
                    const simpledb::query::Constant& c)
 {
@@ -54,22 +54,20 @@ int main()
     auto tx = db->newTx();
 
     // Find the index on StudentId.
-    auto indexes = mdm->getIndexInfo("enroll", tx);
+    auto indexes = mdm->getIndexInfo("enroll", *tx);
     for (const auto& [key, value] : indexes) {
         std::cout << "Index: " <<key << std::endl;
     }
-    auto sidIdx = indexes.at("studentid");
-    // FIXME: Making shared_ptr
-    auto sidIdxPtr = std::make_shared<simpledb::metadata::IndexInfo>(sidIdx);
+    const auto& sidIdx = indexes.at("studentid");
     // Get the plan for the Enroll table
-    auto enrollplan = std::make_shared<simpledb::plan::TablePlan>(tx, "enroll", mdm);
+    auto enrollplan = std::make_shared<simpledb::plan::TablePlan>(*tx, "enroll", mdm);
     
     // Create the selection constant
     simpledb::query::Constant c(6);
     
     // Two different ways to use the index in simpledb:
-    useIndexManually(sidIdxPtr, enrollplan, c);       
-    useIndexScan(sidIdxPtr, enrollplan, c);
+    useIndexManually(sidIdx, enrollplan, c);       
+    useIndexScan(sidIdx, enrollplan, c);
     
     tx->commit();
     return 0;

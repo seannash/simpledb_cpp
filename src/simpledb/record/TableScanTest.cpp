@@ -19,7 +19,7 @@ int main() {
     }
 
     std::cout << "Filling the table with 50 random records." << std::endl;
-    simpledb::record::TableScan ts(tx, "T", layout);
+    simpledb::record::TableScan ts(*tx, "T", layout);
     
     std::random_device rd;
     std::mt19937 gen(rd());

@@ -1,5 +1,6 @@
 #include "FileManager.hpp"
 
+#include <algorithm>
 #include <filesystem>
 #include <iostream>
 namespace simpledb::file {
@@ -31,8 +32,21 @@ FileManager::~FileManager() {
 void FileManager::read(const BlockId& blockId, Page* page) {
     std::lock_guard guard(d_mutex);
     auto file = getFile(blockId.fileName());
+    char* data = page->contents()->data();
     file->seekg(blockId.number() * d_blockSize);
-    file->read(page->contents()->data(), d_blockSize);
+    file->read(data, d_blockSize);
+    if (file->bad()) {
+        throw std::runtime_error("FileManager::read: cannot read block " + blockId.toString());
+    }
+    // A block at or beyond the end of the file has not been written yet. The
+    // short read leaves the stream in a failed state, which would silently
+    // turn every later read and write on this file into a no-op, so clear it
+    // and treat the missing bytes as zeros.
+    const std::streamsize count = file->gcount();
+    if (count < d_blockSize) {
+        std::fill(data + count, data + d_blockSize, 0);
+        file->clear();
+    }
 }
 
 void FileManager::write(const BlockId& blockId, Page* page) {
@@ -41,6 +55,9 @@ void FileManager::write(const BlockId& blockId, Page* page) {
     file->seekp(blockId.number() * d_blockSize);
     file->write(page->contents()->data(), d_blockSize);
     file->flush();
+    if (!file->good()) {
+        throw std::runtime_error("FileManager::write: cannot write block " + blockId.toString());
+    }
 }
 
 BlockId FileManager::append(std::string filename) {
@@ -55,6 +72,9 @@ BlockId FileManager::append(std::string filename) {
     file->seekp(0, std::ios::end);
     file->write(buffer.data(), d_blockSize);
     file->flush();
+    if (!file->good()) {
+        throw std::runtime_error("FileManager::append: cannot extend " + filename);
+    }
     return blkId;
 }
 

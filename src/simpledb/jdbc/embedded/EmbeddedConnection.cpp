@@ -19,9 +19,11 @@ std::unique_ptr<::jdbc::Statement> EmbeddedConnection::createStatement() {
 }
 
 void EmbeddedConnection::close() {
-    if (d_currentTx) {
-        rollback();
+    if (!d_db) {
+        return;  // already closed
     }
+    d_currentTx->commit();
+    d_currentTx.reset();
     d_db.reset();
 }
 
@@ -45,6 +47,9 @@ void EmbeddedConnection::rollback() {
 }
 
 std::shared_ptr<simpledb::tx::Transaction> EmbeddedConnection::getTransaction() const {
+    if (!d_db) {
+        throw ::jdbc::SQLException("Connection is closed");
+    }
     return d_currentTx;
 };
 

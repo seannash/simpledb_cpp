@@ -31,3 +31,11 @@ target_link_libraries(embedded_test
     PUBLIC
         simpledb_jdbc
 )
+
+add_executable(embedded_jdbc_test embedded/Embedded.t.cpp)
+target_link_libraries(embedded_jdbc_test
+    PRIVATE
+        simpledb
+        Catch2::Catch2WithMain
+)
+add_test(NAME embedded_jdbc_test COMMAND embedded_jdbc_test)

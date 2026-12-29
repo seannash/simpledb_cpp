@@ -58,7 +58,7 @@ int EmbeddedResultSet::getInt(const std::string& fldname) {
 
 void EmbeddedResultSet::close() {
     d_scan->close();
-    d_conn->close();
+    d_conn->commit();
 }
 
 const ::jdbc::MetaData& EmbeddedResultSet::getMetaData() {

@@ -26,3 +26,12 @@ target_link_libraries(buffer_test
     PRIVATE
         simpledb_buffer
 )
+add_executable(buffer_manager_test
+    BufferManager.t.cpp
+)
+target_link_libraries(buffer_manager_test
+    PRIVATE
+        simpledb_buffer
+        Catch2::Catch2WithMain
+)
+add_test(NAME buffer_manager_test COMMAND buffer_manager_test)

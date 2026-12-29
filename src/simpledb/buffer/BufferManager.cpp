@@ -1,26 +1,20 @@
 #include "simpledb/buffer/BufferManager.hpp"
 #include <algorithm>
-#include <thread>
-#include <chrono>
-#include <mutex>
 
 namespace simpledb::buffer {
 
-namespace {
-
-const int MAX_TIME = 10000;
-
-}
-
 BufferManager::BufferManager(std::shared_ptr<simpledb::file::FileManager> fileManager,
                            std::shared_ptr<simpledb::log::LogManager> logManager,
-                           int numBuffers)
+                           int numBuffers,
+                           std::chrono::milliseconds maxWait)
     : d_mutex()
+    , d_bufferAvailable()
     , d_fileManager(fileManager)
     , d_logManager(logManager)
     , d_numBuffers(numBuffers)
     , d_bufferPool()
     , d_numAvailable(numBuffers)
+    , d_maxWait(maxWait)
 {
     for (int i = 0; i < numBuffers; i++) {
         d_bufferPool.push_back(std::make_shared<Buffer>(fileManager, logManager));
@@ -46,11 +40,19 @@ void BufferManager::flushAll(int txnum) {
 }
 
 std::shared_ptr<Buffer> BufferManager::pin(const simpledb::file::BlockId& blk) {
-    std::lock_guard guard(d_mutex);
-    // TODO add back in retry logic
+    std::unique_lock lock(d_mutex);
+    const auto deadline = std::chrono::steady_clock::now() + d_maxWait;
     auto buffer = tryToPin(blk);
+    while (!buffer) {
+        // Wait for unpin to free a buffer, then try again.
+        if (d_bufferAvailable.wait_until(lock, deadline) == std::cv_status::timeout) {
+            buffer = tryToPin(blk);
+            break;
+        }
+        buffer = tryToPin(blk);
+    }
     if (!buffer) {
-        throw std::runtime_error("BufferManager::pin: Failed to pin block");
+        throw BufferAbortException();
     }
     return buffer;
 }
@@ -60,6 +62,7 @@ void BufferManager::unpin(Buffer& buffer) {
     buffer.unpin();
     if (!buffer.isPinned()) {
         d_numAvailable++;
+        d_bufferAvailable.notify_all();
     }
 }
 

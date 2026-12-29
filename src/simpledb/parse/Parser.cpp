@@ -83,7 +83,7 @@ DeleteData Parser::parseDelete() {
     d_lex.eatKeyword("delete");
     d_lex.eatKeyword("from");
     auto tableName = d_lex.eatId();
-    std::shared_ptr<simpledb::query::Predicate> pred {};
+    auto pred = std::make_shared<simpledb::query::Predicate>();
     if (d_lex.matchKeyword("where")) {
         d_lex.eatKeyword("where");
         pred = parsePredicate();
@@ -112,7 +112,7 @@ ModifyData Parser::parseModify() {
     auto targetField = parseField();
     d_lex.eatDelim('=');
     auto newValue = parseExpression();
-    std::shared_ptr<simpledb::query::Predicate> predicate {};
+    auto predicate = std::make_shared<simpledb::query::Predicate>();
     if (d_lex.matchKeyword("where")) {
         d_lex.eatKeyword("where");
         predicate = parsePredicate();

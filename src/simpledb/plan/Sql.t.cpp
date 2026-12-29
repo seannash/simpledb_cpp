@@ -53,3 +53,11 @@ TEST_CASE("A predicate may join any number of terms with and", "[sql]") {
     CHECK(f.ints("select c from t where a = 1 and b = 'x' and c = 2", "c") == std::vector<int>{2});
     CHECK(f.ints("select c from t where a = 1 and b = 'x' and c = 2 and a = 2", "c").empty());
 }
+
+TEST_CASE("Update and delete without a where clause apply to every row", "[sql]") {
+    Fixture f;
+    CHECK(f.update("update t set c = 9") == 4);
+    CHECK(f.ints("select c from t", "c") == std::vector<int>{9, 9, 9, 9});
+    CHECK(f.update("delete from t") == 4);
+    CHECK(f.ints("select c from t", "c").empty());
+}

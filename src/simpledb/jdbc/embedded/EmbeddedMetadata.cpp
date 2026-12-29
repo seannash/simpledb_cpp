@@ -27,7 +27,8 @@ std::string EmbeddedMetadata::getColumnTypeName(int columnIndex) const {
     if (columnIndex < 1 || columnIndex > static_cast<int>(d_schema.fields().size())) {
         throw ::jdbc::SQLException("Invalid column index");
     }
-    return d_schema.fields()[columnIndex - 1];
+    // The names used in a create table statement.
+    return getColumnType(columnIndex) == ::jdbc::ColumnType::INT ? "int" : "varchar";
 }
 
 int EmbeddedMetadata::getColumnDisplaySize(int columnIndex) const {

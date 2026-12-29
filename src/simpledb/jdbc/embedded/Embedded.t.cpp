@@ -74,3 +74,20 @@ TEST_CASE("Columns are displayed one wider than their contents", "[jdbc]") {
     rs->close();
     conn->close();
 }
+
+TEST_CASE("Metadata reports the type of a column by name", "[jdbc]") {
+    testutil::TempDir dir;
+    simpledb::jdbc::embedded::EmbeddedDriver driver;
+    auto conn = driver.connect(dir.path(), {});
+    auto stmt = conn->createStatement();
+    stmt->executeUpdate("create table t (a int, b varchar(9))");
+
+    auto rs = stmt->executeQuery("select a, b from t");
+    const auto& md = rs->getMetaData();
+    CHECK(md.getColumnTypeName(1) == "int");
+    CHECK(md.getColumnTypeName(2) == "varchar");
+    CHECK_THROWS_AS(md.getColumnTypeName(0), ::jdbc::SQLException);
+    CHECK_THROWS_AS(md.getColumnTypeName(3), ::jdbc::SQLException);
+    rs->close();
+    conn->close();
+}

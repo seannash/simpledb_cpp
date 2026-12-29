@@ -1,4 +1,6 @@
 #include "simpledb/tx/Transaction.hpp"
+#include <exception>
+#include <iostream>
 #include <sstream>
 namespace simpledb::tx {
 
@@ -14,6 +16,7 @@ Transaction::Transaction(std::shared_ptr<simpledb::file::FileManager> fileManage
     , d_logManager(logManager)
     , d_bufferManager(bufferManager)
     , d_txnum(0)
+    , d_ended(false)
 {
     d_txnum = nextTxnum();
     d_concurrencyManager = std::make_shared<concurrency::ConcurrencyManager>();
@@ -22,17 +25,31 @@ Transaction::Transaction(std::shared_ptr<simpledb::file::FileManager> fileManage
 }
 
 Transaction::~Transaction() {
-    // TODO: Implement cleanup
+    if (!d_ended) {
+        // Abandoned without commit or rollback, for instance because of an
+        // exception. Undo its changes before other transactions can see them.
+        try {
+            rollback();
+        } catch (const std::exception& e) {
+            // A destructor must not throw. Recovery undoes the changes when the
+            // database is next opened.
+            std::cerr << "Transaction " << d_txnum << ": rollback failed: " << e.what() << std::endl;
+        }
+    }
+    d_concurrencyManager->release();
+    d_myBuffers->unpinAll();
 }
 
 void Transaction::commit() {
     d_recoveryManager->commit();
+    d_ended = true;
     d_concurrencyManager->release();
     d_myBuffers->unpinAll();
 }
 
 void Transaction::rollback() {
     d_recoveryManager->rollback();
+    d_ended = true;
     d_concurrencyManager->release();
     d_myBuffers->unpinAll();
 }

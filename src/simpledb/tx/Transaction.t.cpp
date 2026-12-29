@@ -9,6 +9,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <chrono>
+#include <filesystem>
 #include <future>
 
 using namespace simpledb;
@@ -58,6 +59,7 @@ TEST_CASE("Readers wait for a writer to finish", "[tx]") {
 
 TEST_CASE("Opening a database undoes uncommitted changes", "[recovery]") {
     testutil::TempDir dir;
+    testutil::TempDir crashed;
     file::BlockId blk("data", 0);
     {
         server::SimpleDB db(dir.path());
@@ -66,12 +68,13 @@ TEST_CASE("Opening a database undoes uncommitted changes", "[recovery]") {
         auto tx = db.newTx();
         tx->pin(blk);
         tx->setInt(blk, 0, 999, true);
-        // Force the change to disk, then "crash" without committing.
+        // Force the change to disk, then copy the files as a crash would leave them.
         for (int txnum = 0; txnum < 1000; txnum++) {
             db.bufferManager()->flushAll(txnum);
         }
+        std::filesystem::copy(dir.path(), crashed.path());
     }
-    server::SimpleDB db(dir.path());
+    server::SimpleDB db(crashed.path());
     CHECK(readValue(db, blk) == 1);
 }
 
@@ -126,4 +129,39 @@ TEST_CASE("A file cannot grow while another transaction relies on its size", "[t
 
     reader->commit();
     CHECK(appender.get() == 1);
+}
+
+TEST_CASE("A transaction that is dropped is rolled back", "[tx]") {
+    testutil::TempDir dir;
+    server::SimpleDB db(dir.path(), 400, 8);
+    auto blk = newBlock(db);
+    commitValue(db, blk, 1);
+    const int available = db.bufferManager()->available();
+
+    {
+        auto tx = db.newTx();
+        tx->pin(blk);
+        tx->setInt(blk, 0, 999, true);
+    }
+
+    CHECK(db.bufferManager()->available() == available);
+    CHECK(readValue(db, blk) == 1);
+}
+
+TEST_CASE("Dropping a finished transaction keeps its changes", "[tx]") {
+    testutil::TempDir dir;
+    server::SimpleDB db(dir.path(), 400, 8);
+    auto blk = newBlock(db);
+    commitValue(db, blk, 1);
+    CHECK(readValue(db, blk) == 1);
+
+    const int available = db.bufferManager()->available();
+    {
+        auto tx = db.newTx();
+        tx->pin(blk);
+        tx->commit();
+        tx->pin(blk);  // used again after the commit
+    }
+    CHECK(db.bufferManager()->available() == available);
+    CHECK(readValue(db, blk) == 1);
 }

@@ -19,7 +19,12 @@ namespace simpledb::tx {
 class Transaction {
 public:
     Transaction(std::shared_ptr<simpledb::file::FileManager> fileManager, std::shared_ptr<simpledb::log::LogManager> logManager, std::shared_ptr<simpledb::buffer::BufferManager> bufferManager);
+    // Rolls back if the transaction was neither committed nor rolled back.
     ~Transaction();
+
+    // The recovery manager points back to its transaction.
+    Transaction(const Transaction&) = delete;
+    Transaction& operator=(const Transaction&) = delete;
 
     void commit();
     void rollback();
@@ -43,6 +48,7 @@ private:
     std::shared_ptr<simpledb::log::LogManager> d_logManager;
     std::shared_ptr<simpledb::buffer::BufferManager> d_bufferManager;
     int d_txnum;
+    bool d_ended;  // committed or rolled back
 
     std::shared_ptr<simpledb::tx::concurrency::ConcurrencyManager> d_concurrencyManager;
     std::shared_ptr<recovery::RecoveryManager> d_recoveryManager;

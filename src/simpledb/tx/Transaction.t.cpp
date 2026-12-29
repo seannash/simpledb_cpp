@@ -3,6 +3,8 @@
 #include "simpledb/file/BlockId.hpp"
 #include "simpledb/server/SimpleDB.hpp"
 #include "simpledb/testutil/TempDir.hpp"
+#include "simpledb/tx/recovery/CheckpointLogRecord.hpp"
+#include "simpledb/tx/recovery/LogRecordBuilder.hpp"
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -89,4 +91,18 @@ TEST_CASE("Recovery keeps the work of many committed transactions", "[recovery]"
     tx->recover();
     tx->commit();
     CHECK(readValue(db, blk) == COUNT);
+}
+
+TEST_CASE("A checkpoint record is a single operation code", "[recovery]") {
+    testutil::TempDir dir;
+    server::SimpleDB db(dir.path(), 400, 8);
+
+    tx::recovery::CheckpointLogRecord::writeToLog(db.logManager(), 7);
+
+    auto it = db.logManager()->iterator();
+    REQUIRE(it.hasNext());
+    auto bytes = it.next();
+    REQUIRE(bytes.size() == sizeof(int));
+    auto rec = tx::recovery::LogRecordBuilder::build(bytes);
+    REQUIRE(rec->op() == tx::recovery::LogRecord::CHECKPOINT);
 }

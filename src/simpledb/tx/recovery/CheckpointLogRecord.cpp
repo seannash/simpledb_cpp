@@ -1,4 +1,5 @@
 #include "simpledb/tx/recovery/CheckpointLogRecord.hpp"
+#include <cstring>
 #include <stdexcept>
 #include <vector>
 
@@ -17,10 +18,11 @@ int CheckpointLogRecord::txnum() const {
 void CheckpointLogRecord::undo(Transaction& tx) {
 }
 
-int CheckpointLogRecord::writeToLog(std::shared_ptr<simpledb::log::LogManager> lm, int txnum) {
-    std::vector<char> data(sizeof(int), 0); 
-    *reinterpret_cast<int*>(data.data()) = CHECKPOINT;
-    *reinterpret_cast<int*>(data.data() + sizeof(int)) = txnum;
+int CheckpointLogRecord::writeToLog(std::shared_ptr<simpledb::log::LogManager> lm, int /*txnum*/) {
+    // A checkpoint record holds only its operation code.
+    std::vector<char> data(sizeof(int), 0);
+    const int op = CHECKPOINT;
+    std::memcpy(data.data(), &op, sizeof(int));
     return lm->append(data);
 }
 

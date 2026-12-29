@@ -21,6 +21,7 @@ LogManager::LogManager(std::shared_ptr<file::FileManager> fileManager, const std
 }
 
 int LogManager::append(std::span<char> logRecord) {
+    std::lock_guard guard(d_mutex);
     int boundary = d_logPage.getInt(0);
     int recordSize = logRecord.size();
     int bytesNeeded = recordSize + sizeof(int);
@@ -44,17 +45,20 @@ file::BlockId LogManager::appendNewBlock() {
 }
 
 void LogManager::flush(int lsn) {
+    std::lock_guard guard(d_mutex);
     if (lsn >= d_lastSavedLsn) {
         flush();
     }
 }
 
 void LogManager::flush() {
+    std::lock_guard guard(d_mutex);
     d_fileManager->write(d_currentBlock, &d_logPage);
     d_lastSavedLsn = d_latestLsn;
 }
 
 LogIterator LogManager::iterator() {
+    std::lock_guard guard(d_mutex);
     flush();
     return LogIterator(d_fileManager, d_currentBlock);
 }

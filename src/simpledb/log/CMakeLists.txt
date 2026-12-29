@@ -23,3 +23,11 @@ target_link_libraries(log_test
         simpledb_log
         simpledb_file
 )
+add_executable(log_manager_test LogManager.t.cpp)
+target_link_libraries(log_manager_test
+    PRIVATE
+        simpledb_log
+        simpledb_file
+        Catch2::Catch2WithMain
+)
+add_test(NAME log_manager_test COMMAND log_manager_test)

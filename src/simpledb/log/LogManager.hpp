@@ -2,6 +2,7 @@
 
 #include <string>
 #include <memory>
+#include <mutex>
 #include <span>
 
 #include "simpledb/file/FileManager.hpp"
@@ -21,6 +22,9 @@ public:
     LogIterator iterator();
 
 private:
+    // Guards the log page and the LSN counters. Recursive because the public
+    // methods call one another.
+    std::recursive_mutex d_mutex;
     std::shared_ptr<file::FileManager> d_fileManager;
     std::string d_logFile;
     file::Page d_logPage;

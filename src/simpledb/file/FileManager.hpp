@@ -5,7 +5,6 @@
 #include <map>
 #include <memory>
 #include <mutex>
-#include <fstream>
 
 #include "BlockId.hpp"
 #include "Page.hpp"
@@ -16,6 +15,9 @@ class FileManager {
 public:
     FileManager(std::string_view dirname, int blockSize);
     ~FileManager();
+
+    FileManager(const FileManager&) = delete;
+    FileManager& operator=(const FileManager&) = delete;
 
     void read(const BlockId& blockId, Page* page);
     void write(const BlockId& blockId, Page* page);
@@ -33,10 +35,13 @@ private:
     std::string d_dirname;
     int d_blockSize;
     bool d_isNew;
-    std::map<std::string, std::shared_ptr<std::fstream>> d_openFiles;
+    // Open file descriptors by file name. Files are opened for synchronous
+    // writes, so a write has reached the disk by the time it returns.
+    std::map<std::string, int> d_openFiles;
 
-    std::shared_ptr<std::fstream> getFile(std::string fileName);
+    int getFile(const std::string& fileName);
+    unsigned int lengthOf(const std::string& fileName);
+    void writeBlock(int fd, long blockNumber, const char* data, const std::string& what);
 };
 
 } // namespace simpledb::file
-

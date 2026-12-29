@@ -30,6 +30,7 @@ add_executable(block_id_test BlockId.t.cpp)
 target_link_libraries(block_id_test PRIVATE simpledb_file Catch2::Catch2WithMain)
 
 add_executable(file_manager_test FileManager.t.cpp)
+target_include_directories(file_manager_test PRIVATE ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(file_manager_test PRIVATE simpledb_file Catch2::Catch2WithMain)
 
 # Register test with CTest

@@ -1,15 +1,17 @@
 #include "FileManager.hpp"
+#include "simpledb/testutil/TempDir.hpp"
 
 #include <catch2/catch_test_macros.hpp>
 #include <filesystem>
 namespace simpledb::file {
 
 TEST_CASE("FileManager", "[file_manager]") {
-    FileManager fileManager("q", 4096);
+    testutil::TempDir dir;
+    FileManager fileManager(dir.path(), 4096);
     BlockId blockId = fileManager.append("test.txt");
     REQUIRE(blockId.fileName() == "test.txt");
     REQUIRE(blockId.number() == 0);
-    REQUIRE(std::filesystem::exists("q/test.txt"));
+    REQUIRE(std::filesystem::exists(dir.path() + "/test.txt"));
 
     Page page(4096);
     page.setInt(50, 42);

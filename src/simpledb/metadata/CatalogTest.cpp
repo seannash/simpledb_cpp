@@ -21,7 +21,7 @@ int main () {
     auto layout = tm.getLayout("tblcat", tx);
     TableScan ts(tx, "tblcat", layout);
     while (ts.next()) {
-        std::cout << ts.getString("tblname") << " " << ts.getInt("length") << std::endl;
+        std::cout << ts.getString("tblname") << " " << ts.getInt("slotsize") << std::endl;
     }
     ts.close();
 
@@ -29,7 +29,7 @@ int main () {
     layout = tm.getLayout("fldcat", tx);
     ts = TableScan(tx, "fldcat", layout);
     while (ts.next()) {
-        std::cout << ts.getString("tblname") << " " << ts.getInt("fldname") << " " << ts.getInt("offset") << std::endl;
+        std::cout << ts.getString("tblname") << " " << ts.getString("fldname") << " " << ts.getInt("offset") << std::endl;
     }
     ts.close();
 }

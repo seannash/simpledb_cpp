@@ -106,3 +106,24 @@ TEST_CASE("A checkpoint record is a single operation code", "[recovery]") {
     auto rec = tx::recovery::LogRecordBuilder::build(bytes);
     REQUIRE(rec->op() == tx::recovery::LogRecord::CHECKPOINT);
 }
+
+TEST_CASE("A file cannot grow while another transaction relies on its size", "[tx]") {
+    testutil::TempDir dir;
+    server::SimpleDB db(dir.path());
+    newBlock(db);
+
+    auto reader = db.newTx();
+    CHECK(reader->size("data") == 1);
+
+    auto appender = std::async(std::launch::async, [&] {
+        auto tx = db.newTx();
+        auto blk = tx->append("data");
+        tx->commit();
+        return blk.number();
+    });
+    CHECK(appender.wait_for(std::chrono::milliseconds(200)) == std::future_status::timeout);
+    CHECK(reader->size("data") == 1);
+
+    reader->commit();
+    CHECK(appender.get() == 1);
+}

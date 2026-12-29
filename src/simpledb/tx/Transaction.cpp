@@ -2,6 +2,11 @@
 #include <sstream>
 namespace simpledb::tx {
 
+namespace {
+// Block number of the dummy block that stands for the end of a file.
+constexpr int END_OF_FILE = -1;
+}
+
 Transaction::Transaction(std::shared_ptr<simpledb::file::FileManager> fileManager,
                        std::shared_ptr<simpledb::log::LogManager> logManager,
                        std::shared_ptr<simpledb::buffer::BufferManager> bufferManager)
@@ -86,10 +91,13 @@ int Transaction::availableBuffers() {
 }
 
 int Transaction::size(const std::string& filename) {
+    // Lock the end-of-file marker so the file cannot grow while we rely on its size.
+    d_concurrencyManager->sLock(file::BlockId(filename, END_OF_FILE));
     return d_fileManager->length(filename);
 }
 
 simpledb::file::BlockId Transaction::append(const std::string& filename) {
+    d_concurrencyManager->xLock(file::BlockId(filename, END_OF_FILE));
     return d_fileManager->append(filename);
 }
 

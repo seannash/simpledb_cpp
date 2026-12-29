@@ -11,7 +11,9 @@ bool EmbeddedDriver::acceptsURL(std::string_view url) {
 }
 
 std::shared_ptr<::jdbc::Connection> EmbeddedDriver::connect(const std::string_view url, const std::map<std::string, std::string>& info) {
-    auto db = std::make_unique<server::SimpleDB>(url);
+    constexpr std::string_view prefix = "jdbc:simpledb:";
+    auto dbname = url.starts_with(prefix) ? url.substr(prefix.size()) : url;
+    auto db = std::make_unique<server::SimpleDB>(dbname);
     return std::make_shared<simpledb::jdbc::embedded::EmbeddedConnection>(std::move(db));
 }
 

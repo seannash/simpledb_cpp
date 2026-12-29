@@ -3,6 +3,8 @@
 #include "simpledb/file/BlockId.hpp"
 #include "simpledb/server/SimpleDB.hpp"
 #include "simpledb/testutil/TempDir.hpp"
+#include "simpledb/tx/concurrency/LockAbortException.hpp"
+#include "simpledb/tx/concurrency/LockTable.hpp"
 #include "simpledb/tx/recovery/CheckpointLogRecord.hpp"
 #include "simpledb/tx/recovery/LogRecordBuilder.hpp"
 
@@ -164,4 +166,28 @@ TEST_CASE("Dropping a finished transaction keeps its changes", "[tx]") {
     }
     CHECK(db.bufferManager()->available() == available);
     CHECK(readValue(db, blk) == 1);
+}
+
+TEST_CASE("A lock request that times out throws LockAbortException", "[tx]") {
+    using tx::concurrency::LockAbortException;
+    using tx::concurrency::LockTable;
+    using namespace std::chrono_literals;
+    LockTable locks(50ms);
+    file::BlockId blk("data", 0);
+
+    SECTION("shared lock on an exclusively locked block") {
+        locks.sLock(blk);
+        locks.xLock(blk);
+        const auto start = std::chrono::steady_clock::now();
+        CHECK_THROWS_AS(locks.sLock(blk), LockAbortException);
+        CHECK(std::chrono::steady_clock::now() - start >= 50ms);
+
+        locks.unlock(blk);
+        CHECK_NOTHROW(locks.sLock(blk));
+    }
+    SECTION("exclusive lock on a block others share") {
+        locks.sLock(blk);
+        locks.sLock(blk);
+        CHECK_THROWS_AS(locks.xLock(blk), LockAbortException);
+    }
 }

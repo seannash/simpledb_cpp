@@ -1,49 +1,40 @@
 #include "simpledb/tx/concurrency/LockTable.hpp"
-#include <stdexcept>
+#include "simpledb/tx/concurrency/LockAbortException.hpp"
 #include <thread>
 #include <chrono>
 
 namespace simpledb::tx::concurrency {
 
-namespace {
-constexpr int MAX_WAITING_TIME = 10;
-}
+LockTable::LockTable()
+    : LockTable(DEFAULT_MAX_WAIT) {}
 
-LockTable::LockTable() {}
+LockTable::LockTable(std::chrono::milliseconds maxWait)
+    : d_maxWait(maxWait) {}
 
 void LockTable::sLock(simpledb::file::BlockId blk) {
     std::unique_lock<std::mutex> lock(d_mutex);
-    //lock.lock();
-    try {
-        auto startTime = std::chrono::steady_clock::now();
-        while (hasXLock(blk) && !waitingTooLong(startTime)) {
-            lock.unlock();
-            std::this_thread::sleep_for(std::chrono::milliseconds(1));
-            lock.lock();
-        }
-        if (hasXLock(blk))
-            throw std::runtime_error("LockTable::sLock: Has x lock");
-        d_locks[blk] += 1;
-    } catch (const std::runtime_error& e) {
-        throw std::runtime_error("LockTable::sLock: " + std::string(e.what()));
+    auto startTime = std::chrono::steady_clock::now();
+    while (hasXLock(blk) && !waitingTooLong(startTime)) {
+        lock.unlock();
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        lock.lock();
     }
+    if (hasXLock(blk))
+        throw LockAbortException("LockTable::sLock: timed out waiting for " + blk.toString());
+    d_locks[blk] += 1;
 }
 
 void LockTable::xLock(simpledb::file::BlockId blk) {
     std::unique_lock<std::mutex> lock(d_mutex);
-    try {
-        auto startTime = std::chrono::steady_clock::now();
-        while (hasOtherSLock(blk) && !waitingTooLong(startTime)) {
-            lock.unlock();
-            std::this_thread::sleep_for(std::chrono::milliseconds(1));
-            lock.lock();
-        }
-        if (hasOtherSLock(blk))
-            throw std::runtime_error("LockTable::xLock: Has other s lock");
-        d_locks[blk] = -1;
-    } catch (const std::runtime_error& e) {
-        throw std::runtime_error("LockTable::xLock: " + std::string(e.what()));
+    auto startTime = std::chrono::steady_clock::now();
+    while (hasOtherSLock(blk) && !waitingTooLong(startTime)) {
+        lock.unlock();
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        lock.lock();
     }
+    if (hasOtherSLock(blk))
+        throw LockAbortException("LockTable::xLock: timed out waiting for " + blk.toString());
+    d_locks[blk] = -1;
 }
 
 void LockTable::unlock(simpledb::file::BlockId blk) {
@@ -65,7 +56,7 @@ bool LockTable::hasOtherSLock(simpledb::file::BlockId& blk) {
 }
 
 bool LockTable::waitingTooLong(std::chrono::steady_clock::time_point startTime) {
-    return std::chrono::steady_clock::now() - startTime > std::chrono::seconds(MAX_WAITING_TIME);
+    return std::chrono::steady_clock::now() - startTime > d_maxWait;
 }
 
 

@@ -1,5 +1,5 @@
 #include "simpledb/index/planner/IndexJoinPlan.hpp"
-#include "simpledb/record/table_scan.hpp"
+#include "simpledb/record/TableScan.hpp"
 #include "simpledb/index/query/IndexJoinScan.hpp"
 
 namespace simpledb::index::planner {

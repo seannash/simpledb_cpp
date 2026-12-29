@@ -1,11 +1,11 @@
 add_library(simpledb_metadata
-    table_manager.cpp
-    view_manager.cpp
-    stat_manager.cpp
-    stat_info.cpp
-    index_info.cpp
-    index_manager.cpp
-    metadata_manager.cpp
+    TableManager.cpp
+    ViewManager.cpp
+    StatManager.cpp
+    StatInfo.cpp
+    IndexInfo.cpp
+    IndexManager.cpp
+    MetadataManager.cpp
 )
 
 target_include_directories(simpledb_metadata
@@ -23,7 +23,7 @@ target_link_libraries(simpledb_metadata
 )
 
 add_executable(table_manager_test
-    table_manager_test.cpp
+    TableManagerTest.cpp
 )
 target_include_directories(table_manager_test
     PRIVATE
@@ -36,7 +36,7 @@ target_link_libraries(table_manager_test
 )
 
 add_executable(catalog_test
-    catalog_test.cpp
+    CatalogTest.cpp
 )
 target_include_directories(catalog_test
     PRIVATE
@@ -48,7 +48,7 @@ target_link_libraries(catalog_test
 )
 
 add_executable(metadata_manager_test
-    metadata_manager_test.cpp
+    MetadataManagerTest.cpp
 )
 target_include_directories(metadata_manager_test
     PRIVATE

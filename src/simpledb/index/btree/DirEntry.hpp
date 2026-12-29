@@ -1,6 +1,6 @@
 #pragma once
 
-#include "simpledb/query/constant.hpp"
+#include "simpledb/query/Constant.hpp"
 
 namespace simpledb::index::btree {
 

@@ -3,14 +3,14 @@
 #include <string>
 #include <map>
 
-#include "simpledb/server/simpledb.hpp"
-#include "simpledb/tx/transaction.hpp"
-#include "simpledb/query/constant.hpp"
-#include "simpledb/metadata/metadata_manager.hpp"
-#include "simpledb/plan/table_plan.hpp"
+#include "simpledb/server/SimpleDB.hpp"
+#include "simpledb/tx/Transaction.hpp"
+#include "simpledb/query/Constant.hpp"
+#include "simpledb/metadata/MetadataManager.hpp"
+#include "simpledb/plan/TablePlan.hpp"
 #include "simpledb/index/hash/HashIndex.hpp"
 #include "simpledb/index/planner/IndexSelectPlan.hpp"
-#include "simpledb/record/table_scan.hpp"
+#include "simpledb/record/TableScan.hpp"
 
 // Find the grades of student 6.
 void use_index_manually(std::shared_ptr<simpledb::metadata::IndexInfo> ii,

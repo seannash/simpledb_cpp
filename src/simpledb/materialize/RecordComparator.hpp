@@ -3,7 +3,7 @@
 #include <vector>
 #include <string>
 
-#include "simpledb/query/scan.hpp"
+#include "simpledb/query/Scan.hpp"
 
 namespace simpledb::materialize {
 

@@ -39,7 +39,7 @@ target_include_directories(student_major PRIVATE
 )
 
 add_executable(create_student_db_index
-    CreateStudentDB-index.cpp
+    CreateStudentDBIndex.cpp
 )
 target_link_libraries(create_student_db_index
     simpledb

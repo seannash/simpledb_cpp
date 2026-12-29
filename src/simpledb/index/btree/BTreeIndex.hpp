@@ -4,13 +4,13 @@
 #include <string>
 
 #include "simpledb/index/Index.hpp"
-#include "simpledb/file/block_id.hpp"
-#include "simpledb/tx/transaction.hpp"
-#include "simpledb/record/schema.hpp"
-#include "simpledb/query/constant.hpp"
-#include "simpledb/record/rid.hpp"
-#include "simpledb/record/layout.hpp"
-#include "simpledb/file/block_id.hpp"
+#include "simpledb/file/BlockId.hpp"
+#include "simpledb/tx/Transaction.hpp"
+#include "simpledb/record/Schema.hpp"
+#include "simpledb/query/Constant.hpp"
+#include "simpledb/record/RID.hpp"
+#include "simpledb/record/Layout.hpp"
+#include "simpledb/file/BlockId.hpp"
 #include "simpledb/index/btree/BTPage.hpp"
 #include "simpledb/index/btree/BTreeLeaf.hpp"
 namespace simpledb::index::btree {

@@ -3,10 +3,10 @@
 #include <memory>
 #include <string>
 
-#include "simpledb/file/block_id.hpp"
-#include "simpledb/tx/transaction.hpp"
-#include "simpledb/record/layout.hpp"
-#include "simpledb/query/constant.hpp"
+#include "simpledb/file/BlockId.hpp"
+#include "simpledb/tx/Transaction.hpp"
+#include "simpledb/record/Layout.hpp"
+#include "simpledb/query/Constant.hpp"
 #include "simpledb/index/btree/BTPage.hpp"
 #include "simpledb/index/btree/DirEntry.hpp"
 

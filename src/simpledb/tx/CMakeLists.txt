@@ -1,17 +1,17 @@
 add_library(simpledb_tx
-    transaction.cpp
-    bufferlist.cpp
-    recovery/recovery_manager.cpp
-    recovery/log_record.cpp
-    recovery/start_log_record.cpp
-    recovery/checkpoint_log_record.cpp
-    recovery/commit_log_record.cpp
-    recovery/rollback_log_record.cpp
-    recovery/set_int_log_record.cpp
-    recovery/set_string_log_record.cpp
-    recovery/log_record_builder.cpp
-    concurrency/lock_table.cpp
-    concurrency/concurrency_manager.cpp
+    Transaction.cpp
+    BufferList.cpp
+    recovery/RecoveryManager.cpp
+    recovery/LogRecord.cpp
+    recovery/StartLogRecord.cpp
+    recovery/CheckpointLogRecord.cpp
+    recovery/CommitLogRecord.cpp
+    recovery/RollbackLogRecord.cpp
+    recovery/SetIntLogRecord.cpp
+    recovery/SetStringLogRecord.cpp
+    recovery/LogRecordBuilder.cpp
+    concurrency/LockTable.cpp
+    concurrency/ConcurrencyManager.cpp
 )
 
 target_include_directories(simpledb_tx
@@ -27,7 +27,7 @@ target_link_libraries(simpledb_tx
 )
 
 add_executable(tx_test
-    tx_test.cpp
+    TxTest.cpp
 )
 target_include_directories(tx_test
     PUBLIC
@@ -40,7 +40,7 @@ target_link_libraries(tx_test
 
 
 add_executable(tx_test_small
-    tx_test_small.cpp
+    TxTestSmall.cpp
 )
 target_include_directories(tx_test_small
     PUBLIC

@@ -1,15 +1,15 @@
 add_library(simpledb_plan
-    plan.cpp
-    table_plan.cpp
-    select_plan.cpp
-    project_plan.cpp
-    product_plan.cpp
-    basic_query_planner.cpp
-    better_query_planner.cpp
-    query_planner.cpp
-    update_planner.cpp
-    basic_update_planner.cpp
-    planner.cpp
+    Plan.cpp
+    TablePlan.cpp
+    SelectPlan.cpp
+    ProjectPlan.cpp
+    ProductPlan.cpp
+    BasicQueryPlanner.cpp
+    BetterQueryPlanner.cpp
+    QueryPlanner.cpp
+    UpdatePlanner.cpp
+    BasicUpdatePlanner.cpp
+    Planner.cpp
 )
 
 target_include_directories(simpledb_plan
@@ -29,7 +29,7 @@ target_link_libraries(simpledb_plan
 )
 
 add_executable(planner_test
-    planner_test.cpp
+    PlannerTest.cpp
 )
 target_include_directories(planner_test
     PUBLIC

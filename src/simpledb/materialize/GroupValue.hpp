@@ -1,6 +1,6 @@
 #pragma once
 
-#include "simpledb/query/constant.hpp"
+#include "simpledb/query/Constant.hpp"
 #include "simpledb/materialize/AggregateFn.hpp"
 #include <memory>
 #include <vector>

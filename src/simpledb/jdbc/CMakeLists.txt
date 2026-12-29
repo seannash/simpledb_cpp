@@ -1,14 +1,14 @@
 add_library(simpledb_jdbc STATIC
-    driver_adapter.cpp
-    connection_adapter.cpp
-    statement_adapter.cpp
-    result_set_adapter.cpp
-    embedded/embedded_driver.cpp
-    embedded/embedded_connection.cpp
-    embedded/embedded_statement.cpp
-    embedded/embedded_result_set.cpp
-    embedded/embedded_metadata.cpp
-    metadata_adapter.cpp
+    DriverAdapter.cpp
+    ConnectionAdapter.cpp
+    StatementAdapter.cpp
+    ResultSetAdapter.cpp
+    embedded/EmbeddedDriver.cpp
+    embedded/EmbeddedConnection.cpp
+    embedded/EmbeddedStatement.cpp
+    embedded/EmbeddedResultSet.cpp
+    embedded/EmbeddedMetadata.cpp
+    MetadataAdapter.cpp
 )
 target_include_directories(simpledb_jdbc
     PUBLIC
@@ -22,7 +22,7 @@ target_link_libraries(simpledb_jdbc
         simpledb_server
 )
 
-add_executable(embedded_test embedded/embeded_test.cpp)
+add_executable(embedded_test embedded/EmbededTest.cpp)
 target_include_directories(embedded_test
     PUBLIC
         ${CMAKE_SOURCE_DIR}/src

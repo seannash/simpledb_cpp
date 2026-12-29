@@ -1,5 +1,5 @@
 add_library(simpledb_server
-    simpledb.cpp
+    SimpleDB.cpp
 )
 
 target_include_directories(simpledb_server

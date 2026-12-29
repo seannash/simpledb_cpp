@@ -1,5 +1,5 @@
 #include "simpledb/multibuffer/ChunkScan.hpp"
-#include "simpledb/file/block_id.hpp"
+#include "simpledb/file/BlockId.hpp"
 #include <stdexcept>
 
 namespace simpledb::multibuffer {

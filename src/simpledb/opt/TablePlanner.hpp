@@ -1,10 +1,10 @@
 #pragma once
 
-#include "simpledb/plan/plan.hpp"
-#include "simpledb/record/schema.hpp"
-#include "simpledb/query/predicate.hpp"
-#include "simpledb/metadata/metadata_manager.hpp"
-#include "simpledb/tx/transaction.hpp"
+#include "simpledb/plan/Plan.hpp"
+#include "simpledb/record/Schema.hpp"
+#include "simpledb/query/Predicate.hpp"
+#include "simpledb/metadata/MetadataManager.hpp"
+#include "simpledb/tx/Transaction.hpp"
 #include "simpledb/multibuffer/MultibufferProductPlan.hpp"
 
 #include <memory>

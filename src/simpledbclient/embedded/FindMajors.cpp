@@ -1,8 +1,8 @@
-#include "simpledb/jdbc/embedded/embedded_driver.hpp"
-#include "jdbc/connection.hpp"
-#include "jdbc/statement.hpp"
-#include "jdbc/result_set.hpp"
-#include "jdbc/sql_exception.hpp"
+#include "simpledb/jdbc/embedded/EmbeddedDriver.hpp"
+#include "jdbc/Connection.hpp"
+#include "jdbc/Statement.hpp"
+#include "jdbc/ResultSet.hpp"
+#include "jdbc/SQLException.hpp"
 #include <iostream>
 #include <memory>
 #include <string>

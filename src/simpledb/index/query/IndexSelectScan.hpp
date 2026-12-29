@@ -2,10 +2,10 @@
 
 #include <memory>
 
-#include "simpledb/query/scan.hpp"
-#include "simpledb/record/table_scan.hpp"
+#include "simpledb/query/Scan.hpp"
+#include "simpledb/record/TableScan.hpp"
 #include "simpledb/index/Index.hpp"
-#include "simpledb/query/constant.hpp"
+#include "simpledb/query/Constant.hpp"
 
 namespace simpledb::index::query {
 

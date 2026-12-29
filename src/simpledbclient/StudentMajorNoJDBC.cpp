@@ -1,8 +1,8 @@
-#include "simpledb/tx/transaction.hpp"
-#include "simpledb/plan/plan.hpp"
-#include "simpledb/plan/planner.hpp"
-#include "simpledb/query/scan.hpp"
-#include "simpledb/server/simpledb.hpp"
+#include "simpledb/tx/Transaction.hpp"
+#include "simpledb/plan/Plan.hpp"
+#include "simpledb/plan/Planner.hpp"
+#include "simpledb/query/Scan.hpp"
+#include "simpledb/server/SimpleDB.hpp"
 #include <iostream>
 #include <string>
 #include <memory>

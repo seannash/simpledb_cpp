@@ -1,11 +1,11 @@
 #include "simpledb/index/planner/IndexUpdatePlanner.hpp"
-#include "simpledb/tx/transaction.hpp"
-#include "simpledb/record/table_scan.hpp"
-#include "simpledb/metadata/metadata_manager.hpp"
-#include "simpledb/query/update_scan.hpp"
-#include "simpledb/parse/parser.hpp"
-#include "simpledb/plan/table_plan.hpp"
-#include "simpledb/plan/select_plan.hpp"
+#include "simpledb/tx/Transaction.hpp"
+#include "simpledb/record/TableScan.hpp"
+#include "simpledb/metadata/MetadataManager.hpp"
+#include "simpledb/query/UpdateScan.hpp"
+#include "simpledb/parse/Parser.hpp"
+#include "simpledb/plan/TablePlan.hpp"
+#include "simpledb/plan/SelectPlan.hpp"
 #include "simpledb/index/Index.hpp"
 
 namespace simpledb::index::planner {

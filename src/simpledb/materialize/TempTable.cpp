@@ -1,6 +1,6 @@
 #include "simpledb/materialize/TempTable.hpp"
-#include "simpledb/record/table_scan.hpp"
-#include "simpledb/record/layout.hpp"
+#include "simpledb/record/TableScan.hpp"
+#include "simpledb/record/Layout.hpp"
 #include <sstream>
 #include <mutex>
 

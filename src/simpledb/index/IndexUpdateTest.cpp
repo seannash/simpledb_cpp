@@ -4,13 +4,13 @@
 #include <unordered_map>
 
 #include "simpledb/index/Index.hpp"
-#include "simpledb/metadata/metadata_manager.hpp"
-#include "simpledb/plan/table_plan.hpp"
-#include "simpledb/query/constant.hpp"
-#include "simpledb/record/rid.hpp"
-#include "simpledb/server/simpledb.hpp"
-#include "simpledb/tx/transaction.hpp"
-#include "simpledb/query/update_scan.hpp"
+#include "simpledb/metadata/MetadataManager.hpp"
+#include "simpledb/plan/TablePlan.hpp"
+#include "simpledb/query/Constant.hpp"
+#include "simpledb/record/RID.hpp"
+#include "simpledb/server/SimpleDB.hpp"
+#include "simpledb/tx/Transaction.hpp"
+#include "simpledb/query/UpdateScan.hpp"
 
 using namespace simpledb;
 

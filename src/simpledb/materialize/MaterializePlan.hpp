@@ -1,9 +1,9 @@
 #pragma once
 
-#include "simpledb/plan/plan.hpp"
-#include "simpledb/tx/transaction.hpp"
-#include "simpledb/query/scan.hpp"
-#include "simpledb/record/schema.hpp"
+#include "simpledb/plan/Plan.hpp"
+#include "simpledb/tx/Transaction.hpp"
+#include "simpledb/query/Scan.hpp"
+#include "simpledb/record/Schema.hpp"
 
 namespace simpledb::materialize {
 

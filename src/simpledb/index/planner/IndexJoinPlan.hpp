@@ -3,9 +3,9 @@
 #include <memory>
 #include <string>
 
-#include "simpledb/plan/plan.hpp"
-#include "simpledb/metadata/index_info.hpp"
-#include "simpledb/record/schema.hpp"
+#include "simpledb/plan/Plan.hpp"
+#include "simpledb/metadata/IndexInfo.hpp"
+#include "simpledb/record/Schema.hpp"
 
 namespace simpledb::index::planner {
 

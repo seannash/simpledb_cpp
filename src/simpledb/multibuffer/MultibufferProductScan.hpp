@@ -1,9 +1,9 @@
 #pragma once
 
-#include "simpledb/query/scan.hpp"
-#include "simpledb/query/product_scan.hpp"
-#include "simpledb/record/layout.hpp"
-#include "simpledb/tx/transaction.hpp"
+#include "simpledb/query/Scan.hpp"
+#include "simpledb/query/ProductScan.hpp"
+#include "simpledb/record/Layout.hpp"
+#include "simpledb/tx/Transaction.hpp"
 
 #include <memory>
 #include <string>

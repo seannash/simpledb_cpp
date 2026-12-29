@@ -1,7 +1,7 @@
 #pragma once
 
-#include "simpledb/record/rid.hpp"
-#include "simpledb/query/constant.hpp"
+#include "simpledb/record/RID.hpp"
+#include "simpledb/query/Constant.hpp"
 
 namespace simpledb::index {
 

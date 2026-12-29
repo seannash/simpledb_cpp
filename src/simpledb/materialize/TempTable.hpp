@@ -2,10 +2,10 @@
 
 #include <memory>
 
-#include "simpledb/tx/transaction.hpp"
-#include "simpledb/record/schema.hpp"
-#include "simpledb/record/table_scan.hpp"
-#include "simpledb/record/layout.hpp"
+#include "simpledb/tx/Transaction.hpp"
+#include "simpledb/record/Schema.hpp"
+#include "simpledb/record/TableScan.hpp"
+#include "simpledb/record/Layout.hpp"
 
 namespace simpledb::materialize {
 

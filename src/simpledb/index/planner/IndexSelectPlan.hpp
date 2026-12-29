@@ -1,7 +1,7 @@
 #pragma once
 
-#include "simpledb/plan/plan.hpp"
-#include "simpledb/metadata/index_info.hpp"
+#include "simpledb/plan/Plan.hpp"
+#include "simpledb/metadata/IndexInfo.hpp"
 
 namespace simpledb::index::planner {
 

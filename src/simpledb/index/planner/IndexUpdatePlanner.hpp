@@ -3,10 +3,10 @@
 #include <memory>
 #include <string>
 
-#include "simpledb/parse/parser.hpp"
-#include "simpledb/tx/transaction.hpp"
-#include "simpledb/metadata/metadata_manager.hpp"
-#include "simpledb/plan/update_planner.hpp"
+#include "simpledb/parse/Parser.hpp"
+#include "simpledb/tx/Transaction.hpp"
+#include "simpledb/metadata/MetadataManager.hpp"
+#include "simpledb/plan/UpdatePlanner.hpp"
 
 namespace simpledb::index::planner {
 

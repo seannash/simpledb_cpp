@@ -1,7 +1,7 @@
 #include "simpledb/multibuffer/MultibufferProductPlan.hpp"
 #include "simpledb/materialize/MaterializePlan.hpp"
 #include "simpledb/multibuffer/MultibufferProductScan.hpp"
-#include "simpledb/query/update_scan.hpp"
+#include "simpledb/query/UpdateScan.hpp"
 
 namespace simpledb::multibuffer {
 

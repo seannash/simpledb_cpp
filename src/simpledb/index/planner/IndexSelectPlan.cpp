@@ -1,6 +1,6 @@
 #include "simpledb/index/planner/IndexSelectPlan.hpp"
 #include "simpledb/index/Index.hpp"
-#include "simpledb/record/table_scan.hpp"
+#include "simpledb/record/TableScan.hpp"
 #include "simpledb/index/query/IndexSelectScan.hpp"
 
 namespace simpledb::index::planner {

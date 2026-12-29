@@ -1,7 +1,7 @@
 #pragma once
 
-#include "simpledb/query/scan.hpp"
-#include "simpledb/query/constant.hpp"
+#include "simpledb/query/Scan.hpp"
+#include "simpledb/query/Constant.hpp"
 
 #include <string>
 

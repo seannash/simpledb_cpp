@@ -1,6 +1,6 @@
 #pragma once
 
-#include "simpledb/query/scan.hpp"
+#include "simpledb/query/Scan.hpp"
 #include "simpledb/materialize/RecordComparator.hpp"
 #include "simpledb/materialize/TempTable.hpp"
 

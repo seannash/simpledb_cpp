@@ -1,9 +1,9 @@
 #include "simpledb/opt/TablePlanner.hpp"
-#include "simpledb/plan/table_plan.hpp"
-#include "simpledb/plan/select_plan.hpp"
+#include "simpledb/plan/TablePlan.hpp"
+#include "simpledb/plan/SelectPlan.hpp"
 #include "simpledb/index/planner/IndexSelectPlan.hpp"
 #include "simpledb/index/planner/IndexJoinPlan.hpp"
-#include "simpledb/plan/plan.hpp"
+#include "simpledb/plan/Plan.hpp"
 #include <iostream>
 
 namespace simpledb::opt {

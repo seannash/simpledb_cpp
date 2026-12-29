@@ -1,14 +1,14 @@
 
 add_library(simpledb_query STATIC
-    scan.cpp
-    update_scan.cpp
-    select_scan.cpp
-    project_scan.cpp
-    product_scan.cpp
-    term.cpp
-    constant.cpp
-    expression.cpp
-    predicate.cpp
+    Scan.cpp
+    UpdateScan.cpp
+    SelectScan.cpp
+    ProjectScan.cpp
+    ProductScan.cpp
+    Term.cpp
+    Constant.cpp
+    Expression.cpp
+    Predicate.cpp
 )
 
 target_include_directories(simpledb_query
@@ -23,7 +23,7 @@ target_link_libraries(simpledb_query
 )
 
 add_executable(query_unit_tests
-    constant.t.cpp
+    Constant.t.cpp
 )
 target_include_directories(query_unit_tests
     PUBLIC

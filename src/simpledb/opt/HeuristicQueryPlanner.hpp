@@ -1,12 +1,12 @@
 #pragma once
 
-#include "simpledb/plan/query_planner.hpp"
-#include "simpledb/metadata/metadata_manager.hpp"
-#include "simpledb/parse/query_data.hpp"
-#include "simpledb/plan/plan.hpp"
-#include "simpledb/plan/planner.hpp"
-#include "simpledb/plan/project_plan.hpp"
-#include "simpledb/tx/transaction.hpp"
+#include "simpledb/plan/QueryPlanner.hpp"
+#include "simpledb/metadata/MetadataManager.hpp"
+#include "simpledb/parse/QueryData.hpp"
+#include "simpledb/plan/Plan.hpp"
+#include "simpledb/plan/Planner.hpp"
+#include "simpledb/plan/ProjectPlan.hpp"
+#include "simpledb/tx/Transaction.hpp"
 #include "simpledb/opt/TablePlanner.hpp"
 
 #include <memory>

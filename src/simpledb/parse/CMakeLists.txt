@@ -1,13 +1,13 @@
 add_library(simpledb_parser
-    lexer.cpp
-    parser.cpp
-    insert_data.cpp
-    modify_data.cpp
-    create_table_data.cpp
-    delete_data.cpp
-    create_index_data.cpp
-    query_data.cpp
-    create_view_data.cpp
+    Lexer.cpp
+    Parser.cpp
+    InsertData.cpp
+    ModifyData.cpp
+    CreateTableData.cpp
+    DeleteData.cpp
+    CreateIndexData.cpp
+    QueryData.cpp
+    CreateViewData.cpp
 )
 target_include_directories(simpledb_parser
     PUBLIC
@@ -19,7 +19,7 @@ target_link_libraries(simpledb_parser
 )
 
 add_executable(parser_unit_tests
-    lexer.t.cpp
+    Lexer.t.cpp
 )
 target_include_directories(parser_unit_tests
     PUBLIC

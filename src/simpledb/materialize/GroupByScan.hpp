@@ -1,6 +1,6 @@
 #pragma once
 
-#include "simpledb/query/scan.hpp"
+#include "simpledb/query/Scan.hpp"
 #include "simpledb/materialize/AggregateFn.hpp"
 #include "simpledb/materialize/GroupValue.hpp"
 

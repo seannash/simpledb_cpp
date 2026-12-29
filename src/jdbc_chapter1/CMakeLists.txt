@@ -1,18 +1,18 @@
 # Create JDBC library
 add_library(jdbc
-    connection.cpp
-    driver.cpp
-    driver_manager.cpp
-    fake_internal_connection.cpp
-    in_memory_result_set.cpp
-    jdbc.cpp
-    mock_driver.cpp
-    prepared_statement.cpp
-    properties.cpp
-    result_set.cpp
-    result_set_metadata.cpp
-    sql_exception.cpp
-    statement.cpp
+    Connection.cpp
+    Driver.cpp
+    DriverManager.cpp
+    FakeInternalConnection.cpp
+    InMemoryResultSet.cpp
+    Jdbc.cpp
+    MockDriver.cpp
+    PreparedStatement.cpp
+    Properties.cpp
+    ResultSet.cpp
+    ResultSetMetaData.cpp
+    SQLException.cpp
+    Statement.cpp
 
 )
 
@@ -32,13 +32,13 @@ set_target_properties(jdbc PROPERTIES
     OUTPUT_NAME "jdbc"
 )
 
-add_executable(jdbc_properties_test properties.t.cpp)
+add_executable(jdbc_properties_test Properties.t.cpp)
 target_link_libraries(jdbc_properties_test PRIVATE jdbc Catch2::Catch2WithMain)
 
-add_executable(jdbc_test jdbc.t.cpp)
+add_executable(jdbc_test Jdbc.t.cpp)
 target_link_libraries(jdbc_test PRIVATE jdbc Catch2::Catch2WithMain)
 
-add_executable(jdbc_fake_data_source_test fake_data_source.t.cpp fake_data_source.cpp)
+add_executable(jdbc_fake_data_source_test FakeDataSource.t.cpp FakeDataSource.cpp)
 target_link_libraries(jdbc_fake_data_source_test PRIVATE jdbc Catch2::Catch2WithMain)
 
 

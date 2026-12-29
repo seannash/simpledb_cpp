@@ -1,7 +1,7 @@
 #pragma once
 
 #include "simpledb/materialize/AggregateFn.hpp"
-#include "simpledb/query/constant.hpp"
+#include "simpledb/query/Constant.hpp"
 
 namespace simpledb::materialize {
 

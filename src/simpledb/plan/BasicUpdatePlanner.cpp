@@ -6,6 +6,8 @@
 #include "simpledb/record/TableScan.hpp"
 #include "simpledb/metadata/MetadataManager.hpp"
 
+#include <ranges>
+
 namespace simpledb::plan {
 
 BasicUpdatePlanner::BasicUpdatePlanner(std::shared_ptr<metadata::MetadataManager> metadataManager)
@@ -17,9 +19,7 @@ int BasicUpdatePlanner::executeInsert(const parse::InsertData& data, tx::Transac
     auto p = std::make_shared<TablePlan>(tx, data.tableName(), d_metadataManager);
     auto us = simpledb::query::scanCast<query::UpdateScan>(p->open());
     us->insert();
-    auto iter = data.values().begin();
-    for (const auto& field : data.fields()) {
-        auto val = *iter++;
+    for (const auto& [field, val] : std::views::zip(data.fields(), data.values())) {
         us->setVal(field, val);
     }
     return 1;

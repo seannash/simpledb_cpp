@@ -1,3 +1,4 @@
+#include "simpledb/parse/Lexer.hpp"
 #include "simpledb/plan/Planner.hpp"
 #include "simpledb/query/Scan.hpp"
 #include "simpledb/server/SimpleDB.hpp"
@@ -78,4 +79,14 @@ TEST_CASE("Negative integer constants can be stored and compared", "[sql]") {
     CHECK(f.ints("select c from t where a = -5", "c") == std::vector<int>{-7});
     CHECK(f.update("update t set c = -1 where a = -5") == 1);
     CHECK(f.ints("select c from t where a = -5", "c") == std::vector<int>{-1});
+}
+
+TEST_CASE("An insert needs one value for each field", "[sql]") {
+    Fixture f;
+    CHECK_THROWS_AS(f.update("insert into t (a, b, c) values (7, 'z')"), parse::BadSyntaxException);
+    CHECK_THROWS_AS(f.update("insert into t (a, b) values (7, 'z', 3)"), parse::BadSyntaxException);
+    CHECK(f.ints("select a from t where a = 7", "a").empty());
+
+    CHECK(f.update("insert into t (c, a) values (3, 7)") == 1);  // any order, not every field
+    CHECK(f.ints("select c from t where a = 7", "c") == std::vector<int>{3});
 }

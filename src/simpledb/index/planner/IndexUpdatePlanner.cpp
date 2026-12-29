@@ -8,6 +8,8 @@
 #include "simpledb/plan/SelectPlan.hpp"
 #include "simpledb/index/Index.hpp"
 
+#include <ranges>
+
 namespace simpledb::index::planner {
 
 IndexUpdatePlanner::IndexUpdatePlanner(std::shared_ptr<simpledb::metadata::MetadataManager> mdm)
@@ -28,9 +30,7 @@ int IndexUpdatePlanner::executeInsert(const simpledb::parse::InsertData& data,
     
     // then modify each field, inserting an index record if appropriate
     auto indexes = d_mdm->getIndexInfo(tblname, tx);
-    auto valIter = data.values().begin();
-    for (const auto& fldname : data.fields()) {
-        auto val = *valIter++;
+    for (const auto& [fldname, val] : std::views::zip(data.fields(), data.values())) {
         s->setVal(fldname, val);
         
         auto ii = indexes.find(fldname);

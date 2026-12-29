@@ -102,6 +102,9 @@ InsertData Parser::parseInsert() {
     d_lex.eatDelim('(');
     auto values = parseConstList();
     d_lex.eatDelim(')');
+    if (fields.size() != values.size()) {
+        throw BadSyntaxException();
+    }
     return InsertData(tableName, fields, values);
 }
 

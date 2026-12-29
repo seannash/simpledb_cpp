@@ -12,6 +12,7 @@ static int nextTableNum = 0;
 TempTable::TempTable(std::shared_ptr<simpledb::tx::Transaction> tx, 
                     std::shared_ptr<simpledb::record::Schema> schema)
 : d_tx(std::move(tx))
+, d_tblname(nextTableName())
 , d_layout(std::make_shared<simpledb::record::Layout>(*schema))
 {}
 
@@ -30,7 +31,8 @@ std::shared_ptr<simpledb::record::Layout> TempTable::getLayout() const {
 std::string TempTable::nextTableName() {
     std::lock_guard<std::mutex> lock(s_mutex);
     std::stringstream ss;
-    ss << "temp" << nextTableNum++;
+    // FileManager deletes files starting with "temp_" when a database is opened.
+    ss << "temp_" << nextTableNum++;
     return ss.str();
 }
 

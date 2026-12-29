@@ -57,7 +57,7 @@ std::shared_ptr<simpledb::plan::Plan> TablePlanner::makeIndexSelect() {
         if (!val.isNull()) {
             // FIXME: Correct extra shared_ptr creation
             return std::make_shared<simpledb::index::planner::IndexSelectPlan>(
-                d_myplan, std::make_shared<simpledb::metadata::IndexInfo>(ii), val.asString());
+                d_myplan, std::make_shared<simpledb::metadata::IndexInfo>(ii), val);
         }
     }
     return nullptr;

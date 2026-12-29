@@ -7,6 +7,7 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+#include <set>
 #include <string>
 #include <vector>
 
@@ -63,4 +64,38 @@ TEST_CASE("HeuristicQueryPlanner joins two tables", "[opt]") {
     tx->commit();
 
     CHECK(count == 12);
+}
+
+TEST_CASE("HeuristicQueryPlanner looks up constants in an index", "[opt]") {
+    testutil::TempDir dir;
+    server::SimpleDB db(dir.path(), 400, 200);
+    auto tx = db.newTx();
+    auto planner = db.planner();
+    planner->executeUpdate("create table h (k int, s varchar(5), v int)", tx);
+    planner->executeUpdate("create index hk on h (k)", tx);
+    planner->executeUpdate("create index hs on h (s)", tx);
+    for (int i = 0; i < 12; i++) {
+        std::string key = std::to_string(i % 3);
+        planner->executeUpdate("insert into h (k, s, v) values (" + key + ", 's" + key + "', "
+                               + std::to_string(i) + ")", tx);
+    }
+
+    std::string where;
+    SECTION("int") { where = "k = 1"; }
+    SECTION("string") { where = "s = 's1'"; }
+
+    opt::HeuristicQueryPlanner heuristic(db.metadataManager());
+    parse::Parser parser("select v from h where " + where);
+    auto scan = heuristic.createPlan(parser.query(), tx)->open();
+    std::set<int> values;
+    int count = 0;
+    while (count < 1000 && scan->next()) {
+        values.insert(scan->getInt("v"));
+        count++;
+    }
+    scan->close();
+    tx->commit();
+
+    CHECK(count == 4);
+    CHECK(values == std::set<int>{1, 4, 7, 10});
 }

@@ -23,16 +23,17 @@ void MergeJoinScan::close() {
 void MergeJoinScan::beforeFirst() {
     d_s1->beforeFirst();
     d_s2->beforeFirst();
+    d_joinval = simpledb::query::Constant();
 }
 
 bool MergeJoinScan::next() {
     bool hasmore2 = d_s2->next();
-    if (hasmore2 && d_s2->getVal(d_fldname2) == d_joinval) {
+    if (hasmore2 && !d_joinval.isNull() && d_s2->getVal(d_fldname2) == d_joinval) {
         return true;
     }
 
     bool hasmore1 = d_s1->next();
-    if (hasmore1 && d_s1->getVal(d_fldname1) == d_joinval) {
+    if (hasmore1 && !d_joinval.isNull() && d_s1->getVal(d_fldname1) == d_joinval) {
         d_s2->restorePosition();
         return true;
     }

@@ -31,6 +31,9 @@ private:
     RecordComparator d_comp;
     bool d_hasmore1, d_hasmore2;
     std::vector<simpledb::record::RID> d_savedpositions;
+    std::shared_ptr<simpledb::query::UpdateScan> d_savedscan;
+    bool d_savedhasmore1 = false;
+    bool d_savedhasmore2 = false;
 };
 
 } // namespace simpledb::materialize 

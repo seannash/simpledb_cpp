@@ -22,6 +22,7 @@ SortScan::SortScan(std::vector<std::shared_ptr<TempTable>> runs,
 }
 
 void SortScan::beforeFirst() {
+    d_currentscan = nullptr;
     d_s1->beforeFirst();
     d_hasmore1 = d_s1->next();
     if (d_s2) {
@@ -31,9 +32,10 @@ void SortScan::beforeFirst() {
 }
 
 bool SortScan::next() {
-    if (d_currentscan == d_s1) {
+    // No current scan means both runs are already on their first record.
+    if (d_currentscan && d_currentscan == d_s1) {
         d_hasmore1 = d_s1->next();
-    } else {
+    } else if (d_currentscan) {
         d_hasmore2 = d_s2->next();
     }
 
@@ -66,7 +68,7 @@ simpledb::query::Constant SortScan::getVal(std::string_view field) {
 }
 
 bool SortScan::hasField(std::string_view field) {
-    return d_currentscan->hasField(field);
+    return d_s1->hasField(field);
 }
 
 void SortScan::close() {
@@ -77,17 +79,23 @@ void SortScan::close() {
 }
 
 void SortScan::savePosition() {
-    auto rid1 = d_s1->currentRid();
-    auto rid2 = d_s2->currentRid();
-    d_savedpositions[0] = rid1;
-    d_savedpositions[1] = rid2;
+    d_savedpositions[0] = d_s1->currentRid();
+    if (d_s2) {
+        d_savedpositions[1] = d_s2->currentRid();
+    }
+    d_savedscan = d_currentscan;
+    d_savedhasmore1 = d_hasmore1;
+    d_savedhasmore2 = d_hasmore2;
 }
 
 void SortScan::restorePosition() {
-    auto rid1 = d_savedpositions[0];
-    auto rid2 = d_savedpositions[1];
-    d_s1->moveToRid(rid1);
-    d_s2->moveToRid(rid2);
+    d_s1->moveToRid(d_savedpositions[0]);
+    if (d_s2) {
+        d_s2->moveToRid(d_savedpositions[1]);
+    }
+    d_currentscan = d_savedscan;
+    d_hasmore1 = d_savedhasmore1;
+    d_hasmore2 = d_savedhasmore2;
 }
 
 } // namespace simpledb::materialize 

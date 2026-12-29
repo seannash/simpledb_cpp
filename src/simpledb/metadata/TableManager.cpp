@@ -85,9 +85,6 @@ std::shared_ptr<simpledb::record::Layout> TableManager::getLayout(
          auto offset = fcatScan.getInt("offset");
          offsets[field] = offset;
          schema->addField(field, type, length);
-         schema->addField(fcatScan.getString("fldname"),
-                           (::jdbc::ColumnType)fcatScan.getInt("type"),
-                           fcatScan.getInt("length"));
       }
    }
    fcatScan.close();

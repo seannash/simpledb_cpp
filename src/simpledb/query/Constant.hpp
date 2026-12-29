@@ -15,6 +15,7 @@ public:
     Constant(std::string val);
 
     bool isNull() const;
+    bool isString() const;
 
     int asInt() const;
     std::string asString() const;

@@ -37,7 +37,7 @@ std::string QueryData::toString() const {
     }
     auto predicateStr = d_predicate->toString();
     if (!predicateStr.empty()) {
-        ss << "WHERE " << predicateStr;
+        ss << " WHERE " << predicateStr;
     }
     return ss.str();
 }

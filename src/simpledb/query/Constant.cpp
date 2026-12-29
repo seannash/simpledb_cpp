@@ -26,6 +26,10 @@ bool Constant::isNull() const {
     return d_isNull;
 }
 
+bool Constant::isString() const {
+    return !d_isNull && d_type == ::jdbc::ColumnType::STRING;
+}
+
 int Constant::asInt() const {
     if (!d_isNull && d_type != ::jdbc::ColumnType::INT) {
         throw std::runtime_error("Constant is not an integer");

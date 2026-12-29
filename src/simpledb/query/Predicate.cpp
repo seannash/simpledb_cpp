@@ -88,12 +88,14 @@ std::string Predicate::toString() const {
     if (d_terms.empty()) {
         return "";
     }
+    // The result is stored as part of a view definition, so it has to be
+    // something the parser accepts.
     std::stringstream ss {};
-    ss << "(";
-    for (const auto& term : d_terms) {
-        ss << term->toString() << " ";
+    auto iter = d_terms.begin();
+    ss << (*iter)->toString();
+    while (++iter != d_terms.end()) {
+        ss << " and " << (*iter)->toString();
     }
-    ss << ")";
     return ss.str();
 }
 

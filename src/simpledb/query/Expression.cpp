@@ -58,6 +58,11 @@ std::string Expression::toString() const {
     if (d_isFieldName) {
         return d_fieldName;
     }
+    // Quote string constants so the text parses back as a constant rather
+    // than as a field name.
+    if (d_val.isString()) {
+        return "'" + d_val.asString() + "'";
+    }
     return d_val.toString();
 }
 

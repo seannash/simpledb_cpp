@@ -61,3 +61,13 @@ TEST_CASE("Update and delete without a where clause apply to every row", "[sql]"
     CHECK(f.update("delete from t") == 4);
     CHECK(f.ints("select c from t", "c").empty());
 }
+
+TEST_CASE("A view keeps the where clause of its definition", "[sql]") {
+    Fixture f;
+    f.update("create view ones as select b, c from t where a = 1");
+    CHECK(f.ints("select c from ones", "c") == std::vector<int>{1, 2, 2});
+
+    f.update("create view onex as select c from t where a = 1 and b = 'x'");
+    CHECK(f.ints("select c from onex", "c") == std::vector<int>{1, 2});
+    CHECK(f.ints("select c from onex where c = 2", "c") == std::vector<int>{2});
+}

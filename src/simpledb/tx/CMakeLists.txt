@@ -50,3 +50,15 @@ target_link_libraries(tx_test_small
     PRIVATE
         simpledb_server
 )
+
+add_executable(transaction_test
+    Transaction.t.cpp
+)
+
+target_link_libraries(transaction_test
+    PRIVATE
+        simpledb_server
+        Catch2::Catch2WithMain
+)
+
+add_test(NAME transaction_test COMMAND transaction_test)

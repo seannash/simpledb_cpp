@@ -50,3 +50,15 @@ target_link_libraries(index_select_test
     PRIVATE
         simpledb_server
 )
+
+add_executable(btree_index_test
+    btree/BTreeIndex.t.cpp
+)
+
+target_link_libraries(btree_index_test
+    PRIVATE
+        simpledb_server
+        Catch2::Catch2WithMain
+)
+
+add_test(NAME btree_index_test COMMAND btree_index_test)

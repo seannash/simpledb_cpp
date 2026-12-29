@@ -1,5 +1,10 @@
+#include <cstdint>
+#include <cstring>
 #include <iostream>
 #include <memory>
+#include <span>
+#include <string>
+#include <vector>
 
 #include "simpledb/file/FileManager.hpp"
 #include "simpledb/log/LogManager.hpp"
@@ -9,7 +14,8 @@ std::vector<char> createLogRecord(const std::string& recName, std::int32_t recNu
     std::vector<char> rec;
     int stringSize = recName.size();
     rec.insert(rec.end(), recName.begin(), recName.end());
-    rec.insert(rec.end(), &recNum, &recNum + sizeof(int));
+    const char* num = reinterpret_cast<const char*>(&recNum);
+    rec.insert(rec.end(), num, num + sizeof(recNum));
     return rec;
 }
 
@@ -30,7 +36,7 @@ void printLogRecord(const std::span<char>& rec) {
     }
     std::string message(rec.begin(), rec.end()-sizeof(int));
     int recNum = 0;
-    std::copy(rec.end()-sizeof(int), rec.end(), &recNum);
+    std::memcpy(&recNum, rec.data() + rec.size() - sizeof(int), sizeof(int));
     std::cout << "Record (" << rec.size() <<"):" << message << " " << recNum << std::endl;
     
 }

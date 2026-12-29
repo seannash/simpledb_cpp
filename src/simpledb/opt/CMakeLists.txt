@@ -20,3 +20,16 @@ target_link_libraries(simpledb_opt
         simpledb_index
         simpledb_multibuffer
 )
+
+add_executable(heuristic_query_planner_test
+    HeuristicQueryPlanner.t.cpp
+)
+
+target_link_libraries(heuristic_query_planner_test
+    PRIVATE
+        simpledb_server
+        simpledb_opt
+        Catch2::Catch2WithMain
+)
+
+add_test(NAME heuristic_query_planner_test COMMAND heuristic_query_planner_test)

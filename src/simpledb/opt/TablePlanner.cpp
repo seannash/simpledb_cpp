@@ -16,7 +16,8 @@ TablePlanner::TablePlanner(
     : d_mypred(std::move(mypred))
     , d_tx(std::move(tx))
 {
-    d_myplan = std::make_shared<simpledb::plan::TablePlan>(d_tx, std::move(tblname), std::move(mdm));
+    // tblname and mdm are used again below, so they must not be moved from here.
+    d_myplan = std::make_shared<simpledb::plan::TablePlan>(d_tx, tblname, mdm);
     d_myschema = d_myplan->schema();
     d_indexes = mdm->getIndexInfo(tblname, d_tx);
 }

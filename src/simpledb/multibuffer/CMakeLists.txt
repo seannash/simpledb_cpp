@@ -18,4 +18,5 @@ target_link_libraries(simpledb_multibuffer
         simpledb_query
         simpledb_record
         simpledb_tx
+        simpledb_materialize
 )

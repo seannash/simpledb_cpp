@@ -10,7 +10,7 @@ namespace jdbc {
 class ResultSet {
 public:
 
-    ~ResultSet() = default;
+    virtual ~ResultSet() = default;
     virtual bool next() = 0;
     virtual std::string getString(const std::string& columnLabel) = 0;
     virtual std::string getString(int columnIndex) = 0;

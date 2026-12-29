@@ -24,9 +24,8 @@ IndexInfo::IndexInfo(
 int IndexInfo::blocksAccessed() const {
     int rpb = d_tx->blockSize() / d_indexLayout->slotSize();
     int numBlocks = d_statInfo.recordsOutput() / rpb;
-    // TODO: This depends on the index type and is codes to a static function in the index subclass
-    // https://github.com/seannash/sciore-simpledb-3.4/blob/473a93d5bda1d8eac85491d52656c5633cbc60a8/SimpleDB_3.4/simpledb/metadata/IndexInfo.java#L67
-    return numBlocks / 2; // FIXME: Lets divide by 42 for now
+    // Has to match the index type created by open.
+    return simpledb::index::btree::BTreeIndex::searchCost(numBlocks, rpb);
 }
 
 int IndexInfo::recordsOutput() const {

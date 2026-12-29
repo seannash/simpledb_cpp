@@ -1,6 +1,10 @@
 #include "simpledb/index/btree/BTreeIndex.hpp"
 #include "simpledb/index/btree/BTPage.hpp"
 #include "simpledb/index/btree/BTreeDir.hpp"
+
+#include <cmath>
+#include <limits>
+
 namespace simpledb::index::btree {
 
 BTreeIndex::BTreeIndex(std::shared_ptr<simpledb::tx::Transaction> tx,
@@ -88,4 +92,14 @@ void BTreeIndex::close()
     }
 }
 
-} // namespace simpledb::index::btree 
+int BTreeIndex::searchCost(int numBlocks, int rpb)
+{
+    // The logarithms are only meaningful from two up; an index that small is
+    // a single level.
+    if (numBlocks < 2 || rpb < 2) {
+        return 1;
+    }
+    return 1 + static_cast<int>(std::log(numBlocks) / std::log(rpb));
+}
+
+} // namespace simpledb::index::btree

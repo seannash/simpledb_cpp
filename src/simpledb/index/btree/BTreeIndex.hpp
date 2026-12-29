@@ -25,6 +25,10 @@ public:
     void insert(const simpledb::query::Constant& key, const simpledb::record::RID& rid) override;
     void deleteRow(const simpledb::query::Constant& key, const simpledb::record::RID& rid) override;
     void close() override;
+
+    // Estimated number of block accesses to find all index records with a given
+    // key, for an index of numBlocks blocks holding rpb records each.
+    static int searchCost(int numBlocks, int rpb);
     
 private:
     std::shared_ptr<simpledb::tx::Transaction> d_tx;

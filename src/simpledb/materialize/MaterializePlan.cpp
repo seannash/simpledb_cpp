@@ -32,8 +32,8 @@ std::shared_ptr<simpledb::query::Scan> MaterializePlan::open() {
 
 int MaterializePlan::blocksAccessed() const {
     simpledb::record::Layout layout {d_srcplan->schema()};
-    double rbp = (double) (d_tx->blockSize() / layout.slotSize());
-    return (int) std::ceil(d_srcplan->blocksAccessed() * rbp);
+    double rpb = (double) (d_tx->blockSize() / layout.slotSize());
+    return (int) std::ceil(d_srcplan->recordsOutput() / rpb);
 }
 
 int MaterializePlan::recordsOutput() const {

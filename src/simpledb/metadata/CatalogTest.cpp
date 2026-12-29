@@ -3,6 +3,7 @@
 #include "simpledb/record/Schema.hpp"
 #include "simpledb/record/Layout.hpp"
 #include "simpledb/record/TableScan.hpp"
+#include <print>
 using namespace simpledb::metadata;
 using namespace simpledb::record;
 using namespace simpledb::server;
@@ -17,19 +18,19 @@ int main () {
     sch.addStringField("B", 9);
     tm.createTable("MyTable", sch, *tx);
 
-    std::cout << "All tables have theur lengths: " << std::endl;
+    std::println("All tables have theur lengths: ");
     auto layout = tm.getLayout("tblcat", *tx);
     TableScan ts(*tx, "tblcat", layout);
     while (ts.next()) {
-        std::cout << ts.getString("tblname") << " " << ts.getInt("slotsize") << std::endl;
+        std::println("{} {}", ts.getString("tblname"), ts.getInt("slotsize"));
     }
     ts.close();
 
-    std::cout << "All fields have their offsets: " << std::endl;
+    std::println("All fields have their offsets: ");
     layout = tm.getLayout("fldcat", *tx);
     TableScan fts(*tx, "fldcat", layout);
     while (fts.next()) {
-        std::cout << fts.getString("tblname") << " " << fts.getString("fldname") << " " << fts.getInt("offset") << std::endl;
+        std::println("{} {} {}", fts.getString("tblname"), fts.getString("fldname"), fts.getInt("offset"));
     }
     fts.close();
 }

@@ -1,7 +1,7 @@
 #include "simpledb/server/SimpleDB.hpp"
 #include "simpledb/tx/Transaction.hpp" 
 #include "simpledb/tx/recovery/LogRecordBuilder.hpp"
-#include <iostream>
+#include <print>
 
 int main() {
     simpledb::server::SimpleDB simpledb("testdb", 4096, 10);
@@ -15,7 +15,7 @@ int main() {
     tx2->pin(blk);
     int ival = tx2->getInt(blk, 80);
     std::string sval = tx2->getString(blk, 40);
-    std::cout << "TX1:Starting ival: " << ival << ", sval: " << sval << std::endl;
+    std::println("TX1:Starting ival: {}, sval: {}", ival, sval);
     int newival = ival + 1;
     std::string newsval = "new_string";
     std::string newsval2 = "new_string2";
@@ -29,15 +29,15 @@ int main() {
     tx2->pin(blk);
     ival = tx2->getInt(blk, 80);
     sval = tx2->getString(blk, 40);
-    std::cout << "TX1:Starting ival: " << ival << ", sval: " << sval << std::endl;
+    std::println("TX1:Starting ival: {}, sval: {}", ival, sval);
     tx3->commit();
 
-    std::cout << "Printing log records" << std::endl;
+    std::println("Printing log records");
     auto logIterator = logManager->iterator();
     while (logIterator.hasNext()) {
         auto bytes = logIterator.next();
         auto record = simpledb::tx::recovery::LogRecordBuilder::build(bytes);
-        std::cout << "Record: " << record->toString() << std::endl;
+        std::println("Record: {}", record->toString());
     }
 
     return 0;

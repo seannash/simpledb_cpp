@@ -3,7 +3,8 @@
 #include "simpledb/plan/Planner.hpp"
 #include "simpledb/query/Scan.hpp"
 #include "simpledb/server/SimpleDB.hpp"
-#include <iostream>
+#include <cstdio>
+#include <print>
 #include <string>
 #include <memory>
 
@@ -25,17 +26,17 @@ int main() {
         // analogous to the result set
         auto s = p->open();
         
-        std::cout << "Name\tMajor" << std::endl;
+        std::println("Name\tMajor");
         while (s->next()) {
             std::string sname = s->getString("sname"); //SimpleDB stores field names
             std::string dname = s->getString("dname"); //in lower case
-            std::cout << sname << "\t" << dname << std::endl;
+            std::println("{}\t{}", sname, dname);
         }
         s->close();
         tx->commit();
     }
     catch(const std::exception& e) {
-        std::cerr << e.what() << std::endl;
+        std::println(stderr, "{}", e.what());
     }
     return 0;
 }

@@ -1,4 +1,5 @@
-#include <iostream>
+#include <cstdio>
+#include <print>
 #include <memory>
 #include <string>
 #include <unordered_map>
@@ -32,7 +33,7 @@ int main() {
             idxinfo= mdm->getIndexInfo("student", *tx);
         }
         for (auto& [fldname, info] : idxinfo) {
-            std::cout << "Index on " << fldname << std::endl;
+            std::println("Index on {}", fldname);
             indexes[fldname] = info.open();
         }
 
@@ -47,7 +48,7 @@ int main() {
         // Then insert a record into each of the indexes
         auto datarid = studentscan->currentRid(); // FIXME: should currentRid() be renamed getRid()?
         for (const auto& [fldname, idx] : indexes) {
-            std::cout << "Inserting into index on " << fldname << std::endl;
+            std::println("Inserting into index on {}", fldname);
             auto dataval = studentscan->getVal(fldname);
             idx->insert(dataval, datarid);
         }
@@ -72,8 +73,7 @@ int main() {
         // Print the records to verify the updates
         studentscan->beforeFirst();
         while (studentscan->next()) {
-            std::cout << studentscan->getString("sname") << " " 
-                     << studentscan->getInt("sid") << std::endl;
+            std::println("{} {}", studentscan->getString("sname"), studentscan->getInt("sid"));
         }
         studentscan->close();
 
@@ -84,7 +84,7 @@ int main() {
         tx->commit();
 
     } catch (const std::exception& e) {
-        std::cerr << "Error: " << e.what() << std::endl;
+        std::println(stderr, "Error: {}", e.what());
         return 1;
     }
 

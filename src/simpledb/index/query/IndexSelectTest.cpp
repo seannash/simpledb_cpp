@@ -1,4 +1,4 @@
-#include <iostream>
+#include <print>
 #include <memory>
 #include <string>
 #include <map>
@@ -27,7 +27,7 @@ void useIndexManually(simpledb::metadata::IndexInfo ii,
         // Use the datarid to go to the corresponding Enroll record.
         auto datarid = idx->getDataRid();
         s->moveToRid(datarid);  // table scans can move to a specified RID.
-        std::cout << s->getString("grade") << std::endl;
+        std::println("{}", s->getString("grade"));
     }
     idx->close();
     s->close();
@@ -42,7 +42,7 @@ void useIndexScan(simpledb::metadata::IndexInfo ii,
     auto s = idxplan->open();
     
     while (s->next()) {
-        std::cout << s->getString("grade") << std::endl;
+        std::println("{}", s->getString("grade"));
     }
     s->close();
 }
@@ -56,7 +56,7 @@ int main()
     // Find the index on StudentId.
     auto indexes = mdm->getIndexInfo("enroll", *tx);
     for (const auto& [key, value] : indexes) {
-        std::cout << "Index: " <<key << std::endl;
+        std::println("Index: {}", key);
     }
     const auto& sidIdx = indexes.at("studentid");
     // Get the plan for the Enroll table

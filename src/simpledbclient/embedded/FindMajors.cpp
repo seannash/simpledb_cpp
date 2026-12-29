@@ -3,17 +3,20 @@
 #include "jdbc/Statement.hpp"
 #include "jdbc/ResultSet.hpp"
 #include "jdbc/SQLException.hpp"
+#include <cstdio>
 #include <iostream>
+#include <print>
 #include <memory>
 #include <string>
 
 int main() {
-    std::cout << "Enter a department name: ";
+    std::print("Enter a department name: ");
+    std::fflush(stdout);
     std::string major;
     std::getline(std::cin, major);
 
-    std::cout << "Here are the " << major << " majors" << std::endl;
-    std::cout << "Name\tGradYear" << std::endl;
+    std::println("Here are the {} majors", major);
+    std::println("Name\tGradYear");
 
     std::string url = "studentdb";
     std::string qry = "select sname, gradyear "
@@ -30,15 +33,15 @@ int main() {
         while (rs->next()) {
             std::string sname = rs->getString("sname");
             int gradyear = rs->getInt("gradyear");
-            std::cout << sname << "\t" << gradyear << std::endl;
+            std::println("{}\t{}", sname, gradyear);
         }
     }
     catch (const ::jdbc::SQLException& e) {
-        std::cerr << e.what() << std::endl;
+        std::println(stderr, "{}", e.what());
         return 1;
     }
     catch (const std::exception& e) {
-        std::cerr << e.what() << std::endl;
+        std::println(stderr, "{}", e.what());
         return 1;
     }
 

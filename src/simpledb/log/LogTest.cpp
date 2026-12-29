@@ -1,6 +1,6 @@
 #include <cstdint>
 #include <cstring>
-#include <iostream>
+#include <print>
 #include <memory>
 #include <span>
 #include <string>
@@ -20,29 +20,29 @@ std::vector<char> createLogRecord(const std::string& recName, std::int32_t recNu
 }
 
 void createRecords(std::shared_ptr<simpledb::log::LogManager> logManager, int start, int end) {
-    std::cout << "Creating records " << start << " to " << end << std::endl;
+    std::println("Creating records {} to {}", start, end);
     for (int i = start; i < end; i++) {
         std::string recName = "record " + std::to_string(i);
         auto rec = createLogRecord(recName, i+100);
         int lsn = logManager->append(rec);
-        std::cout << "LSN: " << lsn << std::endl;
+        std::println("LSN: {}", lsn);
     }
 }
 
 void printLogRecord(const std::span<char>& rec) {
     if (rec.size() == 0) {
-        std::cout << "Empty record" << std::endl;
+        std::println("Empty record");
         return;
     }
     std::string message(rec.begin(), rec.end()-sizeof(int));
     int recNum = 0;
     std::memcpy(&recNum, rec.data() + rec.size() - sizeof(int), sizeof(int));
-    std::cout << "Record (" << rec.size() <<"):" << message << " " << recNum << std::endl;
+    std::println("Record ({}):{} {}", rec.size(), message, recNum);
     
 }
 
 void printLogRecords(std::shared_ptr<simpledb::log::LogManager> logManager) {
-    std::cout << "Printing log records" << std::endl;
+    std::println("Printing log records");
     auto logIterator = logManager->iterator();
     int cnt = 0;
     while (logIterator.hasNext()) {
@@ -50,7 +50,7 @@ void printLogRecords(std::shared_ptr<simpledb::log::LogManager> logManager) {
         printLogRecord(rec);
         cnt++;
     }
-    std::cout << "Total records: " << cnt << std::endl;
+    std::println("Total records: {}", cnt);
 }
 
 

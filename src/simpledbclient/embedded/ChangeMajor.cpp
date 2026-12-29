@@ -2,7 +2,8 @@
 #include "jdbc/Connection.hpp"
 #include "jdbc/Statement.hpp"
 #include "jdbc/SQLException.hpp"
-#include <iostream>
+#include <cstdio>
+#include <print>
 #include <memory>
 
 int main() {
@@ -17,10 +18,10 @@ int main() {
                          "set MajorId=30 "
                          "where SName = 'amy'";
         stmt->executeUpdate(cmd);
-        std::cout << "Amy is now a drama major." << std::endl;
+        std::println("Amy is now a drama major.");
     }
     catch (const ::jdbc::SQLException& e) {
-        std::cerr << e.what() << std::endl;
+        std::println(stderr, "{}", e.what());
         return 1;
     }
 

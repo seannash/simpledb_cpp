@@ -2,7 +2,8 @@
 #include "jdbc/Connection.hpp"
 #include "jdbc/Statement.hpp"
 #include "jdbc/SQLException.hpp"
-#include <iostream>
+#include <cstdio>
+#include <print>
 #include <memory>
 #include <string>
 #include <vector>
@@ -18,7 +19,7 @@ int main() {
         // Create and populate STUDENT table
         std::string s = "create table STUDENT(SId int, SName varchar(10), MajorId int, GradYear int)";
         stmt->executeUpdate(s);
-        std::cout << "Table STUDENT created." << std::endl;
+        std::println("Table STUDENT created.");
 
         s = "insert into STUDENT(SId, SName, MajorId, GradYear) values ";
         std::vector<std::string> studvals = {
@@ -35,12 +36,12 @@ int main() {
         for (const auto& val : studvals) {
             stmt->executeUpdate(s + val);
         }
-        std::cout << "STUDENT records inserted." << std::endl;
+        std::println("STUDENT records inserted.");
 
         // Create and populate DEPT table
         s = "create table DEPT(DId int, DName varchar(8))";
         stmt->executeUpdate(s);
-        std::cout << "Table DEPT created." << std::endl;
+        std::println("Table DEPT created.");
 
         s = "insert into DEPT(DId, DName) values ";
         std::vector<std::string> deptvals = {
@@ -51,12 +52,12 @@ int main() {
         for (const auto& val : deptvals) {
             stmt->executeUpdate(s + val);
         }
-        std::cout << "DEPT records inserted." << std::endl;
+        std::println("DEPT records inserted.");
 
         // Create and populate COURSE table
         s = "create table COURSE(CId int, Title varchar(20), DeptId int)";
         stmt->executeUpdate(s);
-        std::cout << "Table COURSE created." << std::endl;
+        std::println("Table COURSE created.");
 
         s = "insert into COURSE(CId, Title, DeptId) values ";
         std::vector<std::string> coursevals = {
@@ -70,12 +71,12 @@ int main() {
         for (const auto& val : coursevals) {
             stmt->executeUpdate(s + val);
         }
-        std::cout << "COURSE records inserted." << std::endl;
+        std::println("COURSE records inserted.");
 
         // Create and populate SECTION table
         s = "create table SECTION(SectId int, CourseId int, Prof varchar(8), YearOffered int)";
         stmt->executeUpdate(s);
-        std::cout << "Table SECTION created." << std::endl;
+        std::println("Table SECTION created.");
 
         s = "insert into SECTION(SectId, CourseId, Prof, YearOffered) values ";
         std::vector<std::string> sectvals = {
@@ -88,12 +89,12 @@ int main() {
         for (const auto& val : sectvals) {
             stmt->executeUpdate(s + val);
         }
-        std::cout << "SECTION records inserted." << std::endl;
+        std::println("SECTION records inserted.");
 
         // Create and populate ENROLL table
         s = "create table ENROLL(EId int, StudentId int, SectionId int, Grade varchar(2))";
         stmt->executeUpdate(s);
-        std::cout << "Table ENROLL created." << std::endl;
+        std::println("Table ENROLL created.");
 
         s = "insert into ENROLL(EId, StudentId, SectionId, Grade) values ";
         std::vector<std::string> enrollvals = {
@@ -107,11 +108,11 @@ int main() {
         for (const auto& val : enrollvals) {
             stmt->executeUpdate(s + val);
         }
-        std::cout << "ENROLL records inserted." << std::endl;
+        std::println("ENROLL records inserted.");
         conn->commit();
     }
     catch (const ::jdbc::SQLException& e) {
-        std::cerr << e.what() << std::endl;
+        std::println(stderr, "{}", e.what());
         return 1;
     }
 

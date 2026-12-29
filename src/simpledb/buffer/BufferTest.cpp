@@ -2,7 +2,7 @@
 #include "simpledb/file/FileManager.hpp"
 #include "simpledb/log/LogManager.hpp"
 
-#include <iostream>
+#include <print>
 
 int main() {
     auto fileManager = std::make_shared<simpledb::file::FileManager>("test.txt", 4096);
@@ -12,10 +12,10 @@ int main() {
     auto buff1 = bufferManager->pin(simpledb::file::BlockId("test.txt", 1));
     simpledb::file::Page& p = buff1->contents();
     int n = p.getInt(80);
-    std::cout << "The original value is " << n << std::endl;
+    std::println("The original value is {}", n);
     p.setInt(80, n+1);
     buff1->setModified(1, 0);
-    std::cout << "The new value is " << n+1 << std::endl;
+    std::println("The new value is {}", n+1);
     bufferManager->unpin(*buff1);
     auto buff2 = bufferManager->pin(simpledb::file::BlockId("test.txt", 2));
     auto buff3 = bufferManager->pin(simpledb::file::BlockId("test.txt", 3));
@@ -24,7 +24,7 @@ int main() {
     bufferManager->unpin(*buff2);
     buff2 = bufferManager->pin(simpledb::file::BlockId("test.txt", 1));
     simpledb::file::Page& p2 = buff2->contents();
-    std::cout << "The new value is now " << p2.getInt(80) << std::endl;
+    std::println("The new value is now {}", p2.getInt(80));
     p2.setInt(80, 9999);
     buff2->setModified(1, 0);
     bufferManager->unpin(*buff2);

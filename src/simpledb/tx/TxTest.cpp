@@ -1,17 +1,17 @@
 #include "simpledb/server/SimpleDB.hpp"
 #include "simpledb/tx/Transaction.hpp" 
 #include "simpledb/tx/recovery/LogRecordBuilder.hpp"
-#include <iostream>
+#include <print>
 
 void printLogRecords(std::shared_ptr<simpledb::log::LogManager> lm) {
-    std::cout << "Printing log records" << std::endl;
+    std::println("Printing log records");
     auto logIterator = lm->iterator();
     while (logIterator.hasNext()) {
         auto bytes = logIterator.next();
         auto record = simpledb::tx::recovery::LogRecordBuilder::build(bytes);
-        std::cout << "Record: " << record->toString() << std::endl;
+        std::println("Record: {}", record->toString());
     }
-    std::cout << "Done printing log records" << std::endl;
+    std::println("Done printing log records");
 }
 int main() {
     simpledb::server::SimpleDB simpledb("testdb", 4096, 10);
@@ -32,7 +32,7 @@ int main() {
     tx2->pin(blk);
     int ival = tx2->getInt(blk, 80);
     std::string sval = tx2->getString(blk, 40);
-    std::cout << "TX1:Starting ival: " << ival << ", sval: " << sval << std::endl;
+    std::println("TX1:Starting ival: {}, sval: {}", ival, sval);
     int newival = ival + 1;
     std::string newsval = sval + "!";
     printLogRecords(logManager);
@@ -45,17 +45,17 @@ int main() {
     tx3->pin(blk);
     ival = tx3->getInt(blk, 80);
     sval = tx3->getString(blk, 40);
-    std::cout << "Starting TX2: ival: " << ival << ", sval: " << sval << std::endl;
+    std::println("Starting TX2: ival: {}, sval: {}", ival, sval);
     tx3->setInt(blk, 80, 9999, true);
     ival = tx3->getInt(blk, 80);
-    std::cout << "pre-rollback ival: " << ival << std::endl;
+    std::println("pre-rollback ival: {}", ival);
     tx3->rollback();
 
     auto tx4 = std::make_shared<simpledb::tx::Transaction>(fileManager, logManager, bufferManager);
     tx4->pin(blk);
     ival = tx4->getInt(blk, 80);
     sval = tx4->getString(blk, 40);
-    std::cout << "Starting TX3: ival: " << ival << ", sval: " << sval << std::endl;
+    std::println("Starting TX3: ival: {}, sval: {}", ival, sval);
     tx4->commit();
 
     return 0;

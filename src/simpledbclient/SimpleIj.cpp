@@ -4,10 +4,18 @@
 #include "jdbc/ResultSet.hpp"
 #include "jdbc/MetaData.hpp"
 #include "jdbc/SQLException.hpp"
+#include <cstdio>
 #include <iostream>
+#include <print>
 #include <string>
+#include <string_view>
 #include <memory>
-#include <iomanip>
+
+// std::print does not flush before input is read, as std::cout does.
+void prompt(std::string_view text) {
+    std::print("{}", text);
+    std::fflush(stdout);
+}
 
 void doQuery(::jdbc::Statement* stmt, const std::string& cmd) {
     try {
@@ -21,12 +29,12 @@ void doQuery(::jdbc::Statement* stmt, const std::string& cmd) {
             std::string fldname = md.getColumnName(i);
             int width = md.getColumnDisplaySize(i);
             totalwidth += width;
-            std::cout << std::setw(width) << fldname;
+            std::print("{:>{}}", fldname, width);
         }
-        std::cout << std::endl;
+        std::println("");
         for(int i=0; i<totalwidth; i++)
-            std::cout << "-";
-        std::cout << std::endl;
+            std::print("-");
+        std::println("");
 
         // print records
         while(rs->next()) {
@@ -36,28 +44,28 @@ void doQuery(::jdbc::Statement* stmt, const std::string& cmd) {
                 int width = md.getColumnDisplaySize(i);
                 if (fldtype == ::jdbc::ColumnType::INT) {
                     int ival = rs->getInt(fldname);
-                    std::cout << std::setw(width) << ival;
+                    std::print("{:>{}}", ival, width);
                 }
                 else {
                     std::string sval = rs->getString(fldname);
-                    std::cout << std::setw(width) << sval;
+                    std::print("{:>{}}", sval, width);
                 }
             }
-            std::cout << std::endl;
+            std::println("");
         }
     }
     catch (const ::jdbc::SQLException& e) {
-        std::cout << "SQL Exception: " << e.what() << std::endl;
+        std::println("SQL Exception: {}", e.what());
     }
 }
 
 void doUpdate(::jdbc::Statement*stmt, const std::string& cmd) {
     try {
         int howmany = stmt->executeUpdate(cmd);
-        std::cout << howmany << " records processed" << std::endl;
+        std::println("{} records processed", howmany);
     }
     catch (const ::jdbc::SQLException& e) {
-        std::cout << "SQL Exception: " << e.what() << std::endl;
+        std::println("SQL Exception: {}", e.what());
     }
 }
 
@@ -66,7 +74,7 @@ int main(int argc, char* argv[]) {
     if (argc == 2) {
         connectStr = argv[1];
     } else {
-        std::cout << "Connect> ";
+        prompt("Connect> ");
         std::getline(std::cin, connectStr);
     }
 
@@ -77,7 +85,7 @@ int main(int argc, char* argv[]) {
         auto conn = d->connect(connectStr, {});
         auto stmt = conn->createStatement();
 
-        std::cout << "\nSQL> ";
+        prompt("\nSQL> ");
         std::string cmd;
         while (std::getline(std::cin, cmd)) {
             // Trim whitespace
@@ -85,7 +93,7 @@ int main(int argc, char* argv[]) {
             cmd.erase(cmd.find_last_not_of(" \t\r\n") + 1);
 
             if (cmd.empty()) {
-                std::cout << "\nSQL> ";
+                prompt("\nSQL> ");
                 continue;
             }
 
@@ -98,11 +106,11 @@ int main(int argc, char* argv[]) {
             else {
                 doUpdate(stmt.get(), cmd);
             }
-            std::cout << "\nSQL> ";
+            prompt("\nSQL> ");
         }
     }
     catch (const ::jdbc::SQLException& e) {
-        std::cerr << e.what() << std::endl;
+        std::println(stderr, "{}", e.what());
     }
 
     return 0;

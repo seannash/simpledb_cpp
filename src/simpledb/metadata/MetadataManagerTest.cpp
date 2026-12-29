@@ -5,7 +5,7 @@
 #include "simpledb/record/TableScan.hpp"
 #include "simpledb/tx/Transaction.hpp"
 
-#include <iostream>
+#include <print>
 #include <random>
 #include <map>
 
@@ -28,8 +28,8 @@ int main() {
     auto layout = mdm->getLayout("MyTable", *tx);
     int size = layout->slotSize();
     auto& sch2 = layout->schema();
-    std::cout << "MyTable has slot size " << size << std::endl;
-    std::cout << "Its fields are:" << std::endl;
+    std::println("MyTable has slot size {}", size);
+    std::println("Its fields are:");
     for (const auto& fldname : sch2.fields()) {
         std::string type;
         if (sch2.getType(fldname) == ::jdbc::ColumnType::INT)
@@ -38,7 +38,7 @@ int main() {
             int strlen = sch2.getLength(fldname);
             type = "varchar(" + std::to_string(strlen) + ")";
         }
-        std::cout << fldname << ": " << type << std::endl;
+        std::println("{}: {}", fldname, type);
     }
 
     // Part 2: Statistics Metadata
@@ -55,16 +55,16 @@ int main() {
     }
         
     auto si = mdm->getStatInfo("MyTable", layout, *tx);
-    std::cout << "B(MyTable) = " << si.blocksAccessed() << std::endl;
-    std::cout << "R(MyTable) = " << si.recordsOutput() << std::endl;
-    std::cout << "V(MyTable,A) = " << si.distinctValues("A") << std::endl;
-    std::cout << "V(MyTable,B) = " << si.distinctValues("B") << std::endl;
+    std::println("B(MyTable) = {}", si.blocksAccessed());
+    std::println("R(MyTable) = {}", si.recordsOutput());
+    std::println("V(MyTable,A) = {}", si.distinctValues("A"));
+    std::println("V(MyTable,B) = {}", si.distinctValues("B"));
 
     // Part 3: View Metadata
     std::string viewdef = "select B from MyTable where A = 1";
     mdm->createView("viewA", viewdef, *tx);
     std::string v = mdm->getViewDef("viewA", *tx);
-    std::cout << "View def = " << v << std::endl;
+    std::println("View def = {}", v);
 
     // Part 4: Index Metadata
     mdm->createIndex("indexA", "MyTable", "A", *tx);
@@ -74,16 +74,16 @@ int main() {
 
     const auto& iiA = idxmap.at("A");
 
-    std::cout << "B(indexA) = " << iiA.blocksAccessed() << std::endl;
-    std::cout << "R(indexA) = " << iiA.recordsOutput() << std::endl;
-    std::cout << "V(indexA,A) = " << iiA.distinctValues("A") << std::endl;
-    std::cout << "V(indexA,B) = " << iiA.distinctValues("B") << std::endl;
+    std::println("B(indexA) = {}", iiA.blocksAccessed());
+    std::println("R(indexA) = {}", iiA.recordsOutput());
+    std::println("V(indexA,A) = {}", iiA.distinctValues("A"));
+    std::println("V(indexA,B) = {}", iiA.distinctValues("B"));
 
     const auto& iiB = idxmap.at("B");
-    std::cout << "B(indexB) = " << iiB.blocksAccessed() << std::endl;
-    std::cout << "R(indexB) = " << iiB.recordsOutput() << std::endl;
-    std::cout << "V(indexB,A) = " << iiB.distinctValues("A") << std::endl;
-    std::cout << "V(indexB,B) = " << iiB.distinctValues("B") << std::endl;
+    std::println("B(indexB) = {}", iiB.blocksAccessed());
+    std::println("R(indexB) = {}", iiB.recordsOutput());
+    std::println("V(indexB,A) = {}", iiB.distinctValues("A"));
+    std::println("V(indexB,B) = {}", iiB.distinctValues("B"));
 
     tx->commit();
 

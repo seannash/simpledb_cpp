@@ -1,4 +1,5 @@
-#include <iostream>
+#include <cstdio>
+#include <print>
 #include <memory>
 #include <string>
 #include <unordered_map>
@@ -39,7 +40,7 @@ int main() {
             // Use the datarid to go to the corresponding STUDENT record
             auto datarid = idx->getDataRid();
             studentscan->moveToRid(datarid);
-            std::cout << studentscan->getString("sname") << std::endl;
+            std::println("{}", studentscan->getString("sname"));
         }
 
         // Close the index and the data table
@@ -48,7 +49,7 @@ int main() {
         tx->commit();
 
     } catch (const std::exception& e) {
-        std::cerr << "Error: " << e.what() << std::endl;
+        std::println(stderr, "Error: {}", e.what());
         return 1;
     }
 

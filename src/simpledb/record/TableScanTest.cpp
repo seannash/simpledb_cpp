@@ -2,7 +2,7 @@
 #include "simpledb/record/Schema.hpp"
 #include "simpledb/record/Layout.hpp"
 #include "simpledb/record/TableScan.hpp"
-#include <iostream>
+#include <print>
 #include <random>
 
 int main() {
@@ -15,10 +15,10 @@ int main() {
     std::shared_ptr<simpledb::record::Layout> layout = std::make_shared<simpledb::record::Layout>(sch);
     for (const auto& fldname : layout->schema().fields()) {
         int offset = layout->offset(fldname);
-        std::cout << fldname << " has offset " << offset << std::endl;
+        std::println("{} has offset {}", fldname, offset);
     }
 
-    std::cout << "Filling the table with 50 random records." << std::endl;
+    std::println("Filling the table with 50 random records.");
     simpledb::record::TableScan ts(*tx, "T", layout);
     
     std::random_device rd;
@@ -30,12 +30,10 @@ int main() {
         int n = dis(gen);
         ts.setInt("A", n);
         ts.setString("B", "rec" + std::to_string(n));
-        std::cout << "inserting into slot " << ts.currentRid().blockNumber() 
-                  << "," << ts.currentRid().slot() << ": {" << n << ", rec" 
-                  << n << "}" << std::endl;
+        std::println("inserting into slot {},{}: {{{}, rec{}}}", ts.currentRid().blockNumber(), ts.currentRid().slot(), n, n);
     }
 
-    std::cout << "Deleting these records, whose A-values are less than 25." << std::endl;
+    std::println("Deleting these records, whose A-values are less than 25.");
     int count = 0;
     ts.beforeFirst();
     while (ts.next()) {
@@ -43,22 +41,18 @@ int main() {
         std::string b = ts.getString("B");
         if (a < 25) {
             count++;
-            std::cout << "slot " << ts.currentRid().blockNumber() << "," 
-                      << ts.currentRid().slot() << ": {" << a << ", " << b 
-                      << "}" << std::endl;
+            std::println("slot {},{}: {{{}, {}}}", ts.currentRid().blockNumber(), ts.currentRid().slot(), a, b);
             ts.deleteRecord();
         }
     }
-    std::cout << count << " values under 25 were deleted." << std::endl << std::endl;
+    std::println("{} values under 25 were deleted.\n", count);
 
-    std::cout << "Here are the remaining records." << std::endl;
+    std::println("Here are the remaining records.");
     ts.beforeFirst();
     while (ts.next()) {
         int a = ts.getInt("A");
         std::string b = ts.getString("B");
-        std::cout << "slot " << ts.currentRid().blockNumber() << "," 
-                  << ts.currentRid().slot() << ": {" << a << ", " << b 
-                  << "}" << std::endl;
+        std::println("slot {},{}: {{{}, {}}}", ts.currentRid().blockNumber(), ts.currentRid().slot(), a, b);
     }
     ts.close();
     tx->commit();

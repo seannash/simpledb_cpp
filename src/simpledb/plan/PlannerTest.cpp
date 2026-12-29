@@ -1,6 +1,7 @@
 #include "simpledb/server/SimpleDB.hpp"
 
 #include "simpledb/plan/Planner.hpp"
+#include <print>
 
 using namespace simpledb;
 
@@ -9,13 +10,13 @@ int main() {
     auto planner = db->planner();
     auto tx = db->newTx();
 
-    std::cout << "Part -1: Create a table" << std::endl;
+    std::println("Part -1: Create a table");
     std::string createTable = "create table student (sname varchar(20), gradeyear int, majorid int)";
     planner->executeUpdate(createTable, *tx);
 
     {
     
-        std::cout << "Part 0: Add some records" << std::endl;
+        std::println("Part 0: Add some records");
         std::string insert = "insert into student (sname, gradeyear, majorid) values ('John', 2025, 25)";
         planner->executeUpdate(insert, *tx);
         insert = "insert into student (sname, gradeyear, majorid) values ('Jane', 2024, 30)";
@@ -24,30 +25,30 @@ int main() {
         planner->executeUpdate(insert, *tx);
     }
     {
-        std::cout << "Part 1: Process a query" << std::endl;
+        std::println("Part 1: Process a query");
         //std::string query = "SELECT sname, gradeyear FROM student";
         std::string query = "SELECT sname, gradeyear FROM student WHERE majorid = 30";
         auto p = planner->createQueryPlan(query, *tx);
         auto s = p->open();
         while (s->next()) {
-            std::cout << s->getString("sname") << " " << s->getInt("gradeyear") << std::endl;
+            std::println("{} {}", s->getString("sname"), s->getInt("gradeyear"));
         }
         s->close();
     }
 
     {
-        std::cout << "Part 2: Process an update" << std::endl;
+        std::println("Part 2: Process an update");
         std::string cmd = "delete from student where MajorId = 30";
         int numAffected = planner->executeUpdate(cmd, *tx);
-        std::cout << "Number of affected records: " << numAffected << std::endl;
+        std::println("Number of affected records: {}", numAffected);
     }
     {
-        std::cout << "Part 3: Display all records" << std::endl;
+        std::println("Part 3: Display all records");
         std::string query = "SELECT sname, gradeyear FROM student";
         auto p = planner->createQueryPlan(query, *tx);
         auto s = p->open();
         while (s->next()) {
-            std::cout << s->getString("sname") << " " << s->getInt("gradeyear") << std::endl;
+            std::println("{} {}", s->getString("sname"), s->getInt("gradeyear"));
         }
         s->close();
     }

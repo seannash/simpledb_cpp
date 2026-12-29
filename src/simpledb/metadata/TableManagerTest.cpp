@@ -2,7 +2,7 @@
 #include "simpledb/metadata/TableManager.hpp"
 #include "simpledb/record/Schema.hpp"
 #include "simpledb/record/Layout.hpp"
-#include <iostream>
+#include <print>
 
 int main() {
     simpledb::server::SimpleDB simpledb("tblmgrtest", 400, 8);
@@ -20,8 +20,8 @@ int main() {
     int size = layout->slotSize();
     auto& sch2 = layout->schema();
     
-    std::cout << "MyTable has slot size " << size << std::endl;
-    std::cout << "Its fields are:" << std::endl;
+    std::println("MyTable has slot size {}", size);
+    std::println("Its fields are:");
     
     for (const auto& fldname : sch2.fields()) {
         std::string type;
@@ -31,7 +31,7 @@ int main() {
             int strlen = sch2.getLength(fldname);
             type = "varchar(" + std::to_string(strlen) + ")";
         }
-        std::cout << "FIELD: " << fldname << ": " << type << std::endl;
+        std::println("FIELD: {}: {}", fldname, type);
     }
     
     tx->commit();

@@ -5,7 +5,7 @@
 #include "simpledb/record/RecordPage.hpp"
 
 #include <cstdlib>
-#include <iostream>
+#include <print>
 #include <stdexcept>
 #include <string>
 
@@ -18,28 +18,28 @@ int main() {
     auto layout = std::make_shared<const simpledb::record::Layout>(sch);
     for (const auto& field : sch.fields()) {
         int offset = layout->offset(field);
-        std::cout << "offset of " << field << " is " << offset << std::endl;
+        std::println("offset of {} is {}", field, offset);
     }
     auto blk = tx->append("testfile");
     tx->pin(blk);
     simpledb::record::RecordPage rp{*tx, blk, layout};
     rp.format();
 
-    std::cout << "Filling the page with random records..." << std::endl;
+    std::println("Filling the page with random records...");
     int slot = rp.insertAfter(-1);
     while (rp.isSlotValid(slot)) {
         if (slot < 0) {
             throw std::runtime_error("Slot is negative");
         }
-        std::cout << "Inserting record at slot " << slot << std::endl;
+        std::println("Inserting record at slot {}", slot);
         int n = std::rand() % 51;  // 0 to 50
         rp.setInt(slot, "A", n);
         rp.setString(slot, "B", "rec" + std::to_string(n));
-        std::cout << "Inserted record " << n << " at slot " << slot << std::endl;
+        std::println("Inserted record {} at slot {}", n, slot);
         slot = rp.insertAfter(slot);
     }
 
-    std::cout << "Will Delete records with a < 25" << std::endl;
+    std::println("Will Delete records with a < 25");
     slot = rp.nextAfter(-1);
     int count = 0;
     while (rp.isSlotValid(slot)) {
@@ -47,18 +47,18 @@ int main() {
         auto b = rp.getString(slot, "B");
         if (a < 25) {
             ++count;
-            std::cout << "Deleting record " << a << " " << b << " at slot " << slot << std::endl;
+            std::println("Deleting record {} {} at slot {}", a, b, slot);
             rp.deleteSlot(slot);
         }
         slot = rp.nextAfter(slot);
     }
-    std::cout << "Deleted " << count << " records" << std::endl;
-    std::cout << "Will print the page" << std::endl;
+    std::println("Deleted {} records", count);
+    std::println("Will print the page");
     slot = rp.nextAfter(-1);
     while (rp.isSlotValid(slot)) {
         int a = rp.getInt(slot, "A");
         auto b = rp.getString(slot, "B");
-        std::cout << "Record: " << a << " " << b << " at slot " << slot << std::endl;
+        std::println("Record: {} {} at slot {}", a, b, slot);
         slot = rp.nextAfter(slot);
     }
     tx->unpin(blk);

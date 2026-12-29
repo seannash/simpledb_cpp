@@ -1,7 +1,8 @@
 
 #include "simpledb/jdbc/embedded/EmbeddedDriver.hpp"
 
-#include <iostream>
+#include <cstdio>
+#include <print>
 
 int main() {
     simpledb::jdbc::embedded::EmbeddedDriver driver;
@@ -14,10 +15,10 @@ int main() {
         stmt->executeUpdate("insert into test (sname) values ('Jim')");
         auto rs = stmt->executeQuery("select sname from test");
         while (rs->next()) {
-            std::cout << rs->getString("sname") << std::endl;
+            std::println("{}", rs->getString("sname"));
         }
     } catch (const ::jdbc::SQLException& e) {
-        std::cerr << e.what() << std::endl;
+        std::println(stderr, "{}", e.what());
     }
     return 0;
 }

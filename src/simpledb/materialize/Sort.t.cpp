@@ -1,3 +1,4 @@
+#include "simpledb/materialize/CountFn.hpp"
 #include "simpledb/materialize/GroupByPlan.hpp"
 #include "simpledb/materialize/MaxFn.hpp"
 #include "simpledb/materialize/MergeJoinPlan.hpp"
@@ -96,6 +97,22 @@ TEST_CASE("GroupByPlan groups unsorted input", "[sort]") {
                                    {std::make_shared<materialize::MaxFn>("b")});
     auto scan = group.open();
     CHECK(readAll(*scan, "a", "maxofb") == Rows(expected.begin(), expected.end()));
+    scan->close();
+}
+
+TEST_CASE("CountFn counts the records of each group", "[sort]") {
+    auto rows = scrambled(100, 7);
+    std::map<int, int> expected;
+    for (const auto& [a, b] : rows) {
+        expected[a]++;
+    }
+
+    Fixture fx;
+    materialize::GroupByPlan group(fx.tx(), fx.table("t", "a", "b", rows), {"a"},
+                                   {std::make_shared<materialize::CountFn>("b")});
+    CHECK(group.schema().hasField("countofb"));
+    auto scan = group.open();
+    CHECK(readAll(*scan, "a", "countofb") == Rows(expected.begin(), expected.end()));
     scan->close();
 }
 

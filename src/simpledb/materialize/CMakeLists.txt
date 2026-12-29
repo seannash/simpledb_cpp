@@ -5,6 +5,7 @@ add_library(simpledb_materialize
     SortPlan.cpp
     SortScan.cpp
     MaxFn.cpp
+    CountFn.cpp
     AggregateFn.cpp
     GroupByPlan.cpp
     GroupByScan.cpp

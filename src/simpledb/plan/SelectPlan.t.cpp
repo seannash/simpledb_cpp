@@ -51,3 +51,31 @@ TEST_CASE("Equated fields share the smaller distinct value estimate", "[plan]") 
     CHECK(select.distinctValues(few) == small->distinctValues(few));
     CHECK(select.distinctValues("other") == large->distinctValues("other"));
 }
+
+TEST_CASE("Terms on constants alone keep every record or none", "[plan]") {
+    testutil::TempDir dir;
+    {
+        server::SimpleDB db(dir.path(), 400, 200);
+        auto tx = db.newTx();
+        db.planner()->executeUpdate("create table t (a int)", tx);
+        for (int i = 0; i < 30; i++) {
+            db.planner()->executeUpdate("insert into t (a) values (" + std::to_string(i) + ")", tx);
+        }
+        tx->commit();
+    }
+    server::SimpleDB db(dir.path(), 400, 200);
+    auto tx = db.newTx();
+    auto table = std::make_shared<plan::TablePlan>(tx, "t", db.metadataManager());
+    auto estimate = [&](const std::string& predicate) {
+        parse::Parser parser(predicate);
+        return plan::SelectPlan(table, parser.parsePredicate()).recordsOutput();
+    };
+
+    CHECK(estimate("1 = 1") == 30);
+    CHECK(estimate("'x' = 'x'") == 30);
+    CHECK(estimate("1 = 2") == 0);
+    CHECK(estimate("1 = 'x'") == 0);
+    // Several factors together must not overflow.
+    CHECK(estimate("1 = 2 and a = 3") == 0);
+    CHECK(estimate("1 = 2 and 3 = 4 and a = 5") == 0);
+}

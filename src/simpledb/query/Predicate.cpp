@@ -1,4 +1,6 @@
 #include "simpledb/query/Predicate.hpp"
+#include <algorithm>
+#include <limits>
 #include <stdexcept>
 #include "simpledb/record/Schema.hpp"
 #include <sstream>
@@ -24,11 +26,14 @@ bool Predicate::isSatisfied(simpledb::query::Scan& s) const {
 }
 
 int Predicate::reductionFactor(const simpledb::plan::Plan& plan) const {
-    int factor = 1;
+    // A term that never holds has the largest factor there is, so stop there
+    // rather than overflow.
+    constexpr long long MAX = std::numeric_limits<int>::max();
+    long long factor = 1;
     for (const auto& term : d_terms) {
-        factor *= term->reductionFactor(plan);
+        factor = std::min(factor * term->reductionFactor(plan), MAX);
     }
-    return factor;
+    return static_cast<int>(factor);
 }
 
 std::shared_ptr<Predicate> Predicate::selectSubPred(const simpledb::record::Schema& schema) const {

@@ -36,7 +36,11 @@ int Term::reductionFactor(const simpledb::plan::Plan& plan) const {
         rhsName = d_rhs->asFieldName();
         return plan.distinctValues(rhsName);
     }
-    if (d_lhs->isConstant() && d_rhs->isConstant()) {
+    // The term equates two constants, so it holds for every record or for none.
+    const Constant lhs = d_lhs->asConstant();
+    const Constant rhs = d_rhs->asConstant();
+    // Constants of different types cannot be compared, and are never equal.
+    if (lhs.isString() == rhs.isString() && lhs == rhs) {
         return 1;
     }
     return std::numeric_limits<int>::max();

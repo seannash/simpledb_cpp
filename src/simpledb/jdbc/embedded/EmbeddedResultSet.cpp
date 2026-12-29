@@ -2,7 +2,22 @@
 #include "jdbc/SQLException.hpp"
 #include "EmbeddedMetadata.hpp"
 
+#include <algorithm>
+#include <cctype>
+
 namespace simpledb::jdbc::embedded {
+
+namespace {
+
+// Field names are stored in lower case by the lexer, so lower them here to
+// keep JDBC lookups case-insensitive.
+std::string toLower(std::string s) {
+    std::transform(s.begin(), s.end(), s.begin(),
+                   [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    return s;
+}
+
+} // namespace
 
 EmbeddedResultSet::EmbeddedResultSet(
     std::shared_ptr<plan::Plan> plan,
@@ -25,7 +40,7 @@ bool EmbeddedResultSet::next() {
 
 std::string EmbeddedResultSet::getString(const std::string& fldname) {
     try {
-        return d_scan->getString(fldname);
+        return d_scan->getString(toLower(fldname));
     } catch (const std::exception& e) {
         d_conn->rollback();
         throw ::jdbc::SQLException(e.what());
@@ -34,7 +49,7 @@ std::string EmbeddedResultSet::getString(const std::string& fldname) {
 
 int EmbeddedResultSet::getInt(const std::string& fldname) {
     try {
-        return d_scan->getInt(fldname);
+        return d_scan->getInt(toLower(fldname));
     } catch (const std::exception& e) {
         d_conn->rollback();
         throw ::jdbc::SQLException(e.what());

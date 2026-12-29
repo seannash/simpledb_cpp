@@ -1,6 +1,5 @@
 #include "simpledb/record/Schema.hpp"
 #include <span>
-#include <algorithm>
 
 
 namespace simpledb::record {
@@ -40,10 +39,7 @@ std::span<const std::string> Schema::fields() const {
 }
 
 bool Schema::hasField(std::string_view name) const {
-    // FIXME: Lower only once
-    std::string lowerName = std::string(name);
-    std::transform(lowerName.begin(), lowerName.end(), lowerName.begin(), ::tolower);
-    return d_info.find(lowerName) != d_info.end();
+    return d_info.find(std::string(name)) != d_info.end();
 }
 
 ::jdbc::ColumnType Schema::getType(std::string_view name) const {

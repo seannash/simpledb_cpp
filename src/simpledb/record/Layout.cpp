@@ -3,8 +3,6 @@
 #include "jdbc/ColumnTypes.hpp"
 #include <stdexcept>
 
-#include <algorithm>
-
 namespace simpledb::record {
 
 Layout::Layout(Schema schema):
@@ -30,10 +28,7 @@ int Layout::slotSize() {
 }
 
 int Layout::offset(std::string_view field) {
-    // FIXME: Lower only once
-    std::string lowerField = std::string(field);
-    std::transform(lowerField.begin(), lowerField.end(), lowerField.begin(), ::tolower);
-    return d_offsets.at(lowerField);
+    return d_offsets.at(std::string(field));
 }
 
 Schema& Layout::schema() {

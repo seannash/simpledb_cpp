@@ -61,7 +61,6 @@ int RecordPage::nextAfter(int slot) {
 }
 
 int RecordPage::insertAfter(int slot) {
-    slot += 1;
     int newSlot = searchAfter(slot, EMPTY_SLOT);
     if (newSlot >= 0) {
         setFlag(newSlot, USED_SLOT);

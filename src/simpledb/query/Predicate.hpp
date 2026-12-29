@@ -19,7 +19,10 @@ public:
     void conjoinWith(std::shared_ptr<Predicate> pred);
     bool isSatisfied(simpledb::query::Scan& s) const;
     int reductionFactor(const simpledb::plan::Plan& plan) const;
+    // The terms that apply to the schema, or null if there are none.
     std::shared_ptr<Predicate> selectSubPred(const simpledb::record::Schema& schema) const;
+    // The terms that apply to the two schemas together but to neither alone, or
+    // null if there are none.
     std::shared_ptr<Predicate> joinSubPred(const simpledb::record::Schema& schema1, const simpledb::record::Schema& schema2) const;
     Constant equatesWithConstant(std::string_view field) const;
     Constant equatesWithField(std::string_view field) const;

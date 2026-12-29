@@ -39,7 +39,7 @@ std::shared_ptr<Predicate> Predicate::selectSubPred(const simpledb::record::Sche
         }
     }
     if (result.d_terms.empty()) {
-        return std::make_shared<Predicate>();
+        return nullptr;
     }
     return std::make_shared<Predicate>(result);
 }
@@ -59,7 +59,7 @@ std::shared_ptr<Predicate> Predicate::joinSubPred(
         }
     }
     if (result->d_terms.empty()) {
-        return result; // TODO Return nullptr like book?
+        return nullptr;
     }
     return result;
 }

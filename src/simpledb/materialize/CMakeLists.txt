@@ -25,3 +25,17 @@ target_link_libraries(simpledb_materialize
         simpledb_plan
         simpledb_query
 )
+
+
+add_executable(sort_test
+    Sort.t.cpp
+)
+
+target_link_libraries(sort_test
+    PRIVATE
+        simpledb_server
+        simpledb_materialize
+        Catch2::Catch2WithMain
+)
+
+add_test(NAME sort_test COMMAND sort_test)

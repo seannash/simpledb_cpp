@@ -20,3 +20,15 @@ target_link_libraries(simpledb_multibuffer
         simpledb_tx
         simpledb_materialize
 )
+
+add_executable(multibuffer_test
+    Multibuffer.t.cpp
+)
+
+target_link_libraries(multibuffer_test
+    PRIVATE
+        simpledb
+        Catch2::Catch2WithMain
+)
+
+add_test(NAME multibuffer_test COMMAND multibuffer_test)

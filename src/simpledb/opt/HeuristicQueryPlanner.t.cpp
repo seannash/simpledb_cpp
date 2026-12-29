@@ -37,3 +37,30 @@ TEST_CASE("HeuristicQueryPlanner plans a query on one table", "[opt]") {
 
     CHECK(values == std::vector<int>{1, 5, 9, 13, 17});
 }
+
+TEST_CASE("HeuristicQueryPlanner joins two tables", "[opt]") {
+    testutil::TempDir dir;
+    server::SimpleDB db(dir.path(), 400, 200);
+    auto tx = db.newTx();
+    auto planner = db.planner();
+    planner->executeUpdate("create table h (k int, v int)", tx);
+    planner->executeUpdate("create table g (j int, w int)", tx);
+    for (int i = 0; i < 6; i++) {
+        std::string key = std::to_string(i % 3);
+        planner->executeUpdate("insert into h (k, v) values (" + key + ", " + std::to_string(i) + ")", tx);
+        planner->executeUpdate("insert into g (j, w) values (" + key + ", " + std::to_string(i) + ")", tx);
+    }
+
+    opt::HeuristicQueryPlanner heuristic(db.metadataManager());
+    parse::Parser parser("select v, w from h, g where k = j");
+    auto scan = heuristic.createPlan(parser.query(), tx)->open();
+    int count = 0;
+    while (count < 1000 && scan->next()) {
+        CHECK(scan->getInt("v") % 3 == scan->getInt("w") % 3);
+        count++;
+    }
+    scan->close();
+    tx->commit();
+
+    CHECK(count == 12);
+}

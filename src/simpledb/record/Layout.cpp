@@ -2,6 +2,7 @@
 #include "simpledb/record/Schema.hpp"
 #include "jdbc/ColumnTypes.hpp"
 #include <stdexcept>
+#include <string>
 
 namespace simpledb::record {
 
@@ -29,6 +30,15 @@ int Layout::slotSize() const {
 
 int Layout::offset(std::string_view field) const {
     return d_offsets.at(std::string(field));
+}
+
+void Layout::checkLength(std::string_view field, std::string_view value) const {
+    const int max = d_schema.getLength(field);
+    if (static_cast<long long>(value.size()) > max) {
+        throw std::runtime_error("Value too long for field " + std::string(field) + ": "
+                                 + std::to_string(value.size()) + " bytes, at most "
+                                 + std::to_string(max));
+    }
 }
 
 const Schema& Layout::schema() const {

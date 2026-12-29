@@ -15,6 +15,9 @@ public:
 
     int slotSize() const;
     int offset(std::string_view field) const;
+    // Throws if a string is longer than its field. It would overwrite the data
+    // after the field.
+    void checkLength(std::string_view field, std::string_view value) const;
     const Schema& schema() const;
     
 private:

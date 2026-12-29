@@ -31,6 +31,7 @@ void RecordPage::setInt(int slot, std::string_view field, int value) {
 
 void RecordPage::setString(int slot, std::string_view field, std::string_view value) {
     int pos = offset(slot) + d_layout->offset(field);
+    d_layout->checkLength(field, value);
     d_tx.setString(d_page.block(), pos, std::string(value), true);
 }
 

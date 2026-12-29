@@ -128,3 +128,20 @@ TEST_CASE("Statements and result sets keep their connection alive", "[jdbc]") {
     CHECK(rs->getInt("a") == 1);
     rs->close();
 }
+
+TEST_CASE("A statement with a string that is too long has no effect", "[jdbc]") {
+    testutil::TempDir dir;
+    simpledb::jdbc::embedded::EmbeddedDriver driver;
+    auto conn = driver.connect(dir.path(), {});
+    auto stmt = conn->createStatement();
+    stmt->executeUpdate("create table t (b int, a varchar(3))");
+    stmt->executeUpdate("insert into t (b, a) values (1, 'abc')");
+    CHECK_THROWS_AS(stmt->executeUpdate("insert into t (b, a) values (2, 'abcd')"),
+                    ::jdbc::SQLException);
+
+    auto rs = stmt->executeQuery("select b from t");
+    REQUIRE(rs->next());
+    CHECK(rs->getInt("b") == 1);
+    CHECK_FALSE(rs->next());
+    rs->close();
+}

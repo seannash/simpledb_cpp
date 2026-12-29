@@ -166,6 +166,7 @@ void BTPage::setInt(int slot, std::string_view fldname, int val)
 void BTPage::setString(int slot, std::string_view fldname, std::string_view val)
 {
     int pos = fldpos(slot, fldname);
+    d_layout->checkLength(fldname, val);
     // FIXME: Extra conversion
     std::string strVal(val);
     d_tx.setString(block(), pos, strVal, true);

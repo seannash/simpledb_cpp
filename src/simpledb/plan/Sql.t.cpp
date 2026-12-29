@@ -6,6 +6,7 @@
 #include "simpledb/tx/Transaction.hpp"
 
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/matchers/catch_matchers.hpp>
 
 #include <string>
 #include <vector>
@@ -89,4 +90,31 @@ TEST_CASE("An insert needs one value for each field", "[sql]") {
 
     CHECK(f.update("insert into t (c, a) values (3, 7)") == 1);  // any order, not every field
     CHECK(f.ints("select c from t where a = 7", "c") == std::vector<int>{3});
+}
+
+TEST_CASE("A string longer than its field is rejected", "[sql]") {
+    Fixture f;
+    f.update("create table s (a varchar(3), b int)");
+    f.update("insert into s (a, b) values ('abc', 1)");
+
+    CHECK_THROWS_WITH(f.update("insert into s (b, a) values (2, 'abcd')"),
+                      "Value too long for field a: 4 bytes, at most 3");
+    CHECK_THROWS(f.update("update s set a = 'abcd' where b = 1"));
+    CHECK(f.ints("select b from s where a = 'abc'", "b") == std::vector<int>{1});
+    // It can be searched for, but is not there.
+    CHECK(f.ints("select b from s where a = 'abcd'", "b").empty());
+}
+
+TEST_CASE("Names and view definitions have to fit in the catalog", "[sql]") {
+    Fixture f;
+    CHECK_NOTHROW(f.update("create table sixteen_letters_ (a int)"));
+    CHECK_THROWS(f.update("create table seventeen_letters (a int)"));
+    CHECK_THROWS(f.update("create table s (seventeen_letters int)"));
+
+    std::string condition = "a = 1";
+    CHECK_NOTHROW(f.update("create view v as select a from t where " + condition));
+    for (int i = 0; i < 20; i++) {
+        condition += " and a = 1";
+    }
+    CHECK_THROWS(f.update("create view w as select a from t where " + condition));
 }

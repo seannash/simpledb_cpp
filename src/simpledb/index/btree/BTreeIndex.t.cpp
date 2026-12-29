@@ -60,3 +60,15 @@ TEST_CASE("IndexInfo estimates the cost of a B-tree search", "[btree]") {
     CHECK(info.blocksAccessed() == 2);
     tx->commit();
 }
+
+TEST_CASE("A B-tree index rejects a key longer than the field", "[btree]") {
+    testutil::TempDir dir;
+    server::SimpleDB db(dir.path(), 400, 100);
+    auto tx = db.newTx();
+    db.planner()->executeUpdate("create table t (a varchar(3))", *tx);
+    db.planner()->executeUpdate("create index ia on t (a)", *tx);
+
+    auto idx = db.metadataManager()->getIndexInfo("t", *tx).at("a").open();
+    CHECK_NOTHROW(idx->insert(query::Constant(std::string("abc")), record::RID(0, 0)));
+    CHECK_THROWS(idx->insert(query::Constant(std::string("abcd")), record::RID(0, 1)));
+}

@@ -72,7 +72,7 @@ void RecoveryManager::doRollback() {
 }
 
 void RecoveryManager::doRecover() {
-    std::vector<char> finnishedTxs{};
+    std::vector<int> finnishedTxs{};
     simpledb::log::LogIterator it = d_lm->iterator();
     while (it.hasNext()) {
         std::vector<char>  bytes = it.next();

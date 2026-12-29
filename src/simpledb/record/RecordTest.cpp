@@ -6,10 +6,10 @@
 
 int main() {
     simpledb::server::SimpleDB db("testdb", 4096, 10);
-    auto tx = db.new_tx();
+    auto tx = db.newTx();
     simpledb::record::Schema sch{};
-    sch.add_int_field("A");
-    sch.add_string_field("B", 9);
+    sch.addIntField("A");
+    sch.addStringField("B", 9);
     simpledb::record::Layout layout{sch};
     for (const auto& field : sch.fields()) {
         int offset = layout.offset(field);
@@ -21,40 +21,40 @@ int main() {
     rp.format();
 
     std::cout << "Filling the page with random records..." << std::endl;
-    int slot = rp.insert_after(-1);
-    while (rp.is_slot_valid(slot)) {
+    int slot = rp.insertAfter(-1);
+    while (rp.isSlotValid(slot)) {
         if (slot < 0) {
             throw std::runtime_error("Slot is negative");
         }
         std::cout << "Inserting record at slot " << slot << std::endl;
         int n = (int)(50 * rand());
-        rp.set_int(slot, "A", n);
-        //rp.set_string(slot, "B", "Hello");
+        rp.setInt(slot, "A", n);
+        //rp.setString(slot, "B", "Hello");
         std::cout << "Inserted record " << n << " at slot " << slot << std::endl;
-        slot = rp.insert_after(slot);
+        slot = rp.insertAfter(slot);
     }
 
     std::cout << "Will Delete records with a < 25" << std::endl;
     slot = 0;
     int count = 0;
-    while (rp.is_slot_valid(slot)) {
-        int a = rp.get_int(slot, "A");
-        auto b = rp.get_string(slot, "B");
+    while (rp.isSlotValid(slot)) {
+        int a = rp.getInt(slot, "A");
+        auto b = rp.getString(slot, "B");
         if (a < 25) {
             ++count;
             std::cout << "Deleting record " << a << " " << b << " at slot " << slot << std::endl;
-            rp.delete_slot(slot);
+            rp.deleteSlot(slot);
         }
-        slot = rp.next_after(slot);
+        slot = rp.nextAfter(slot);
     }
     std::cout << "Deleted " << count << " records" << std::endl;
     std::cout << "Will print the page" << std::endl;
-    slot = rp.next_after(-1);
-    while (rp.is_slot_valid(slot)) {
-        int a = rp.get_int(slot, "A");
-        auto b = rp.get_string(slot, "B");
+    slot = rp.nextAfter(-1);
+    while (rp.isSlotValid(slot)) {
+        int a = rp.getInt(slot, "A");
+        auto b = rp.getString(slot, "B");
         std::cout << "Record: " << a << " " << b << " at slot " << slot << std::endl;
-        slot = rp.next_after(slot);
+        slot = rp.nextAfter(slot);
     }
     tx->unpin(blk);
     tx->commit();

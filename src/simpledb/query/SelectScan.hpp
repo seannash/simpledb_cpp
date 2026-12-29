@@ -14,22 +14,22 @@ public:
     SelectScan(std::shared_ptr<Scan> scan, std::shared_ptr<Predicate> pred);
 
     // Scan interface methods
-    void before_first() override;
+    void beforeFirst() override;
     bool next() override;
-    int get_int(std::string_view field) override;
-    std::string get_string(std::string_view field) override;
-    Constant get_val(std::string_view field) override;
-    bool has_field(std::string_view field) override;
+    int getInt(std::string_view field) override;
+    std::string getString(std::string_view field) override;
+    Constant getVal(std::string_view field) override;
+    bool hasField(std::string_view field) override;
     void close() override;    
 
     // UpdateScan interface methods
-    void set_int(std::string_view field, int val) override;
-    void set_string(std::string_view field, std::string_view val) override;
-    void set_val(std::string_view field, Constant val) override;
+    void setInt(std::string_view field, int val) override;
+    void setString(std::string_view field, std::string_view val) override;
+    void setVal(std::string_view field, Constant val) override;
     void insert() override;
-    void delete_record() override;
-    simpledb::record::RID current_rid() override;
-    void move_to_rid(simpledb::record::RID rid) override;
+    void deleteRecord() override;
+    simpledb::record::RID currentRid() override;
+    void moveToRid(simpledb::record::RID rid) override;
 
 private:
     std::shared_ptr<Scan> d_scan;

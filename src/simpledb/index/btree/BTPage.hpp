@@ -42,7 +42,7 @@ public:
     // Methods called only by BTreeLeaf
     simpledb::record::RID getDataRid(int slot) const;
     void insertLeaf(int slot, const simpledb::query::Constant& val, const simpledb::record::RID& rid);
-    void delete_record(int slot);
+    void deleteRecord(int slot);
 
     int getNumRecs() const;
 

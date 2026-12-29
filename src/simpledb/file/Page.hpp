@@ -27,7 +27,7 @@ public:
 private:
     // TODO: Change to non-paged memory
     std::vector<char> d_data;
-    BufferWrapper d_buffer_wrapper;
+    BufferWrapper d_bufferWrapper;
  
 };
 

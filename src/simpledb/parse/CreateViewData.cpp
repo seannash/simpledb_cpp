@@ -2,17 +2,17 @@
 
 namespace simpledb::parse {
 
-CreateViewData::CreateViewData(std::string view_name, QueryData view_def)
-    : d_view_name(std::move(view_name))
-    , d_view_def(view_def.to_string())
+CreateViewData::CreateViewData(std::string viewName, QueryData viewDef)
+    : d_viewName(std::move(viewName))
+    , d_viewDef(viewDef.toString())
 {}
 
-const std::string& CreateViewData::view_name() const {
-    return d_view_name;
+const std::string& CreateViewData::viewName() const {
+    return d_viewName;
 }
 
-const std::string& CreateViewData::view_def() const {
-    return d_view_def;
+const std::string& CreateViewData::viewDef() const {
+    return d_viewDef;
 }
 
 } // namespace simpledb::parse 

@@ -24,7 +24,7 @@ public:
 
 private:
     static std::mutex s_mutex;
-    std::shared_ptr<simpledb::tx::Transaction> d_tx_;
+    std::shared_ptr<simpledb::tx::Transaction> d_tx;
     std::string d_tblname;
     std::shared_ptr<simpledb::record::Layout> d_layout;
 };

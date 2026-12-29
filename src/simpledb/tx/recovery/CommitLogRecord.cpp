@@ -37,13 +37,13 @@ int CommitLogRecord::txnum() const {
 void CommitLogRecord::undo(Transaction& tx) {
 }
 
-std::string CommitLogRecord::to_string() const {
+std::string CommitLogRecord::toString() const {
     std::stringstream ss;
     ss << "<COMMIT " << d_txnum << ">";
     return ss.str();
 }
 
-int CommitLogRecord::write_to_log(std::shared_ptr<simpledb::log::LogManager> lm, int txnum) {
+int CommitLogRecord::writeToLog(std::shared_ptr<simpledb::log::LogManager> lm, int txnum) {
     std::vector<char> buf(sizeof(int)*2, 0);
     *reinterpret_cast<int*>(buf.data()) = COMMIT;
     std::memcpy(buf.data() + sizeof(int), &txnum, sizeof(int));

@@ -12,9 +12,9 @@ public:
     ~SelectPlan() override;
 
     std::shared_ptr<query::Scan> open() override;
-    int blocks_accessed() const override;
-    int records_output() const override;
-    int distinct_values(std::string_view field) const override;
+    int blocksAccessed() const override;
+    int recordsOutput() const override;
+    int distinctValues(std::string_view field) const override;
     const simpledb::record::Schema& schema() const override;
 
 private:

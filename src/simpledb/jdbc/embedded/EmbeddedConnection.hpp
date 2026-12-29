@@ -23,12 +23,12 @@ public:
     void commit() override;
     void rollback() override;
 
-    std::shared_ptr<simpledb::tx::Transaction> get_transaction() const;
+    std::shared_ptr<simpledb::tx::Transaction> getTransaction() const;
 
 private:
     std::unique_ptr<simpledb::server::SimpleDB> d_db;
     // FIXME: Change to unique_ptr
-    std::shared_ptr<simpledb::tx::Transaction> d_current_tx;
+    std::shared_ptr<simpledb::tx::Transaction> d_currentTx;
 };
 
 } // namespace simpledb::jdbc::embedded

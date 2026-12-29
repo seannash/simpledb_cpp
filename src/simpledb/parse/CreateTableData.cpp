@@ -2,17 +2,17 @@
 
 namespace simpledb::parse {
 
-CreateTableData::CreateTableData(std::string table_name, simpledb::record::Schema new_schema)
-    : d_table_name(std::move(table_name))
-    , d_new_schema(std::move(new_schema))
+CreateTableData::CreateTableData(std::string tableName, simpledb::record::Schema newSchema)
+    : d_tableName(std::move(tableName))
+    , d_newSchema(std::move(newSchema))
 {}
 
-const std::string& CreateTableData::table_name() const {
-    return d_table_name;
+const std::string& CreateTableData::tableName() const {
+    return d_tableName;
 }
 
-const simpledb::record::Schema& CreateTableData::new_schema() const {
-    return d_new_schema;
+const simpledb::record::Schema& CreateTableData::newSchema() const {
+    return d_newSchema;
 }
 
 } // namespace simpledb::parse 

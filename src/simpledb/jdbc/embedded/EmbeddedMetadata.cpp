@@ -20,7 +20,7 @@ std::string EmbeddedMetadata::getColumnName(int columnIndex) const {
 
 ::jdbc::ColumnType EmbeddedMetadata::getColumnType(int columnIndex) const {
     std::string fldname = getColumnName(columnIndex);
-    return d_schema.get_type(fldname);
+    return d_schema.getType(fldname);
 }
 
 std::string EmbeddedMetadata::getColumnTypeName(int columnIndex) const {
@@ -32,8 +32,8 @@ std::string EmbeddedMetadata::getColumnTypeName(int columnIndex) const {
 
 int EmbeddedMetadata::getColumnDisplaySize(int columnIndex) const {
     std::string fldname = getColumnName(columnIndex);
-    auto fldtype = d_schema.get_type(fldname);
-    auto fldlength = (fldtype == ::jdbc::ColumnType::INT) ? 6 : d_schema.get_length(fldname);
+    auto fldtype = d_schema.getType(fldname);
+    auto fldlength = (fldtype == ::jdbc::ColumnType::INT) ? 6 : d_schema.getLength(fldname);
     return std::max((int)fldname.length(), fldlength);
 }
 

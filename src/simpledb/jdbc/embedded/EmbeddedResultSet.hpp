@@ -28,7 +28,7 @@ private:
     std::shared_ptr<query::Scan> d_scan;
     const simpledb::record::Schema& d_schema;
     simpledb::jdbc::embedded::EmbeddedConnection *d_conn;
-    std::shared_ptr<::jdbc::MetaData> d_meta_data;
+    std::shared_ptr<::jdbc::MetaData> d_metaData;
 };
 
 } // namespace simpledb::jdbc::embedded

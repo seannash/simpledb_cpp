@@ -7,8 +7,8 @@ ProductPlan::ProductPlan(std::shared_ptr<Plan> p1, std::shared_ptr<Plan> p2)
     : d_plan1(p1)
     , d_plan2(p2)
 {
-    d_schema.add_all(p1->schema());
-    d_schema.add_all(p2->schema());
+    d_schema.addAll(p1->schema());
+    d_schema.addAll(p2->schema());
 }
 
 ProductPlan::~ProductPlan() = default;
@@ -19,19 +19,19 @@ std::shared_ptr<query::Scan> ProductPlan::open() {
     return std::make_shared<query::ProductScan>(s1, s2);
 }
 
-int ProductPlan::blocks_accessed() const {
-    return d_plan1->blocks_accessed() + (d_plan1->records_output() * d_plan2->blocks_accessed());
+int ProductPlan::blocksAccessed() const {
+    return d_plan1->blocksAccessed() + (d_plan1->recordsOutput() * d_plan2->blocksAccessed());
 }
 
-int ProductPlan::records_output() const {
-    return d_plan1->records_output() * d_plan2->records_output();
+int ProductPlan::recordsOutput() const {
+    return d_plan1->recordsOutput() * d_plan2->recordsOutput();
 }
 
-int ProductPlan::distinct_values(std::string_view field) const {
-    if (d_plan1->schema().has_field(field)) {
-        return d_plan1->distinct_values(field);
+int ProductPlan::distinctValues(std::string_view field) const {
+    if (d_plan1->schema().hasField(field)) {
+        return d_plan1->distinctValues(field);
     } else {
-        return d_plan2->distinct_values(field);
+        return d_plan2->distinctValues(field);
     }
 }
 

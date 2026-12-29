@@ -38,7 +38,7 @@ int d_ttype;  // Current token type
 
 private:
     void nextToken();
-    bool is_keyword(const std::string& s) const;
+    bool isKeyword(const std::string& s) const;
     
     std::istringstream d_stream;
     std::unordered_set<std::string> d_keywords;

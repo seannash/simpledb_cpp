@@ -9,39 +9,39 @@ ProjectScan::ProjectScan(std::shared_ptr<Scan> scan, std::span<std::string> fiel
 , d_fields(fields.begin(), fields.end())
 {}
 
-void ProjectScan::before_first() {
-    d_scan->before_first();
+void ProjectScan::beforeFirst() {
+    d_scan->beforeFirst();
 }
 
 bool ProjectScan::next() {
     return d_scan->next();
 }
 
-int ProjectScan::get_int(std::string_view field) {
-    if (!has_field(field)) {
+int ProjectScan::getInt(std::string_view field) {
+    if (!hasField(field)) {
         throw std::runtime_error("Field not in projection: " + std::string(field));
     }
-    return d_scan->get_int(field);
+    return d_scan->getInt(field);
 }
 
-std::string ProjectScan::get_string(std::string_view field) {
-    if (!has_field(field)) {
+std::string ProjectScan::getString(std::string_view field) {
+    if (!hasField(field)) {
         throw std::runtime_error("Field not in projection: " + std::string(field));
     }
-    return d_scan->get_string(field);
+    return d_scan->getString(field);
 }
 
-simpledb::query::Constant ProjectScan::get_val(std::string_view field) {
-    if (!has_field(field)) {
+simpledb::query::Constant ProjectScan::getVal(std::string_view field) {
+    if (!hasField(field)) {
         throw std::runtime_error("Field not in projection: " + std::string(field));
     }
-    return d_scan->get_val(field);
+    return d_scan->getVal(field);
 }
 
-bool ProjectScan::has_field(std::string_view field) {
-    std::string lower_field = std::string(field);
-    std::transform(lower_field.begin(), lower_field.end(), lower_field.begin(), ::tolower);
-    return std::find(d_fields.begin(), d_fields.end(), lower_field) != d_fields.end();
+bool ProjectScan::hasField(std::string_view field) {
+    std::string lowerField = std::string(field);
+    std::transform(lowerField.begin(), lowerField.end(), lowerField.begin(), ::tolower);
+    return std::find(d_fields.begin(), d_fields.end(), lowerField) != d_fields.end();
 }
 
 void ProjectScan::close() {

@@ -5,43 +5,43 @@
 #include "simpledb/log/LogManager.hpp"
 #include "simpledb/file/Page.hpp"
 
-std::vector<char> create_log_record(const std::string& rec_name, std::int32_t rec_num) {
+std::vector<char> createLogRecord(const std::string& recName, std::int32_t recNum) {
     std::vector<char> rec;
-    int string_size = rec_name.size();
-    rec.insert(rec.end(), rec_name.begin(), rec_name.end());
-    rec.insert(rec.end(), &rec_num, &rec_num + sizeof(int));
+    int stringSize = recName.size();
+    rec.insert(rec.end(), recName.begin(), recName.end());
+    rec.insert(rec.end(), &recNum, &recNum + sizeof(int));
     return rec;
 }
 
-void create_records(std::shared_ptr<simpledb::log::LogManager> log_manager, int start, int end) {
+void createRecords(std::shared_ptr<simpledb::log::LogManager> logManager, int start, int end) {
     std::cout << "Creating records " << start << " to " << end << std::endl;
     for (int i = start; i < end; i++) {
-        std::string rec_name = "record " + std::to_string(i);
-        auto rec = create_log_record(rec_name, i+100);
-        int lsn = log_manager->append(rec);
+        std::string recName = "record " + std::to_string(i);
+        auto rec = createLogRecord(recName, i+100);
+        int lsn = logManager->append(rec);
         std::cout << "LSN: " << lsn << std::endl;
     }
 }
 
-void print_log_record(const std::span<char>& rec) {
+void printLogRecord(const std::span<char>& rec) {
     if (rec.size() == 0) {
         std::cout << "Empty record" << std::endl;
         return;
     }
     std::string message(rec.begin(), rec.end()-sizeof(int));
-    int rec_num = 0;
-    std::copy(rec.end()-sizeof(int), rec.end(), &rec_num);
-    std::cout << "Record (" << rec.size() <<"):" << message << " " << rec_num << std::endl;
+    int recNum = 0;
+    std::copy(rec.end()-sizeof(int), rec.end(), &recNum);
+    std::cout << "Record (" << rec.size() <<"):" << message << " " << recNum << std::endl;
     
 }
 
-void print_log_records(std::shared_ptr<simpledb::log::LogManager> log_manager) {
+void printLogRecords(std::shared_ptr<simpledb::log::LogManager> logManager) {
     std::cout << "Printing log records" << std::endl;
-    auto log_iterator = log_manager->iterator();
+    auto logIterator = logManager->iterator();
     int cnt = 0;
-    while (log_iterator.hasNext()) {
-        auto rec = log_iterator.next();
-        print_log_record(rec);
+    while (logIterator.hasNext()) {
+        auto rec = logIterator.next();
+        printLogRecord(rec);
         cnt++;
     }
     std::cout << "Total records: " << cnt << std::endl;
@@ -49,11 +49,11 @@ void print_log_records(std::shared_ptr<simpledb::log::LogManager> log_manager) {
 
 
 int main() {
-    auto file_manager = std::make_shared<simpledb::file::FileManager>("tmp", 4096);
-    auto log_manager = std::make_shared<simpledb::log::LogManager>(file_manager, "log.txt");
-    create_records(log_manager, 1, 35);
-    log_manager->flush();
-    print_log_records(log_manager);
+    auto fileManager = std::make_shared<simpledb::file::FileManager>("tmp", 4096);
+    auto logManager = std::make_shared<simpledb::log::LogManager>(fileManager, "log.txt");
+    createRecords(logManager, 1, 35);
+    logManager->flush();
+    printLogRecords(logManager);
 }
 
 

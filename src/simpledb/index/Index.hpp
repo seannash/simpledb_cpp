@@ -13,7 +13,7 @@ public:
     virtual bool next() = 0;
     virtual simpledb::record::RID getDataRid() = 0;
     virtual void insert(const simpledb::query::Constant& dataval, const simpledb::record::RID& rid) = 0;
-    virtual void delete_row(const simpledb::query::Constant& dataval, const simpledb::record::RID& rid) = 0;
+    virtual void deleteRow(const simpledb::query::Constant& dataval, const simpledb::record::RID& rid) = 0;
     virtual void close() = 0;
 
 

@@ -41,17 +41,17 @@ int SetStringLogRecord::txnum() const {
 
 void SetStringLogRecord::undo(Transaction& tx) {
     tx.pin(d_blk);
-    tx.set_string(d_blk, d_offset, d_val, false); // Do not log this
+    tx.setString(d_blk, d_offset, d_val, false); // Do not log this
     tx.unpin(d_blk);
 }
 
-std::string SetStringLogRecord::to_string() const {
+std::string SetStringLogRecord::toString() const {
     std::stringstream ss;
     ss << "<SET_STRING " << d_txnum << " " << d_blk << " " << d_offset << " !" << d_val << ">";
     return ss.str();
 }
 
-int SetStringLogRecord::write_to_log(std::shared_ptr<simpledb::log::LogManager> lm, int txnum, simpledb::file::BlockId blk, int offset, std::string_view val) {
+int SetStringLogRecord::writeToLog(std::shared_ptr<simpledb::log::LogManager> lm, int txnum, simpledb::file::BlockId blk, int offset, std::string_view val) {
     int tpos = sizeof(int);
     int fpos = tpos + sizeof(int);
     int bpos = fpos + blk.fileName().size()+sizeof(int);

@@ -14,38 +14,38 @@ const std::string VIEWCAT_VIEWDEF_LEN = "viewdef_len";
 const int MAX_VIEW_DEF = 100;
 }
 
-ViewManager::ViewManager(bool is_new, 
-                        std::shared_ptr<simpledb::metadata::TableManager> tbl_manager,
+ViewManager::ViewManager(bool isNew, 
+                        std::shared_ptr<simpledb::metadata::TableManager> tblManager,
                         std::shared_ptr<simpledb::tx::Transaction> tx)
-: d_tbl_manager(tbl_manager)
+: d_tblManager(tblManager)
 {
-    if (is_new) {
+    if (isNew) {
         auto schema = std::make_shared<simpledb::record::Schema>();
-        schema->add_field("viewname", ::jdbc::ColumnType::STRING, TableManager::MAX_NAME_LEN);
-        schema->add_field("viewdef", ::jdbc::ColumnType::STRING, MAX_VIEW_DEF);
-        d_tbl_manager->create_table("viewcat", schema, tx);
+        schema->addField("viewname", ::jdbc::ColumnType::STRING, TableManager::MAX_NAME_LEN);
+        schema->addField("viewdef", ::jdbc::ColumnType::STRING, MAX_VIEW_DEF);
+        d_tblManager->createTable("viewcat", schema, tx);
     }
 }
 
-void ViewManager::create_view(std::string_view view_name, 
+void ViewManager::createView(std::string_view viewName, 
                             std::string_view vdef,
                             std::shared_ptr<simpledb::tx::Transaction> tx) {
-    auto layout = d_tbl_manager->get_layout("viewcat", tx);
+    auto layout = d_tblManager->getLayout("viewcat", tx);
     simpledb::record::TableScan ts(tx, "viewcat", layout);
     ts.insert();
-    ts.set_string("viewname", view_name);
-    ts.set_string("viewdef", vdef);
+    ts.setString("viewname", viewName);
+    ts.setString("viewdef", vdef);
     ts.close();
 }
 
-std::string ViewManager::get_view_def(std::string_view view_name,
+std::string ViewManager::getViewDef(std::string_view viewName,
                                     std::shared_ptr<simpledb::tx::Transaction> tx) {
     std::string result;
-    auto layout = d_tbl_manager->get_layout("viewcat", tx);
+    auto layout = d_tblManager->getLayout("viewcat", tx);
     simpledb::record::TableScan ts(tx, "viewcat", layout);
     while (ts.next()) {
-        if (ts.get_string("viewname") == view_name) {
-            result = ts.get_string("viewdef");
+        if (ts.getString("viewname") == viewName) {
+            result = ts.getString("viewdef");
             break;
         }
     }

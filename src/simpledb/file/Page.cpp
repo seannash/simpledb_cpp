@@ -5,30 +5,30 @@
 namespace simpledb::file {
 
 Page::Page(int pageSize)
-: d_data(pageSize), d_buffer_wrapper(d_data) {}
+: d_data(pageSize), d_bufferWrapper(d_data) {}
 
 int Page::getInt(int offset) const {
-    return d_buffer_wrapper.getInt(offset);
+    return d_bufferWrapper.getInt(offset);
 }
 
 void Page::setInt(int offset, int value) {
-    d_buffer_wrapper.setInt(offset, value);
+    d_bufferWrapper.setInt(offset, value);
 }   
 
 std::vector<char> Page::getBytes(int offset) const {
-    return d_buffer_wrapper.getBytes(offset);
+    return d_bufferWrapper.getBytes(offset);
 }   
 
 void Page::setBytes(int offset, const std::span<char>& value) {
-    d_buffer_wrapper.setBytes(offset, value);
+    d_bufferWrapper.setBytes(offset, value);
 }   
 
 std::string Page::getString(int offset) const {
-    return d_buffer_wrapper.getString(offset);
+    return d_bufferWrapper.getString(offset);
 }   
 
 void Page::setString(int offset, std::string_view value) {
-    d_buffer_wrapper.setString(offset, value);
+    d_bufferWrapper.setString(offset, value);
 }      
 
 std::vector<char>* Page::contents() {

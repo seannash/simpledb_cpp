@@ -18,7 +18,7 @@ MergeJoinPlan::MergeJoinPlan(std::shared_ptr<simpledb::tx::Transaction> tx,
     std::vector<std::string> sortlist2{d_fldname2};
     d_p2 = std::make_shared<SortPlan>(p2, sortlist2, tx);
     d_sch = d_p1->schema();
-    d_sch.add_all(d_p2->schema());
+    d_sch.addAll(d_p2->schema());
 }
 
 std::shared_ptr<simpledb::query::Scan> MergeJoinPlan::open() {
@@ -27,21 +27,21 @@ std::shared_ptr<simpledb::query::Scan> MergeJoinPlan::open() {
     return std::make_shared<MergeJoinScan>(std::move(s1), std::move(s2), d_fldname1, d_fldname2);
 }
 
-int MergeJoinPlan::blocks_accessed() const {
-    return d_p1->blocks_accessed() + d_p2->blocks_accessed();
+int MergeJoinPlan::blocksAccessed() const {
+    return d_p1->blocksAccessed() + d_p2->blocksAccessed();
 }
 
-int MergeJoinPlan::records_output() const {
-    int maxvals = std::max(d_p1->distinct_values(d_fldname1),
-                          d_p2->distinct_values(d_fldname2));
-    return (d_p1->records_output() * d_p2->records_output()) / maxvals;
+int MergeJoinPlan::recordsOutput() const {
+    int maxvals = std::max(d_p1->distinctValues(d_fldname1),
+                          d_p2->distinctValues(d_fldname2));
+    return (d_p1->recordsOutput() * d_p2->recordsOutput()) / maxvals;
 }
 
-int MergeJoinPlan::distinct_values(std::string_view fldname) const {
-    if (d_p1->schema().has_field(fldname)) {
-        return d_p1->distinct_values(fldname);
+int MergeJoinPlan::distinctValues(std::string_view fldname) const {
+    if (d_p1->schema().hasField(fldname)) {
+        return d_p1->distinctValues(fldname);
     } else {
-        return d_p2->distinct_values(fldname);
+        return d_p2->distinctValues(fldname);
     }
 }
 

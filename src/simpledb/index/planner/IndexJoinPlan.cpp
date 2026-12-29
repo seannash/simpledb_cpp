@@ -13,8 +13,8 @@ IndexJoinPlan::IndexJoinPlan(std::shared_ptr<simpledb::plan::Plan> p1,
 , d_ii(std::move(ii))
 , d_joinfield(std::move(joinfield))
 {
-    d_sch.add_all(d_p1->schema());
-    d_sch.add_all(d_p2->schema());
+    d_sch.addAll(d_p1->schema());
+    d_sch.addAll(d_p2->schema());
 }
 
 std::shared_ptr<simpledb::query::Scan> IndexJoinPlan::open()
@@ -26,24 +26,24 @@ std::shared_ptr<simpledb::query::Scan> IndexJoinPlan::open()
     return std::make_shared<simpledb::index::query::IndexJoinScan>(s, idx, d_joinfield, ts);
 }
 
-int IndexJoinPlan::blocks_accessed() const
+int IndexJoinPlan::blocksAccessed() const
 {
-    return d_p1->blocks_accessed() 
-        + (d_p1->records_output() * d_ii->blocks_accessed())
-        + records_output();
+    return d_p1->blocksAccessed() 
+        + (d_p1->recordsOutput() * d_ii->blocksAccessed())
+        + recordsOutput();
 }
 
-int IndexJoinPlan::records_output() const
+int IndexJoinPlan::recordsOutput() const
 {
-    return d_p1->records_output() * d_ii->records_output();
+    return d_p1->recordsOutput() * d_ii->recordsOutput();
 }
 
-int IndexJoinPlan::distinct_values(std::string_view fldname) const
+int IndexJoinPlan::distinctValues(std::string_view fldname) const
 {
-    if (d_p1->schema().has_field(fldname)) {
-        return d_p1->distinct_values(fldname);
+    if (d_p1->schema().hasField(fldname)) {
+        return d_p1->distinctValues(fldname);
     } else {
-        return d_p2->distinct_values(fldname);
+        return d_p2->distinctValues(fldname);
     }
 }
 

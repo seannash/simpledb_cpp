@@ -4,7 +4,7 @@ namespace simpledb::materialize {
 
 GroupValue::GroupValue(simpledb::query::Scan& s, const std::vector<std::string>& fields) {
     for (const auto& field : fields) {
-        d_vals[field] = s.get_val(field);
+        d_vals[field] = s.getVal(field);
     }
 }
 

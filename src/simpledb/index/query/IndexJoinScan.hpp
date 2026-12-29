@@ -19,12 +19,12 @@ public:
                  std::shared_ptr<simpledb::record::TableScan> rhs);
    
 
-   void before_first() override;
+   void beforeFirst() override;
    bool next() override;
-   int get_int(std::string_view fldname) override;
-   simpledb::query::Constant get_val(std::string_view fldname) override;
-   std::string get_string(std::string_view fldname) override;
-   bool has_field(std::string_view fldname) override;
+   int getInt(std::string_view fldname) override;
+   simpledb::query::Constant getVal(std::string_view fldname) override;
+   std::string getString(std::string_view fldname) override;
+   bool hasField(std::string_view fldname) override;
    void close() override;
 
 private:

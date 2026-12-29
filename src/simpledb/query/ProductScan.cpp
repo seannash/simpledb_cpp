@@ -3,56 +3,56 @@
 
 namespace simpledb::query {
 
-ProductScan::ProductScan(std::shared_ptr<Scan> left_scan, std::shared_ptr<Scan> right_scan)
-    : d_left_scan(left_scan)
-    , d_right_scan(right_scan)
+ProductScan::ProductScan(std::shared_ptr<Scan> leftScan, std::shared_ptr<Scan> rightScan)
+    : d_leftScan(leftScan)
+    , d_rightScan(rightScan)
 {
-    before_first();
+    beforeFirst();
 }
 
-void ProductScan::before_first() {
-    d_left_scan->before_first();
-    d_left_scan->next();
-    d_right_scan->before_first();
+void ProductScan::beforeFirst() {
+    d_leftScan->beforeFirst();
+    d_leftScan->next();
+    d_rightScan->beforeFirst();
 }
 
 bool ProductScan::next() {
-    if (d_right_scan->next()) {
+    if (d_rightScan->next()) {
         return true;
     } else {
-        d_right_scan->before_first();
-        return d_right_scan->next() && d_left_scan->next();
+        d_rightScan->beforeFirst();
+        return d_rightScan->next() && d_leftScan->next();
     }
 }
 
-int ProductScan::get_int(std::string_view field) {
-    if (d_left_scan->has_field(field)) {
-        return d_left_scan->get_int(field);
+int ProductScan::getInt(std::string_view field) {
+    if (d_leftScan->hasField(field)) {
+        return d_leftScan->getInt(field);
     }
-    return d_right_scan->get_int(field);
+    return d_rightScan->getInt(field);
 }
 
-std::string ProductScan::get_string(std::string_view field) {
-    if (d_left_scan->has_field(field)) {
-        return d_left_scan->get_string(field);
+std::string ProductScan::getString(std::string_view field) {
+    if (d_leftScan->hasField(field)) {
+        return d_leftScan->getString(field);
     }
-    return d_right_scan->get_string(field);
+    return d_rightScan->getString(field);
 }
 
-simpledb::query::Constant ProductScan::get_val(std::string_view field) {
-    if (d_left_scan->has_field(field)) {
-        return d_left_scan->get_val(field);
+simpledb::query::Constant ProductScan::getVal(std::string_view field) {
+    if (d_leftScan->hasField(field)) {
+        return d_leftScan->getVal(field);
     }
-    return d_right_scan->get_val(field);
+    return d_rightScan->getVal(field);
 }
 
-bool ProductScan::has_field(std::string_view field) {
-    return d_left_scan->has_field(field) || d_right_scan->has_field(field);
+bool ProductScan::hasField(std::string_view field) {
+    return d_leftScan->hasField(field) || d_rightScan->hasField(field);
 }
 
 void ProductScan::close() {
-    d_left_scan->close();
-    d_right_scan->close();
+    d_leftScan->close();
+    d_rightScan->close();
 }
 
 } // namespace simpledb::query

@@ -9,10 +9,10 @@ IndexSelectScan::IndexSelectScan(std::shared_ptr<simpledb::record::TableScan> ts
 , d_idx(std::move(idx))
 , d_val(val)
 {
-    before_first();
+    beforeFirst();
 }
 
-void IndexSelectScan::before_first()
+void IndexSelectScan::beforeFirst()
 {
     d_idx->beforeFirst(d_val);
 }
@@ -22,29 +22,29 @@ bool IndexSelectScan::next()
     bool ok = d_idx->next();
     if (ok) {
         auto rid = d_idx->getDataRid();
-        d_ts->move_to_rid(rid);
+        d_ts->moveToRid(rid);
     }
     return ok;
 }
 
-simpledb::query::Constant IndexSelectScan::get_val(std::string_view fldname)
+simpledb::query::Constant IndexSelectScan::getVal(std::string_view fldname)
 {
-    return d_ts->get_val(fldname);
+    return d_ts->getVal(fldname);
 }
 
-int IndexSelectScan::get_int(std::string_view fldname)
+int IndexSelectScan::getInt(std::string_view fldname)
 {
-    return d_ts->get_int(fldname);
+    return d_ts->getInt(fldname);
 }
 
-std::string IndexSelectScan::get_string(std::string_view fldname)
+std::string IndexSelectScan::getString(std::string_view fldname)
 {
-    return d_ts->get_string(fldname);
+    return d_ts->getString(fldname);
 }
 
-bool IndexSelectScan::has_field(std::string_view fldname)
+bool IndexSelectScan::hasField(std::string_view fldname)
 {
-    return d_ts->has_field(fldname);
+    return d_ts->hasField(fldname);
 }
 
 void IndexSelectScan::close()

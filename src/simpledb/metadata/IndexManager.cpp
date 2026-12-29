@@ -3,52 +3,52 @@
 #include "simpledb/record/TableScan.hpp"
 namespace simpledb::metadata {
 
-IndexManager::IndexManager(bool is_new,
-                         std::shared_ptr<simpledb::metadata::TableManager> table_manager,
-                         std::shared_ptr<simpledb::metadata::StatManager> stat_manager,
+IndexManager::IndexManager(bool isNew,
+                         std::shared_ptr<simpledb::metadata::TableManager> tableManager,
+                         std::shared_ptr<simpledb::metadata::StatManager> statManager,
                          std::shared_ptr<simpledb::tx::Transaction> tx)
-: d_table_manager(table_manager)
-, d_stat_manager(stat_manager) {
-    if (is_new) {
+: d_tableManager(tableManager)
+, d_statManager(statManager) {
+    if (isNew) {
         auto schema = std::make_shared<simpledb::record::Schema>();
-        schema->add_string_field("indexname", TableManager::MAX_NAME_LEN);
-        schema->add_string_field("tablename", TableManager::MAX_NAME_LEN);
-        schema->add_string_field("fieldname", TableManager::MAX_NAME_LEN);
-        d_table_manager->create_table("idxcat", schema, tx);
+        schema->addStringField("indexname", TableManager::MAX_NAME_LEN);
+        schema->addStringField("tablename", TableManager::MAX_NAME_LEN);
+        schema->addStringField("fieldname", TableManager::MAX_NAME_LEN);
+        d_tableManager->createTable("idxcat", schema, tx);
     }
-    d_layout = d_table_manager->get_layout("idxcat", tx);
+    d_layout = d_tableManager->getLayout("idxcat", tx);
 }
 
-void IndexManager::create_index(std::string_view iname,
+void IndexManager::createIndex(std::string_view iname,
                               std::string_view tname,
                               std::string_view fname,
                               std::shared_ptr<simpledb::tx::Transaction> tx) {
     simpledb::record::TableScan ts(tx, "idxcat", d_layout);
     ts.insert();
-    ts.set_string("indexname", iname);
-    ts.set_string("tablename", tname);
-    ts.set_string("fieldname", fname);
+    ts.setString("indexname", iname);
+    ts.setString("tablename", tname);
+    ts.setString("fieldname", fname);
     ts.close();
 }
 
-std::map<std::string, IndexInfo> IndexManager::get_index_info(std::string_view tname,
+std::map<std::string, IndexInfo> IndexManager::getIndexInfo(std::string_view tname,
                                      std::shared_ptr<simpledb::tx::Transaction> tx) {
     std::map<std::string, IndexInfo> result;
     simpledb::record::TableScan ts(tx, "idxcat", d_layout);
     while (ts.next()) {
-        if (ts.get_string("tablename") == tname) {
-            std::string  indexname = ts.get_string("indexname");
-            std::string fieldname = ts.get_string("fieldname");
-            auto layout = d_table_manager->get_layout(tname, tx);
-            StatInfo stat_info = d_stat_manager->get_stat_info(std::string(tname), layout, tx);
+        if (ts.getString("tablename") == tname) {
+            std::string  indexname = ts.getString("indexname");
+            std::string fieldname = ts.getString("fieldname");
+            auto layout = d_tableManager->getLayout(tname, tx);
+            StatInfo statInfo = d_statManager->getStatInfo(std::string(tname), layout, tx);
             // FIXME: Converting a reference to a shared_ptr is stuff of nightmares
-            auto table_schema = std::make_shared<simpledb::record::Schema>(layout->schema());
-            IndexInfo index_info(indexname,
+            auto tableSchema = std::make_shared<simpledb::record::Schema>(layout->schema());
+            IndexInfo indexInfo(indexname,
                                  fieldname,
-                                 table_schema,
+                                 tableSchema,
                                  tx,
-                                 stat_info);
-            result.emplace(fieldname, index_info);
+                                 statInfo);
+            result.emplace(fieldname, indexInfo);
         }
     }
     ts.close();

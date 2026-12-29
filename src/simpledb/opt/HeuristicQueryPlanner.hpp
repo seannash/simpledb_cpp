@@ -22,17 +22,17 @@ public:
     explicit HeuristicQueryPlanner(std::shared_ptr<simpledb::metadata::MetadataManager> mdm);
 
 
-    std::shared_ptr<simpledb::plan::Plan> create_plan(
+    std::shared_ptr<simpledb::plan::Plan> createPlan(
         const simpledb::parse::QueryData& data,
         std::shared_ptr<simpledb::tx::Transaction> tx) override;
 
-    void set_planner(std::shared_ptr<simpledb::plan::Planner> p);
+    void setPlanner(std::shared_ptr<simpledb::plan::Planner> p);
 
 private:
-    std::shared_ptr<simpledb::plan::Plan> get_lowest_select_plan();
-    std::shared_ptr<simpledb::plan::Plan> get_lowest_join_plan(
+    std::shared_ptr<simpledb::plan::Plan> getLowestSelectPlan();
+    std::shared_ptr<simpledb::plan::Plan> getLowestJoinPlan(
         std::shared_ptr<simpledb::plan::Plan> current);
-    std::shared_ptr<simpledb::plan::Plan> get_lowest_product_plan(
+    std::shared_ptr<simpledb::plan::Plan> getLowestProductPlan(
         std::shared_ptr<simpledb::plan::Plan> current);
 
     std::vector<std::shared_ptr<simpledb::opt::TablePlanner>> d_tableplanners;

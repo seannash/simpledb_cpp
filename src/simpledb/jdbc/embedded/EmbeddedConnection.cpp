@@ -8,7 +8,7 @@ namespace simpledb::jdbc::embedded {
 
 EmbeddedConnection::EmbeddedConnection(std::unique_ptr<server::SimpleDB> db)
 : d_db(std::move(db))
-, d_current_tx(d_db->new_tx())
+, d_currentTx(d_db->newTx())
 {}
 
 std::unique_ptr<::jdbc::Statement> EmbeddedConnection::createStatement() {
@@ -19,7 +19,7 @@ std::unique_ptr<::jdbc::Statement> EmbeddedConnection::createStatement() {
 }
 
 void EmbeddedConnection::close() {
-    if (d_current_tx) {
+    if (d_currentTx) {
         rollback();
     }
     d_db.reset();
@@ -29,23 +29,23 @@ void EmbeddedConnection::commit() {
     if (!d_db) {
         throw ::jdbc::SQLException("Connection is closed");
     }
-    d_current_tx->commit();
-    d_current_tx = d_db->new_tx();
+    d_currentTx->commit();
+    d_currentTx = d_db->newTx();
 }
 
 void EmbeddedConnection::rollback() {
     if (!d_db) {
         throw ::jdbc::SQLException("Connection is closed");
     }
-    if (!d_current_tx) {
+    if (!d_currentTx) {
         throw ::jdbc::SQLException("No transaction is active");
     }
-    d_current_tx->rollback();
-    d_current_tx = d_db->new_tx();
+    d_currentTx->rollback();
+    d_currentTx = d_db->newTx();
 }
 
-std::shared_ptr<simpledb::tx::Transaction> EmbeddedConnection::get_transaction() const {
-    return d_current_tx;
+std::shared_ptr<simpledb::tx::Transaction> EmbeddedConnection::getTransaction() const {
+    return d_currentTx;
 };
 
 } // namespace simpledb::jdbc::embedded 

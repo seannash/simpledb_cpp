@@ -6,18 +6,18 @@
 
 int main() {
     simpledb::server::SimpleDB simpledb("tblmgrtest", 400, 8);
-    auto tx = simpledb.new_tx();
+    auto tx = simpledb.newTx();
     simpledb::metadata::TableManager tm(true, tx);
 
     auto sch = std::make_shared<simpledb::record::Schema>();
-    sch->add_int_field("A");
-    sch->add_string_field("B", 9);
-    tm.create_table("MyTable", sch, tx);
+    sch->addIntField("A");
+    sch->addStringField("B", 9);
+    tm.createTable("MyTable", sch, tx);
     tx->commit();
 
     //auto layout = std::make_shared<simpledb::record::Layout>(*sch);
-    auto layout = tm.get_layout("MyTable", tx);
-    int size = layout->slot_size();
+    auto layout = tm.getLayout("MyTable", tx);
+    int size = layout->slotSize();
     auto& sch2 = layout->schema();
     
     std::cout << "MyTable has slot size " << size << std::endl;
@@ -25,10 +25,10 @@ int main() {
     
     for (const auto& fldname : sch2.fields()) {
         std::string type;
-        if (sch2.get_type(fldname) == ::jdbc::ColumnType::INT) {
+        if (sch2.getType(fldname) == ::jdbc::ColumnType::INT) {
             type = "int";
         } else {
-            int strlen = sch2.get_length(fldname);
+            int strlen = sch2.getLength(fldname);
             type = "varchar(" + std::to_string(strlen) + ")";
         }
         std::cout << "FIELD: " << fldname << ": " << type << std::endl;

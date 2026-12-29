@@ -11,25 +11,25 @@ namespace simpledb::server {
 
 class SimpleDB {
 public:
-    SimpleDB(std::string_view db_directory, int block_size, int buffer_size);
-    SimpleDB(std::string_view db_directory);
+    SimpleDB(std::string_view dbDirectory, int blockSize, int bufferSize);
+    SimpleDB(std::string_view dbDirectory);
     ~SimpleDB() = default;
 
-    std::shared_ptr<simpledb::tx::Transaction> new_tx();
+    std::shared_ptr<simpledb::tx::Transaction> newTx();
 
-    std::shared_ptr<simpledb::file::FileManager> file_manager();
-    std::shared_ptr<simpledb::log::LogManager> log_manager();
-    std::shared_ptr<simpledb::buffer::BufferManager> buffer_manager();
-    std::shared_ptr<simpledb::metadata::MetadataManager> metadata_manager();
+    std::shared_ptr<simpledb::file::FileManager> fileManager();
+    std::shared_ptr<simpledb::log::LogManager> logManager();
+    std::shared_ptr<simpledb::buffer::BufferManager> bufferManager();
+    std::shared_ptr<simpledb::metadata::MetadataManager> metadataManager();
     std::shared_ptr<simpledb::plan::Planner> planner();
 private:
-    std::string d_db_directory;
-    int d_block_size;
-    int d_buffer_size;
-    std::shared_ptr<simpledb::file::FileManager> d_file_manager;
-    std::shared_ptr<simpledb::log::LogManager> d_log_manager;
-    std::shared_ptr<simpledb::buffer::BufferManager> d_buffer_manager;
-    std::shared_ptr<simpledb::metadata::MetadataManager> d_metadata_manager;
+    std::string d_dbDirectory;
+    int d_blockSize;
+    int d_bufferSize;
+    std::shared_ptr<simpledb::file::FileManager> d_fileManager;
+    std::shared_ptr<simpledb::log::LogManager> d_logManager;
+    std::shared_ptr<simpledb::buffer::BufferManager> d_bufferManager;
+    std::shared_ptr<simpledb::metadata::MetadataManager> d_metadataManager;
     std::shared_ptr<simpledb::plan::Planner> d_planner;
 };
 

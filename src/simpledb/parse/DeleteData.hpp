@@ -8,14 +8,14 @@ namespace simpledb::parse {
 
 class DeleteData {
 public:
-    DeleteData(std::string table_name, std::shared_ptr<simpledb::query::Predicate> predicate);
+    DeleteData(std::string tableName, std::shared_ptr<simpledb::query::Predicate> predicate);
     ~DeleteData() = default;
 
-    const std::string& table_name() const;
+    const std::string& tableName() const;
     const std::shared_ptr<simpledb::query::Predicate>& predicate() const;
 
 private:
-    std::string d_table_name;
+    std::string d_tableName;
     std::shared_ptr<simpledb::query::Predicate> d_predicate;
 };
 

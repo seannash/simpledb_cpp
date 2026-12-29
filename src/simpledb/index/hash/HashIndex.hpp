@@ -14,7 +14,7 @@ namespace simpledb::index::hash {
 
 class HashIndex : public Index {
 public:
-    HashIndex(std::shared_ptr<simpledb::tx::Transaction> tx, std::string_view index_name, std::shared_ptr<simpledb::record::Layout> index_layout);
+    HashIndex(std::shared_ptr<simpledb::tx::Transaction> tx, std::string_view indexName, std::shared_ptr<simpledb::record::Layout> indexLayout);
     ~HashIndex() = default;
 
     void beforeFirst(const simpledb::query::Constant& dataval) override;
@@ -24,7 +24,7 @@ public:
     simpledb::record::RID getDataRid() override;
 
     void insert(const simpledb::query::Constant& dataval, const simpledb::record::RID& rid) override;
-    void delete_row(const simpledb::query::Constant& dataval, const simpledb::record::RID& rid) override;
+    void deleteRow(const simpledb::query::Constant& dataval, const simpledb::record::RID& rid) override;
 
     void close() override;
 

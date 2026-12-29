@@ -7,7 +7,7 @@ namespace simpledb::plan {
 
 class BasicUpdatePlanner: public UpdatePlanner {
 public:
-    BasicUpdatePlanner(std::shared_ptr<metadata::MetadataManager> metadata_manager);
+    BasicUpdatePlanner(std::shared_ptr<metadata::MetadataManager> metadataManager);
     ~BasicUpdatePlanner() = default;
 
     int executeInsert(const parse::InsertData& data, std::shared_ptr<tx::Transaction> tx) override;
@@ -18,7 +18,7 @@ public:
     int executeCreateIndex(const parse::CreateIndexData& data, std::shared_ptr<tx::Transaction> tx) override;
 
 private:
-    std::shared_ptr<metadata::MetadataManager> d_metadata_manager;
+    std::shared_ptr<metadata::MetadataManager> d_metadataManager;
 };
 
 } // namespace simpledb::plan

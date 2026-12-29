@@ -2,22 +2,22 @@
 
 namespace simpledb::parse {
 
-CreateIndexData::CreateIndexData(std::string index_name, std::string table_name, std::string field_name)
-    : d_index_name(std::move(index_name))
-    , d_table_name(std::move(table_name))
-    , d_field_name(std::move(field_name))
+CreateIndexData::CreateIndexData(std::string indexName, std::string tableName, std::string fieldName)
+    : d_indexName(std::move(indexName))
+    , d_tableName(std::move(tableName))
+    , d_fieldName(std::move(fieldName))
 {}
 
-const std::string& CreateIndexData::index_name() const {
-    return d_index_name;
+const std::string& CreateIndexData::indexName() const {
+    return d_indexName;
 }
 
-const std::string& CreateIndexData::table_name() const {
-    return d_table_name;
+const std::string& CreateIndexData::tableName() const {
+    return d_tableName;
 }
 
-const std::string& CreateIndexData::field_name() const {
-    return d_field_name;
+const std::string& CreateIndexData::fieldName() const {
+    return d_fieldName;
 }
 
 } // namespace simpledb::parse 

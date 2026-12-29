@@ -20,22 +20,22 @@ std::shared_ptr<query::Scan> SelectPlan::open() {
     return std::make_shared<query::SelectScan>(s, d_pred);
 }
 
-int SelectPlan::blocks_accessed() const {
-    return d_plan->blocks_accessed();
+int SelectPlan::blocksAccessed() const {
+    return d_plan->blocksAccessed();
 }
 
-int SelectPlan::records_output() const {
-    return d_plan->records_output() / d_pred->reduction_factor(*d_plan.get());
+int SelectPlan::recordsOutput() const {
+    return d_plan->recordsOutput() / d_pred->reductionFactor(*d_plan.get());
 }
 
-int SelectPlan::distinct_values(std::string_view field) const {
-    if (!d_pred->equates_with_constant(field).is_null()) {
+int SelectPlan::distinctValues(std::string_view field) const {
+    if (!d_pred->equatesWithConstant(field).isNull()) {
         return 1;
-    } else if (!d_pred->equates_with_field(field).is_null()) {
-        std::string_view other_field = d_pred->equates_with_field(field).as_string();
-        return std::min(d_plan->distinct_values(field), d_plan->distinct_values(other_field));
+    } else if (!d_pred->equatesWithField(field).isNull()) {
+        std::string_view otherField = d_pred->equatesWithField(field).asString();
+        return std::min(d_plan->distinctValues(field), d_plan->distinctValues(otherField));
     } else {
-        return d_plan->distinct_values(field);
+        return d_plan->distinctValues(field);
     }
 }
 

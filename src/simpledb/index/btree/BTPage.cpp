@@ -33,7 +33,7 @@ void BTPage::close()
 
 bool BTPage::isFull() const
 {
-    return slotpos(getNumRecs() + 1) >= d_tx->block_size();
+    return slotpos(getNumRecs() + 1) >= d_tx->blockSize();
 }
 
 simpledb::file::BlockId BTPage::split(int splitpos, int flag)
@@ -53,12 +53,12 @@ simpledb::query::Constant BTPage::getDataVal(int slot) const
 
 int BTPage::getFlag() const
 {
-    return d_tx->get_int(d_currentblk, 0);
+    return d_tx->getInt(d_currentblk, 0);
 }
 
 void BTPage::setFlag(int val)
 {
-    d_tx->set_int(d_currentblk, 0, val, true);
+    d_tx->setInt(d_currentblk, 0, val, true);
 }
 
 simpledb::file::BlockId BTPage::appendNew(int flag)
@@ -71,10 +71,10 @@ simpledb::file::BlockId BTPage::appendNew(int flag)
 
 void BTPage::format(const simpledb::file::BlockId& blk, int flag)
 {
-    d_tx->set_int(blk, 0, flag, false);
-    d_tx->set_int(blk, sizeof(int), 0, false);  // #records = 0
-    int recsize = d_layout->slot_size();
-    for (int pos = 2 * sizeof(int); pos + recsize <= d_tx->block_size(); pos += recsize) {
+    d_tx->setInt(blk, 0, flag, false);
+    d_tx->setInt(blk, sizeof(int), 0, false);  // #records = 0
+    int recsize = d_layout->slotSize();
+    for (int pos = 2 * sizeof(int); pos + recsize <= d_tx->blockSize(); pos += recsize) {
         makeDefaultRecord(blk, pos);
     }
 }
@@ -83,10 +83,10 @@ void BTPage::makeDefaultRecord(const simpledb::file::BlockId& blk, int pos)
 {
     for (const auto& fldname : d_layout->schema().fields()) {
         int offset = d_layout->offset(fldname);
-        if (d_layout->schema().get_type(fldname) == jdbc::ColumnType::INT) {
-            d_tx->set_int(blk, pos + offset, 0, false);
+        if (d_layout->schema().getType(fldname) == jdbc::ColumnType::INT) {
+            d_tx->setInt(blk, pos + offset, 0, false);
         } else {
-            d_tx->set_string(blk, pos + offset, "", false);
+            d_tx->setString(blk, pos + offset, "", false);
         }
     }
 }
@@ -114,11 +114,11 @@ void BTPage::insertLeaf(int slot, const simpledb::query::Constant& val, const si
 {
     insert(slot);
     setVal(slot, "dataval", val);
-    setInt(slot, "block", rid.block_number());
+    setInt(slot, "block", rid.blockNumber());
     setInt(slot, "id", rid.slot());
 }
 
-void BTPage::delete_record(int slot)
+void BTPage::deleteRecord(int slot)
 {
     for (int i = slot + 1; i < getNumRecs(); i++) {
         copyRecord(i, i - 1);
@@ -128,25 +128,25 @@ void BTPage::delete_record(int slot)
 
 int BTPage::getNumRecs() const
 {
-    return d_tx->get_int(d_currentblk, sizeof(int));
+    return d_tx->getInt(d_currentblk, sizeof(int));
 }
 
 // Private helper methods
 int BTPage::getInt(int slot, std::string_view fldname) const
 {
     int pos = fldpos(slot, fldname);
-    return d_tx->get_int(d_currentblk, pos);
+    return d_tx->getInt(d_currentblk, pos);
 }
 
 std::string BTPage::getString(int slot, std::string_view fldname) const
 {
     int pos = fldpos(slot, fldname);
-    return d_tx->get_string(d_currentblk, pos);
+    return d_tx->getString(d_currentblk, pos);
 }
 
 simpledb::query::Constant BTPage::getVal(int slot, std::string_view fldname) const
 {
-    auto type = d_layout->schema().get_type(fldname);
+    auto type = d_layout->schema().getType(fldname);
     if (type == jdbc::ColumnType::INT) {
         return simpledb::query::Constant(getInt(slot, fldname));
     } else {
@@ -157,30 +157,30 @@ simpledb::query::Constant BTPage::getVal(int slot, std::string_view fldname) con
 void BTPage::setInt(int slot, std::string_view fldname, int val)
 {
     int pos = fldpos(slot, fldname);
-    d_tx->set_int(d_currentblk, pos, val, true);
+    d_tx->setInt(d_currentblk, pos, val, true);
 }
 
 void BTPage::setString(int slot, std::string_view fldname, std::string_view val)
 {
     int pos = fldpos(slot, fldname);
     // FIXME: Extra conversion
-    std::string str_val(val);
-    d_tx->set_string(d_currentblk, pos, str_val, true);
+    std::string strVal(val);
+    d_tx->setString(d_currentblk, pos, strVal, true);
 }
 
 void BTPage::setVal(int slot, std::string_view fldname, const simpledb::query::Constant& val)
 {
-    auto type = d_layout->schema().get_type(fldname);
+    auto type = d_layout->schema().getType(fldname);
     if (type == jdbc::ColumnType::INT) {
-        setInt(slot, fldname, val.as_int());
+        setInt(slot, fldname, val.asInt());
     } else {
-        setString(slot, fldname, val.as_string());
+        setString(slot, fldname, val.asString());
     }
 }
 
 void BTPage::setNumRecs(int n)
 {
-    d_tx->set_int(d_currentblk, sizeof(int), n, true);
+    d_tx->setInt(d_currentblk, sizeof(int), n, true);
 }
 
 void BTPage::insert(int slot)
@@ -208,7 +208,7 @@ void BTPage::transferRecs(int slot, BTPage& dest)
         for (const auto& fldname : schema.fields()) {
             dest.setVal(destslot, fldname, getVal(slot, fldname));
         }
-        delete_record(slot);
+        deleteRecord(slot);
         destslot++;
     }
 }
@@ -221,7 +221,7 @@ int BTPage::fldpos(int slot, std::string_view fldname) const
 
 int BTPage::slotpos(int slot) const
 {
-    int slotsize = d_layout->slot_size();
+    int slotsize = d_layout->slotSize();
     return sizeof(int) + sizeof(int) + (slot * slotsize);
 }
 

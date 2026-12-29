@@ -16,12 +16,12 @@ public:
                 std::vector<std::string> groupfields,
                 std::vector<std::shared_ptr<AggregateFn>> aggfns);
 
-    void before_first() override;
+    void beforeFirst() override;
     bool next() override;
-    int get_int(std::string_view field) override;
-    std::string get_string(std::string_view field) override;
-    simpledb::query::Constant get_val(std::string_view field) override;
-    bool has_field(std::string_view field) override;
+    int getInt(std::string_view field) override;
+    std::string getString(std::string_view field) override;
+    simpledb::query::Constant getVal(std::string_view field) override;
+    bool hasField(std::string_view field) override;
     void close() override;
 
 private:
@@ -29,7 +29,7 @@ private:
     std::vector<std::string> d_groupfields;
     std::vector<std::shared_ptr<AggregateFn>> d_aggfns;
     GroupValue d_groupval;
-    bool d_more_groups;
+    bool d_moreGroups;
 
     void processGroup();
 };

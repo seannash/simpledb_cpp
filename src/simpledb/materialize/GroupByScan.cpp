@@ -10,26 +10,26 @@ GroupByScan::GroupByScan(std::shared_ptr<simpledb::query::Scan> s,
     : d_scan(std::move(s))
     , d_groupfields(std::move(groupfields))
     , d_aggfns(std::move(aggfns))
-    , d_more_groups(false)
+    , d_moreGroups(false)
     , d_groupval()
 {
-    before_first();
+    beforeFirst();
 }
 
-void GroupByScan::before_first() {
-    d_scan->before_first();
-    d_more_groups = d_scan->next();
+void GroupByScan::beforeFirst() {
+    d_scan->beforeFirst();
+    d_moreGroups = d_scan->next();
 }
 
 bool GroupByScan::next() {
-    if (!d_more_groups) {
+    if (!d_moreGroups) {
         return false;
     }
     for (const auto& fn : d_aggfns) {
         fn->processFirst(*d_scan);
     }
     d_groupval = GroupValue(*d_scan, d_groupfields);
-    while (d_more_groups = d_scan->next() ) {
+    while (d_moreGroups = d_scan->next() ) {
         GroupValue gv {*d_scan, d_groupfields};
         if (d_groupval != gv) {
             break;
@@ -41,15 +41,15 @@ bool GroupByScan::next() {
     return true;
 }
 
-int GroupByScan::get_int(std::string_view field) {
-    return get_val(field).as_int();
+int GroupByScan::getInt(std::string_view field) {
+    return getVal(field).asInt();
 }
 
-std::string GroupByScan::get_string(std::string_view field) {
-    return get_val(field).as_string();
+std::string GroupByScan::getString(std::string_view field) {
+    return getVal(field).asString();
 }
 
-simpledb::query::Constant GroupByScan::get_val(std::string_view field) {
+simpledb::query::Constant GroupByScan::getVal(std::string_view field) {
     if (std::find(d_groupfields.begin(), d_groupfields.end(), field) != d_groupfields.end()) {
         return d_groupval.getVal(std::string(field));
     }
@@ -61,7 +61,7 @@ simpledb::query::Constant GroupByScan::get_val(std::string_view field) {
     throw std::runtime_error("Field not found: " + std::string(field));
 }
 
-bool GroupByScan::has_field(std::string_view field) {
+bool GroupByScan::hasField(std::string_view field) {
     if (std::find(d_groupfields.begin(), d_groupfields.end(), field) != d_groupfields.end()) {
         return true;
     }

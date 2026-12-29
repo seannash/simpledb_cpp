@@ -14,12 +14,12 @@ class ProjectScan : public Scan {
 public:
     ProjectScan(std::shared_ptr<Scan> scan, std::span<std::string> fields);
 
-    void before_first() override;
+    void beforeFirst() override;
     bool next() override;
-    int get_int(std::string_view field) override;
-    std::string get_string(std::string_view field) override;
-    Constant get_val(std::string_view field) override;
-    bool has_field(std::string_view field) override;
+    int getInt(std::string_view field) override;
+    std::string getString(std::string_view field) override;
+    Constant getVal(std::string_view field) override;
+    bool hasField(std::string_view field) override;
     void close() override;
 
 private:

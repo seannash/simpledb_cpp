@@ -10,31 +10,31 @@ Predicate::Predicate(std::shared_ptr<Term> term)
 : d_terms({term}) {
 }
 
-void Predicate::conjoin_with(std::shared_ptr<Predicate> pred) {
+void Predicate::conjoinWith(std::shared_ptr<Predicate> pred) {
     d_terms.insert(d_terms.end(), pred->d_terms.begin(), pred->d_terms.end());
 }
 
-bool Predicate::is_satisfied(simpledb::query::Scan& s) const {
+bool Predicate::isSatisfied(simpledb::query::Scan& s) const {
     for (const auto& term : d_terms) {
-        if (!term->is_satisfied(s)) {
+        if (!term->isSatisfied(s)) {
             return false;
         }
     }
     return true;
 }
 
-int Predicate::reduction_factor(const simpledb::plan::Plan& plan) const {
+int Predicate::reductionFactor(const simpledb::plan::Plan& plan) const {
     int factor = 1;
     for (const auto& term : d_terms) {
-        factor *= term->reduction_factor(plan);
+        factor *= term->reductionFactor(plan);
     }
     return factor;
 }
 
-std::shared_ptr<Predicate> Predicate::select_sub_pred(const simpledb::record::Schema& schema) const {
+std::shared_ptr<Predicate> Predicate::selectSubPred(const simpledb::record::Schema& schema) const {
     Predicate result;
     for (const auto& term : d_terms) {
-        if (term->applies_to(schema)) {
+        if (term->appliesTo(schema)) {
             result.d_terms.push_back(term);
         }
     }
@@ -44,17 +44,17 @@ std::shared_ptr<Predicate> Predicate::select_sub_pred(const simpledb::record::Sc
     return std::make_shared<Predicate>(result);
 }
 
-std::shared_ptr<Predicate> Predicate::join_sub_pred(
+std::shared_ptr<Predicate> Predicate::joinSubPred(
     const simpledb::record::Schema& schema1,
     const simpledb::record::Schema& schema2) const
 {
     std::shared_ptr<Predicate> result = std::make_shared<Predicate>();
-    simpledb::record::Schema new_schema {};
-    new_schema.add_all(schema1);
-    new_schema.add_all(schema2);
+    simpledb::record::Schema newSchema {};
+    newSchema.addAll(schema1);
+    newSchema.addAll(schema2);
 
     for (const auto& term : d_terms) {
-        if (!term->applies_to(schema1) && !term->applies_to(schema2) && term->applies_to(new_schema)) {
+        if (!term->appliesTo(schema1) && !term->appliesTo(schema2) && term->appliesTo(newSchema)) {
             result->d_terms.push_back(term);
         }
     }
@@ -64,41 +64,41 @@ std::shared_ptr<Predicate> Predicate::join_sub_pred(
     return result;
 }
 
-Constant Predicate::equates_with_constant(std::string_view field) const {
+Constant Predicate::equatesWithConstant(std::string_view field) const {
     for (const auto& term : d_terms) {
-        Constant c = term->equates_with_constant(field);
-        if (!c.is_null()) {
+        Constant c = term->equatesWithConstant(field);
+        if (!c.isNull()) {
             return c;
         }
     }
     return Constant();
 }
 
-Constant Predicate::equates_with_field(std::string_view field) const {
+Constant Predicate::equatesWithField(std::string_view field) const {
     for (const auto& term : d_terms) {
-        Constant c = term->equates_with_field(field);
-        if (!c.is_null()) {
+        Constant c = term->equatesWithField(field);
+        if (!c.isNull()) {
             return c;
         }
     }
     return Constant();
 }
 
-std::string Predicate::to_string() const {
+std::string Predicate::toString() const {
     if (d_terms.empty()) {
         return "";
     }
     std::stringstream ss {};
     ss << "(";
     for (const auto& term : d_terms) {
-        ss << term->to_string() << " ";
+        ss << term->toString() << " ";
     }
     ss << ")";
     return ss.str();
 }
 
 std::ostream& operator<<(std::ostream& os, const Predicate& p) {
-    os << p.to_string();
+    os << p.toString();
     return os;
 }
 

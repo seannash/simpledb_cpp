@@ -28,7 +28,7 @@ public:
 
     bool next();
     simpledb::record::RID getDataRid() const;
-    void delete_record(const simpledb::record::RID& datarid);
+    void deleteRecord(const simpledb::record::RID& datarid);
     std::optional<DirEntry> insert(const simpledb::record::RID& datarid);
 
 private:

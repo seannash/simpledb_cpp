@@ -10,64 +10,64 @@ Term::Term(std::shared_ptr<Expression> lhs, std::shared_ptr<Expression> rhs)
     , d_rhs(std::move(rhs)) {
 }
 
-bool Term::is_satisfied(simpledb::query::Scan& s) const {
-    Constant lhs_val = d_lhs->evaluate(s);
-    Constant rhs_val = d_rhs->evaluate(s);
-    return lhs_val == rhs_val;
+bool Term::isSatisfied(simpledb::query::Scan& s) const {
+    Constant lhsVal = d_lhs->evaluate(s);
+    Constant rhsVal = d_rhs->evaluate(s);
+    return lhsVal == rhsVal;
 }
 
-bool Term::applies_to(const simpledb::record::Schema& sch) const {
-    return d_lhs->applies_to(sch) && d_rhs->applies_to(sch);
+bool Term::appliesTo(const simpledb::record::Schema& sch) const {
+    return d_lhs->appliesTo(sch) && d_rhs->appliesTo(sch);
 }
 
-int Term::reduction_factor(const simpledb::plan::Plan& plan) const {
-    std::string lhs_name {};
-    std::string rhs_name {};
-    if (d_lhs->is_field_name() && d_rhs->is_field_name()) {
-        lhs_name = d_lhs->as_field_name();
-        rhs_name = d_rhs->as_field_name();
-        return std::max(plan.distinct_values(lhs_name), plan.distinct_values(rhs_name));
+int Term::reductionFactor(const simpledb::plan::Plan& plan) const {
+    std::string lhsName {};
+    std::string rhsName {};
+    if (d_lhs->isFieldName() && d_rhs->isFieldName()) {
+        lhsName = d_lhs->asFieldName();
+        rhsName = d_rhs->asFieldName();
+        return std::max(plan.distinctValues(lhsName), plan.distinctValues(rhsName));
     }
-    if (d_lhs->is_field_name()) {
-        lhs_name = d_lhs->as_field_name();
-        return plan.distinct_values(lhs_name);  
+    if (d_lhs->isFieldName()) {
+        lhsName = d_lhs->asFieldName();
+        return plan.distinctValues(lhsName);  
     }
-    if (d_rhs->is_field_name()) {
-        rhs_name = d_rhs->as_field_name();
-        return plan.distinct_values(rhs_name);
+    if (d_rhs->isFieldName()) {
+        rhsName = d_rhs->asFieldName();
+        return plan.distinctValues(rhsName);
     }
-    if (d_lhs->is_constant() && d_rhs->is_constant()) {
+    if (d_lhs->isConstant() && d_rhs->isConstant()) {
         return 1;
     }
     return std::numeric_limits<int>::max();
 }
 
-Constant Term::equates_with_constant(std::string_view field) const {
-    if (d_lhs->is_field_name() && d_lhs->as_field_name() == field && !d_rhs->is_field_name()) {
-        return d_rhs->as_constant();
+Constant Term::equatesWithConstant(std::string_view field) const {
+    if (d_lhs->isFieldName() && d_lhs->asFieldName() == field && !d_rhs->isFieldName()) {
+        return d_rhs->asConstant();
     }
-    if (d_rhs->is_field_name() && d_rhs->as_field_name() == field && !d_lhs->is_field_name()) {
-        return d_lhs->as_constant();
+    if (d_rhs->isFieldName() && d_rhs->asFieldName() == field && !d_lhs->isFieldName()) {
+        return d_lhs->asConstant();
     }
     throw std::runtime_error("Term does not equate field with constant");
 }
 
-std::string Term::equates_with_field(std::string_view field) const {
-    if (d_lhs->is_field_name() && d_lhs->as_field_name() == field && d_rhs->is_field_name()) {
-        return d_rhs->as_field_name();
+std::string Term::equatesWithField(std::string_view field) const {
+    if (d_lhs->isFieldName() && d_lhs->asFieldName() == field && d_rhs->isFieldName()) {
+        return d_rhs->asFieldName();
     }
-    if (d_rhs->is_field_name() && d_rhs->as_field_name() == field && d_lhs->is_field_name()) {
-        return d_lhs->as_field_name();
+    if (d_rhs->isFieldName() && d_rhs->asFieldName() == field && d_lhs->isFieldName()) {
+        return d_lhs->asFieldName();
     }
     return ""; // TODO How to represent null?
 }
 
-std::string Term::to_string() const {
-    return d_lhs->to_string() + "=" + d_rhs->to_string();
+std::string Term::toString() const {
+    return d_lhs->toString() + "=" + d_rhs->toString();
 }
 
 std::ostream& operator<<(std::ostream& os, const Term& t) {
-    os << t.to_string();
+    os << t.toString();
     return os;
 }
 

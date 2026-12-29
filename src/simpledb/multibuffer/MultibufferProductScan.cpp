@@ -15,46 +15,46 @@ MultibufferProductScan::MultibufferProductScan(
 , d_layout(std::move(layout))
 {
     d_filesize = d_tx->size(d_filename);
-    int available = d_tx->available_buffers();
+    int available = d_tx->availableBuffers();
     d_chunksize = BufferNeeds::bestFactor(available, d_filesize);
-    before_first();
+    beforeFirst();
 }
 
 void MultibufferProductScan::close() {
     d_prodscan->close();
 }
 
-void MultibufferProductScan::before_first() {
+void MultibufferProductScan::beforeFirst() {
     d_nextblknum = 0;
-    use_next_chunk();
+    useNextChunk();
 }
 
 bool MultibufferProductScan::next() {
     while (!d_prodscan->next()) {
-        if (!use_next_chunk()) {
+        if (!useNextChunk()) {
             return false;
         }
     }
     return true;
 }
 
-int MultibufferProductScan::get_int(std::string_view field) {
-    return d_prodscan->get_int(field);
+int MultibufferProductScan::getInt(std::string_view field) {
+    return d_prodscan->getInt(field);
 }
 
-std::string MultibufferProductScan::get_string(std::string_view field) {
-    return d_prodscan->get_string(field);
+std::string MultibufferProductScan::getString(std::string_view field) {
+    return d_prodscan->getString(field);
 }
 
-simpledb::query::Constant MultibufferProductScan::get_val(std::string_view field) {
-    return d_prodscan->get_val(field);
+simpledb::query::Constant MultibufferProductScan::getVal(std::string_view field) {
+    return d_prodscan->getVal(field);
 }
 
-bool MultibufferProductScan::has_field(std::string_view field) {
-    return d_prodscan->has_field(field);
+bool MultibufferProductScan::hasField(std::string_view field) {
+    return d_prodscan->hasField(field);
 }
 
-bool MultibufferProductScan::use_next_chunk() {
+bool MultibufferProductScan::useNextChunk() {
     if (d_rhsscan) {
         d_rhsscan->close();
     }
@@ -66,7 +66,7 @@ bool MultibufferProductScan::use_next_chunk() {
         end = d_filesize - 1;
     }
     d_rhsscan = std::make_shared<ChunkScan>(d_tx, d_filename, d_layout, d_nextblknum, end);
-    d_lhsscan->before_first();
+    d_lhsscan->beforeFirst();
     d_prodscan = std::make_shared<simpledb::query::ProductScan>(d_lhsscan, d_rhsscan);
     d_nextblknum = end + 1;
     return true;

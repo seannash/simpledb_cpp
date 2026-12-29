@@ -5,16 +5,16 @@
 namespace simpledb::record {
 
 TableScan::TableScan(std::shared_ptr<simpledb::tx::Transaction> tx,
-                     std::string_view table_name,
+                     std::string_view tableName,
                      std::shared_ptr<Layout> layout)
 : d_tx(tx)
 , d_layout(layout)
-, d_filename(std::string(table_name) + ".tbl")
-, d_current_slot(-1) {
+, d_filename(std::string(tableName) + ".tbl")
+, d_currentSlot(-1) {
     if (tx->size(d_filename) == 0) {
-        move_to_new_block();
+        moveToNewBlock();
     } else {
-         move_to_block(0);
+         moveToBlock(0);
     }
 }
 
@@ -24,102 +24,102 @@ void TableScan::close() {
     }
 }
 
-bool TableScan::has_field(std::string_view field) {
-    return d_layout->schema().has_field(field);
+bool TableScan::hasField(std::string_view field) {
+    return d_layout->schema().hasField(field);
 }
 
-void TableScan::before_first() {
-    move_to_block(0);
+void TableScan::beforeFirst() {
+    moveToBlock(0);
 }
 
 bool TableScan::next() {
-    d_current_slot = d_rp->next_after(d_current_slot);
-    while (d_current_slot < 0) {
-        if (at_last_block()) {
+    d_currentSlot = d_rp->nextAfter(d_currentSlot);
+    while (d_currentSlot < 0) {
+        if (atLastBlock()) {
             return false;
         }
-        move_to_block(d_rp->block().number() + 1);
-        d_current_slot = d_rp->next_after(d_current_slot);
+        moveToBlock(d_rp->block().number() + 1);
+        d_currentSlot = d_rp->nextAfter(d_currentSlot);
     }
     return true;
 }
 
-void TableScan::move_to_rid(RID rid) {
+void TableScan::moveToRid(RID rid) {
     close();
-    auto blk = simpledb::file::BlockId(d_filename, rid.block_number());
+    auto blk = simpledb::file::BlockId(d_filename, rid.blockNumber());
     d_rp = std::make_shared<RecordPage>(d_tx, blk, *d_layout);
-    d_current_slot = rid.slot();
+    d_currentSlot = rid.slot();
 }
 
 void TableScan::insert() {
-    d_current_slot = d_rp->insert_after(d_current_slot);
-    while (d_current_slot < 0) {
-        if (at_last_block()) {
-            move_to_new_block();
+    d_currentSlot = d_rp->insertAfter(d_currentSlot);
+    while (d_currentSlot < 0) {
+        if (atLastBlock()) {
+            moveToNewBlock();
         } else {
-            move_to_block(d_rp->block().number() + 1);
+            moveToBlock(d_rp->block().number() + 1);
         }
-        d_current_slot = d_rp->insert_after(d_current_slot);
+        d_currentSlot = d_rp->insertAfter(d_currentSlot);
     }
 }
 
-int TableScan::get_int(std::string_view field) {
-    return d_rp->get_int(d_current_slot, field);
+int TableScan::getInt(std::string_view field) {
+    return d_rp->getInt(d_currentSlot, field);
 }
 
-std::string TableScan::get_string(std::string_view field) {
-    return d_rp->get_string(d_current_slot, field);
+std::string TableScan::getString(std::string_view field) {
+    return d_rp->getString(d_currentSlot, field);
 }
 
-simpledb::query::Constant TableScan::get_val(std::string_view field) {
-    if (d_layout->schema().get_type(field) == ::jdbc::ColumnType::INT) {
-        return simpledb::query::Constant(get_int(field));
-    } else if (d_layout->schema().get_type(field) == ::jdbc::ColumnType::STRING) {
-        return simpledb::query::Constant(get_string(field));
+simpledb::query::Constant TableScan::getVal(std::string_view field) {
+    if (d_layout->schema().getType(field) == ::jdbc::ColumnType::INT) {
+        return simpledb::query::Constant(getInt(field));
+    } else if (d_layout->schema().getType(field) == ::jdbc::ColumnType::STRING) {
+        return simpledb::query::Constant(getString(field));
     }
     throw std::runtime_error("Invalid field type");
 }
 
-void TableScan::set_int(std::string_view field, int value) {
-    d_rp->set_int(d_current_slot, field, value);
+void TableScan::setInt(std::string_view field, int value) {
+    d_rp->setInt(d_currentSlot, field, value);
 }
 
-void TableScan::set_string(std::string_view field, std::string_view value) {
-    d_rp->set_string(d_current_slot, field, value);
+void TableScan::setString(std::string_view field, std::string_view value) {
+    d_rp->setString(d_currentSlot, field, value);
 }
 
-void TableScan::set_val(std::string_view field, simpledb::query::Constant value) {
-    if (d_layout->schema().get_type(field) == ::jdbc::ColumnType::INT) {
-        set_int(field, value.as_int());
-    } else if (d_layout->schema().get_type(field) == ::jdbc::ColumnType::STRING) {
-        set_string(field, value.as_string());
+void TableScan::setVal(std::string_view field, simpledb::query::Constant value) {
+    if (d_layout->schema().getType(field) == ::jdbc::ColumnType::INT) {
+        setInt(field, value.asInt());
+    } else if (d_layout->schema().getType(field) == ::jdbc::ColumnType::STRING) {
+        setString(field, value.asString());
     }
 }
 
-RID TableScan::current_rid() {
-    return RID(d_rp->block().number(), d_current_slot);
+RID TableScan::currentRid() {
+    return RID(d_rp->block().number(), d_currentSlot);
 }
 
-void TableScan::delete_record() {
-    d_rp->delete_slot(d_current_slot);
+void TableScan::deleteRecord() {
+    d_rp->deleteSlot(d_currentSlot);
 }
 
-void TableScan::move_to_new_block() {
+void TableScan::moveToNewBlock() {
     close();
     simpledb::file::BlockId blk = d_tx->append(d_filename);
     d_rp = std::make_shared<RecordPage>(d_tx, blk, *d_layout);
     d_rp->format();
-    d_current_slot = -1;
+    d_currentSlot = -1;
 }
 
-void TableScan::move_to_block(int block_number) {
+void TableScan::moveToBlock(int blockNumber) {
     close();
-    simpledb::file::BlockId blk = simpledb::file::BlockId(d_filename, block_number);
+    simpledb::file::BlockId blk = simpledb::file::BlockId(d_filename, blockNumber);
     d_rp = std::make_shared<RecordPage>(d_tx, blk, *d_layout);
-    d_current_slot = -1;
+    d_currentSlot = -1;
 }
 
-bool TableScan::at_last_block() {
+bool TableScan::atLastBlock() {
     return d_rp->block().number() == d_tx->size(d_filename) - 1;
 }
 

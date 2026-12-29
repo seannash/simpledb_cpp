@@ -7,42 +7,42 @@
 
 namespace simpledb::plan {
 
-BetterQueryPlanner::BetterQueryPlanner(std::shared_ptr<metadata::MetadataManager> metadata_manager)
-    : d_metadata_manager(metadata_manager)
+BetterQueryPlanner::BetterQueryPlanner(std::shared_ptr<metadata::MetadataManager> metadataManager)
+    : d_metadataManager(metadataManager)
 {
 }
 
-std::shared_ptr<Plan> BetterQueryPlanner::create_plan(
+std::shared_ptr<Plan> BetterQueryPlanner::createPlan(
     const parse::QueryData& data,
     std::shared_ptr<tx::Transaction> tx)
 {
     std::vector<std::shared_ptr<Plan>> plans;
-    for (const auto& table_name : data.table_list()) {
-        const auto viewdef = d_metadata_manager->get_view_def(table_name, tx);
+    for (const auto& tableName : data.tableList()) {
+        const auto viewdef = d_metadataManager->getViewDef(tableName, tx);
         if (!viewdef.empty()) {
             simpledb::parse::Parser parser{viewdef};
-            auto query_data = parser.query();
-            auto plan = create_plan(query_data, tx);
+            auto queryData = parser.query();
+            auto plan = createPlan(queryData, tx);
             plans.push_back(plan);
         } else {
-            plans.push_back(std::make_shared<TablePlan>(tx, table_name, d_metadata_manager));
+            plans.push_back(std::make_shared<TablePlan>(tx, tableName, d_metadataManager));
         }
     }
 
     // Step 2: Create the product of all table plans
     std::shared_ptr<Plan> p = plans[0];
     for (size_t i = 1; i < plans.size(); i++) {
-        auto& next_plan = plans[i];
-        auto p1 = std::make_shared<ProductPlan>(next_plan, p);
-        auto p2 = std::make_shared<ProductPlan>(p, next_plan);
-        p = (p1->blocks_accessed() < p2->blocks_accessed()) ? p1 : p2;
+        auto& nextPlan = plans[i];
+        auto p1 = std::make_shared<ProductPlan>(nextPlan, p);
+        auto p2 = std::make_shared<ProductPlan>(p, nextPlan);
+        p = (p1->blocksAccessed() < p2->blocksAccessed()) ? p1 : p2;
     }
 
     // Step 3: Add a select plan for the predicate
     p = std::make_shared<SelectPlan>(p, data.predicate());
 
     // Step 4: Project on the field names
-    return std::make_shared<ProjectPlan>(p, data.select_list());
+    return std::make_shared<ProjectPlan>(p, data.selectList());
 }
 
 } // namespace simpledb::plan 

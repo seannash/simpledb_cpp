@@ -11,15 +11,15 @@ public:
     ConcurrencyManager();
     ~ConcurrencyManager();
 
-    void s_lock(const simpledb::file::BlockId& blk);
-    void x_lock(const simpledb::file::BlockId& blk);
+    void sLock(const simpledb::file::BlockId& blk);
+    void xLock(const simpledb::file::BlockId& blk);
     void release();
 
 private:
-    LockTable d_lock_table;
+    LockTable d_lockTable;
     std::unordered_map<simpledb::file::BlockId, std::string> d_locks;
 
-    bool has_x_lock(const simpledb::file::BlockId& blk);
+    bool hasXLock(const simpledb::file::BlockId& blk);
 };
 
 } // namespace simpledb::tx::concurrency

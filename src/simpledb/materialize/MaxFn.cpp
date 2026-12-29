@@ -7,12 +7,12 @@ MaxFn::MaxFn(std::string_view fieldname)
     , d_val() {}
 
 simpledb::query::Constant MaxFn::processFirst(simpledb::query::Scan& s) {
-    d_val = s.get_val(d_fldname);
+    d_val = s.getVal(d_fldname);
     return d_val;
 }
 
 simpledb::query::Constant MaxFn::processNext(simpledb::query::Scan& s) {
-    auto newval = s.get_val(d_fldname);
+    auto newval = s.getVal(d_fldname);
     if (newval > d_val) {
         d_val = newval;
     }

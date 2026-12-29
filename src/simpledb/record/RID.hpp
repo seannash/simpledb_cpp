@@ -5,14 +5,14 @@ namespace simpledb::record {
 class RID {
 public:
     RID() = default;
-    RID(int block_number, int slot);
-    int block_number() const;
+    RID(int blockNumber, int slot);
+    int blockNumber() const;
     int slot() const;
 
     bool operator==(const RID& other) const = default;
 
 private:
-    int d_block_number;
+    int d_blockNumber;
     int d_slot;
 };
 

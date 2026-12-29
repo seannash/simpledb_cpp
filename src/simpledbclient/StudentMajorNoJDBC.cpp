@@ -13,7 +13,7 @@ int main() {
         simpledb::server::SimpleDB db("studentdb");
 
         // analogous to the connection
-        auto tx = db.new_tx();
+        auto tx = db.newTx();
         auto planner = db.planner();
         
         // analogous to the statement
@@ -27,8 +27,8 @@ int main() {
         
         std::cout << "Name\tMajor" << std::endl;
         while (s->next()) {
-            std::string sname = s->get_string("sname"); //SimpleDB stores field names
-            std::string dname = s->get_string("dname"); //in lower case
+            std::string sname = s->getString("sname"); //SimpleDB stores field names
+            std::string dname = s->getString("dname"); //in lower case
             std::cout << sname << "\t" << dname << std::endl;
         }
         s->close();

@@ -3,13 +3,13 @@
 
 namespace simpledb::plan {
 
-ProjectPlan::ProjectPlan(std::shared_ptr<Plan> p, std::vector<std::string> field_list)
+ProjectPlan::ProjectPlan(std::shared_ptr<Plan> p, std::vector<std::string> fieldList)
     : d_plan(p)
-    , d_field_list(std::move(field_list))
+    , d_fieldList(std::move(fieldList))
 {
     // Create a new schema containing only the specified fields
-    for (const auto& field_name : d_field_list) {
-        d_schema.add(field_name, d_plan->schema()); // FIXME:Should schema be a shared_ptr?
+    for (const auto& fieldName : d_fieldList) {
+        d_schema.add(fieldName, d_plan->schema()); // FIXME:Should schema be a shared_ptr?
     }
 }
 
@@ -17,19 +17,19 @@ ProjectPlan::~ProjectPlan() = default;
 
 std::shared_ptr<query::Scan> ProjectPlan::open() {
     std::shared_ptr<query::Scan> s = d_plan->open();
-    return std::make_shared<query::ProjectScan>(s, d_field_list);
+    return std::make_shared<query::ProjectScan>(s, d_fieldList);
 }
 
-int ProjectPlan::blocks_accessed() const {
-    return d_plan->blocks_accessed();
+int ProjectPlan::blocksAccessed() const {
+    return d_plan->blocksAccessed();
 }
 
-int ProjectPlan::records_output() const {
-    return d_plan->records_output();
+int ProjectPlan::recordsOutput() const {
+    return d_plan->recordsOutput();
 }
 
-int ProjectPlan::distinct_values(std::string_view field) const {
-    return d_plan->distinct_values(field);
+int ProjectPlan::distinctValues(std::string_view field) const {
+    return d_plan->distinctValues(field);
 }
 
 record::Schema& ProjectPlan::schema() const {

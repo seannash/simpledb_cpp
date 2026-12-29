@@ -14,16 +14,16 @@ class Schema {
 public:
     Schema();
 
-    void add_field(std::string_view name, ::jdbc::ColumnType type, int length);
-    void add_int_field(std::string_view name);
-    void add_string_field(std::string_view name, int length);
+    void addField(std::string_view name, ::jdbc::ColumnType type, int length);
+    void addIntField(std::string_view name);
+    void addStringField(std::string_view name, int length);
     void add(std::string_view name, Schema schema);
-    void add_all(const Schema& schema);
+    void addAll(const Schema& schema);
 
     std::span<const std::string> fields() const;
-    bool has_field(std::string_view name) const;
-    ::jdbc::ColumnType get_type(std::string_view name) const;
-    int get_length(std::string_view name) const;
+    bool hasField(std::string_view name) const;
+    ::jdbc::ColumnType getType(std::string_view name) const;
+    int getLength(std::string_view name) const;
 
 private:
 

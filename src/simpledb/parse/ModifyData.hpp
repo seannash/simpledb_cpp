@@ -10,21 +10,21 @@ namespace simpledb::parse {
 
 class ModifyData {
 public:
-    ModifyData(std::string table_name,
-               std::string target_field,
-               std::shared_ptr<simpledb::query::Expression> new_value,
+    ModifyData(std::string tableName,
+               std::string targetField,
+               std::shared_ptr<simpledb::query::Expression> newValue,
                std::shared_ptr<simpledb::query::Predicate> predicate);
     ~ModifyData() = default;
 
-    const std::string& table_name() const;
-    std::string target_field() const;
-    std::shared_ptr<simpledb::query::Expression> new_value() const;
+    const std::string& tableName() const;
+    std::string targetField() const;
+    std::shared_ptr<simpledb::query::Expression> newValue() const;
     const std::shared_ptr<simpledb::query::Predicate> predicate() const;
 
 private:
-    std::string d_table_name;
-    std::string d_target_field;
-    std::shared_ptr<simpledb::query::Expression> d_new_value;
+    std::string d_tableName;
+    std::string d_targetField;
+    std::shared_ptr<simpledb::query::Expression> d_newValue;
     std::shared_ptr<simpledb::query::Predicate> d_predicate;
 };
 

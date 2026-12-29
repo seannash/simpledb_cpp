@@ -13,18 +13,18 @@ public:
     LockTable();
     ~LockTable() = default;
 
-    void s_lock(simpledb::file::BlockId blk);
-    void x_lock(simpledb::file::BlockId blk);
+    void sLock(simpledb::file::BlockId blk);
+    void xLock(simpledb::file::BlockId blk);
     void unlock(simpledb::file::BlockId blk);
 
 private:
     std::mutex d_mutex;
     std::unordered_map<simpledb::file::BlockId, int> d_locks;
 
-    bool has_x_lock(simpledb::file::BlockId& blk);
-    bool has_other_s_lock(simpledb::file::BlockId& blk);
+    bool hasXLock(simpledb::file::BlockId& blk);
+    bool hasOtherSLock(simpledb::file::BlockId& blk);
 
-    bool waiting_too_long(std::chrono::steady_clock::time_point start_time);
+    bool waitingTooLong(std::chrono::steady_clock::time_point startTime);
 
 };
 

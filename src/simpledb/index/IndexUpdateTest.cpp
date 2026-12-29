@@ -18,18 +18,18 @@ int main() {
     try {
         // Initialize the database
         auto db = std::make_unique<server::SimpleDB>("studentdb");
-        auto tx = db->new_tx();
-        auto mdm = db->metadata_manager();
+        auto tx = db->newTx();
+        auto mdm = db->metadataManager();
         auto studentplan = std::make_unique<plan::TablePlan>(tx, "student", mdm);
         auto studentscan = std::dynamic_pointer_cast<query::UpdateScan>(studentplan->open());
 
         // Create a map containing all indexes for STUDENT
         std::unordered_map<std::string, std::shared_ptr<index::Index>> indexes;
         
-        auto idxinfo = mdm->get_index_info("student", tx);
+        auto idxinfo = mdm->getIndexInfo("student", tx);
         if (idxinfo.empty()) {
-            mdm->create_index("student-sid", "student", "sid", tx);    
-            idxinfo= mdm->get_index_info("student", tx);
+            mdm->createIndex("student-sid", "student", "sid", tx);    
+            idxinfo= mdm->getIndexInfo("student", tx);
         }
         for (auto& [fldname, info] : idxinfo) {
             std::cout << "Index on " << fldname << std::endl;
@@ -39,41 +39,41 @@ int main() {
         // Task 1: insert a new STUDENT record for Sam
         // First, insert the record into STUDENT
         studentscan->insert();
-        studentscan->set_int("sid", 11);
-        studentscan->set_string("sname", "sam");
-        studentscan->set_int("gradyear", 2023);
-        studentscan->set_int("majorid", 30);
+        studentscan->setInt("sid", 11);
+        studentscan->setString("sname", "sam");
+        studentscan->setInt("gradyear", 2023);
+        studentscan->setInt("majorid", 30);
 
         // Then insert a record into each of the indexes
-        auto datarid = studentscan->current_rid(); // FIXME: should current_rid() be renamed getRid()?
+        auto datarid = studentscan->currentRid(); // FIXME: should currentRid() be renamed getRid()?
         for (const auto& [fldname, idx] : indexes) {
             std::cout << "Inserting into index on " << fldname << std::endl;
-            auto dataval = studentscan->get_val(fldname);
+            auto dataval = studentscan->getVal(fldname);
             idx->insert(dataval, datarid);
         }
 
         // Task 2: find and delete Joe's record
-        studentscan->before_first();
+        studentscan->beforeFirst();
         while (studentscan->next()) {
-            if (studentscan->get_string("sname") == "joe") {
+            if (studentscan->getString("sname") == "joe") {
                 // First, delete the index records for Joe
-                auto joeRid = studentscan->current_rid(); // FIXME: should current_rid() be renamed getRid()?
+                auto joeRid = studentscan->currentRid(); // FIXME: should currentRid() be renamed getRid()?
                 for (const auto& [fldname, idx] : indexes) {
-                    auto dataval = studentscan->get_val(fldname);
-                    idx->delete_row(dataval, joeRid);
+                    auto dataval = studentscan->getVal(fldname);
+                    idx->deleteRow(dataval, joeRid);
                 }
 
                 // Then delete Joe's record in STUDENT
-                studentscan->delete_record();
+                studentscan->deleteRecord();
                 break;
             }
         }
 
         // Print the records to verify the updates
-        studentscan->before_first();
+        studentscan->beforeFirst();
         while (studentscan->next()) {
-            std::cout << studentscan->get_string("sname") << " " 
-                     << studentscan->get_int("sid") << std::endl;
+            std::cout << studentscan->getString("sname") << " " 
+                     << studentscan->getInt("sid") << std::endl;
         }
         studentscan->close();
 

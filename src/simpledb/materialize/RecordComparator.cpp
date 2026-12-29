@@ -9,8 +9,8 @@ RecordComparator::RecordComparator(const std::vector<std::string>& fields)
 // FIXME: should be const parameters
 int RecordComparator::compare(simpledb::query::Scan& s1, simpledb::query::Scan& s2) const {
     for (const auto& field : d_fields) {
-        auto val1 = s1.get_val(field);
-        auto val2 = s2.get_val(field);
+        auto val1 = s1.getVal(field);
+        auto val2 = s2.getVal(field);
         int result = val1 < val2;
         if (!result) {
             return result;

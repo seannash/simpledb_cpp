@@ -7,16 +7,16 @@
 namespace simpledb::materialize {
 
 std::mutex TempTable::s_mutex;
-static int next_table_num = 0;
+static int nextTableNum = 0;
 
 TempTable::TempTable(std::shared_ptr<simpledb::tx::Transaction> tx, 
                     std::shared_ptr<simpledb::record::Schema> schema)
-: d_tx_(std::move(tx))
+: d_tx(std::move(tx))
 , d_layout(std::make_shared<simpledb::record::Layout>(*schema))
 {}
 
 std::shared_ptr<simpledb::record::TableScan> TempTable::open() const {
-    return std::make_shared<simpledb::record::TableScan>(d_tx_, d_tblname, d_layout);
+    return std::make_shared<simpledb::record::TableScan>(d_tx, d_tblname, d_layout);
 }
 
 std::string_view TempTable::tableName() const {
@@ -30,7 +30,7 @@ std::shared_ptr<simpledb::record::Layout> TempTable::getLayout() const {
 std::string TempTable::nextTableName() {
     std::lock_guard<std::mutex> lock(s_mutex);
     std::stringstream ss;
-    ss << "temp" << next_table_num++;
+    ss << "temp" << nextTableNum++;
     return ss.str();
 }
 

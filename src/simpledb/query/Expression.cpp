@@ -4,65 +4,65 @@
 namespace simpledb::query {
 
 Expression::Expression(Constant val)
-    : d_is_field_name(false)
+    : d_isFieldName(false)
     , d_val(std::move(val))
-    , d_field_name() {
+    , d_fieldName() {
 }
 
-Expression::Expression(std::string field_name)
-    : d_is_field_name(true)
+Expression::Expression(std::string fieldName)
+    : d_isFieldName(true)
     , d_val(0)  // Default value, won't be used
-    , d_field_name(std::move(field_name)) {
+    , d_fieldName(std::move(fieldName)) {
 }
 
-bool Expression::is_field_name() const {
-    return d_is_field_name;
+bool Expression::isFieldName() const {
+    return d_isFieldName;
 }
 
-bool Expression::is_constant() const {
-    return !d_is_field_name;
+bool Expression::isConstant() const {
+    return !d_isFieldName;
 }
 
-std::string Expression::as_field_name() const {
-    if (!d_is_field_name) {
+std::string Expression::asFieldName() const {
+    if (!d_isFieldName) {
         throw std::runtime_error("Expression is not a field name");
     }
-    return d_field_name;
+    return d_fieldName;
 }
 
-Constant Expression::as_constant() const {
-    if (d_is_field_name) {
+Constant Expression::asConstant() const {
+    if (d_isFieldName) {
         throw std::runtime_error("Expression is not a constant");
     }
     return d_val;
 }
 
 Constant Expression::evaluate(simpledb::query::Scan& scan) const {
-    if (d_is_field_name) {
-        if (!scan.has_field(d_field_name)) {
-            throw std::runtime_error("Field not found: " + d_field_name);
+    if (d_isFieldName) {
+        if (!scan.hasField(d_fieldName)) {
+            throw std::runtime_error("Field not found: " + d_fieldName);
         }
-        return Constant(scan.get_val(d_field_name));
+        return Constant(scan.getVal(d_fieldName));
     }
     return d_val;
 }
 
-bool Expression::applies_to(const simpledb::record::Schema& schema) const {
-    if (!d_is_field_name) {
+bool Expression::appliesTo(const simpledb::record::Schema& schema) const {
+    if (!d_isFieldName) {
         return true;
     }
-    return schema.has_field(d_field_name);
+    return schema.hasField(d_fieldName);
 }
 
-std::string Expression::to_string() const {
-    if (d_is_field_name) {
-        return d_field_name;
+std::string Expression::toString() const {
+    if (d_isFieldName) {
+        return d_fieldName;
     }
-    return d_val.to_string();
+    return d_val.toString();
 }
 
 std::ostream& operator<<(std::ostream& os, const Expression& e) {
-    os << e.to_string();
+    os << e.toString();
     return os;
 }
 

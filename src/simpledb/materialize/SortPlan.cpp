@@ -27,17 +27,17 @@ std::shared_ptr<simpledb::query::Scan> SortPlan::open() {
     return std::make_shared<SortScan>(runs, d_comp);
 }
 
-int SortPlan::blocks_accessed() const {
+int SortPlan::blocksAccessed() const {
     MaterializePlan mp{d_tx, d_plan};
-    return mp.blocks_accessed();
+    return mp.blocksAccessed();
 }
 
-int SortPlan::records_output() const {
-    return d_plan->records_output();
+int SortPlan::recordsOutput() const {
+    return d_plan->recordsOutput();
 }
 
-int SortPlan::distinct_values(std::string_view fldname) const {
-    return d_plan->distinct_values(fldname);
+int SortPlan::distinctValues(std::string_view fldname) const {
+    return d_plan->distinctValues(fldname);
 }
 
 const simpledb::record::Schema& SortPlan::schema() const {
@@ -46,7 +46,7 @@ const simpledb::record::Schema& SortPlan::schema() const {
 
 std::vector<std::shared_ptr<TempTable>> SortPlan::splitIntoRuns(std::shared_ptr<simpledb::query::Scan> src) {
     std::vector<std::shared_ptr<TempTable>> temps;
-    src->before_first();
+    src->beforeFirst();
     if (!src->next()) {
         return temps;
     }
@@ -118,7 +118,7 @@ std::shared_ptr<TempTable> SortPlan::mergeTwoRuns(std::shared_ptr<TempTable> t1,
 bool SortPlan::copy(simpledb::query::Scan& src, simpledb::query::UpdateScan& dest) {
     dest.insert();
     for (const auto& fldname : d_schema->fields()) {
-        dest.set_val(fldname, src.get_val(fldname));
+        dest.setVal(fldname, src.getVal(fldname));
     }
     return src.next();
 }

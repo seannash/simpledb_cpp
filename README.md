@@ -26,4 +26,4 @@ The class std::string_view can allow for eaise of use of methods (taking in std:
 
 ## Naming Convention
 
-Switched between camel casing and snake casing. Will switch all code to camel casing to closer match the book for ease of comparison. Some differences will remain such as delete being a C++ keyword cannot be a function name.
+The code uses camel casing to closely match the book for ease of comparison. Member variables have a "d_" prefix. Some differences will remain such as delete being a C++ keyword cannot be a function name.

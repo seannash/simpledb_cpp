@@ -9,27 +9,27 @@ namespace simpledb::buffer {
 
 class Buffer {
 public:
-    Buffer(std::shared_ptr<simpledb::file::FileManager> file_manager, std::shared_ptr<simpledb::log::LogManager> log_manager);
+    Buffer(std::shared_ptr<simpledb::file::FileManager> fileManager, std::shared_ptr<simpledb::log::LogManager> logManager);
     ~Buffer();
     simpledb::file::Page& contents();
     simpledb::file::BlockId block();
-    bool is_pinned();
-    void set_modified(int txnum, int lsn);
-    int modifing_tx();
+    bool isPinned();
+    void setModified(int txnum, int lsn);
+    int modifingTx();
 
-    void assign_to_block(const simpledb::file::BlockId& blk);
+    void assignToBlock(const simpledb::file::BlockId& blk);
     void flush();
     void pin();
     void unpin();
 
 private:
-    std::shared_ptr<simpledb::file::FileManager> d_file_manager;
-    std::shared_ptr<simpledb::log::LogManager> d_log_manager;
+    std::shared_ptr<simpledb::file::FileManager> d_fileManager;
+    std::shared_ptr<simpledb::log::LogManager> d_logManager;
     simpledb::file::Page d_page;
     int d_pins;
-    int d_modifying_tx;
-    int d_modifying_lsn;
-    simpledb::file::BlockId d_block_id;
+    int d_modifyingTx;
+    int d_modifyingLsn;
+    simpledb::file::BlockId d_blockId;
 
 
 };

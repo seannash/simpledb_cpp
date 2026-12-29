@@ -13,47 +13,47 @@ namespace simpledb::metadata {
 
 class MetadataManager {
 public:
-    MetadataManager(bool is_new, std::shared_ptr<simpledb::tx::Transaction> tx);
+    MetadataManager(bool isNew, std::shared_ptr<simpledb::tx::Transaction> tx);
 
     ~MetadataManager() = default;
 
-    void create_table(
-        std::string_view table_name,
+    void createTable(
+        std::string_view tableName,
         std::shared_ptr<simpledb::record::Schema> schema,
         std::shared_ptr<simpledb::tx::Transaction> tx);
 
-    std::shared_ptr<simpledb::record::Layout> get_layout(
-        std::string_view table_name,
+    std::shared_ptr<simpledb::record::Layout> getLayout(
+        std::string_view tableName,
         std::shared_ptr<simpledb::tx::Transaction> tx);
     
-    void create_view(
-        std::string_view view_name,
-        std::string_view view_def,
+    void createView(
+        std::string_view viewName,
+        std::string_view viewDef,
         std::shared_ptr<simpledb::tx::Transaction> tx);
 
-    std::string get_view_def(
-        std::string_view view_name,
+    std::string getViewDef(
+        std::string_view viewName,
         std::shared_ptr<simpledb::tx::Transaction> tx);
 
-    void create_index(
-        std::string_view index_name,
-        std::string_view table_name,
-        std::string_view field_name,
+    void createIndex(
+        std::string_view indexName,
+        std::string_view tableName,
+        std::string_view fieldName,
         std::shared_ptr<simpledb::tx::Transaction> tx);
 
-    std::map<std::string, IndexInfo> get_index_info(
-        std::string_view table_name,
+    std::map<std::string, IndexInfo> getIndexInfo(
+        std::string_view tableName,
         std::shared_ptr<simpledb::tx::Transaction> tx);
 
-    StatInfo get_stat_info(
-        std::string_view table_name,
+    StatInfo getStatInfo(
+        std::string_view tableName,
         std::shared_ptr<simpledb::record::Layout> layout,
         std::shared_ptr<simpledb::tx::Transaction> tx);
 
 private:
-    std::shared_ptr<simpledb::metadata::TableManager> d_table_manager;
-    std::shared_ptr<simpledb::metadata::ViewManager> d_view_manager;
-    std::shared_ptr<simpledb::metadata::StatManager> d_stat_manager;
-    std::shared_ptr<simpledb::metadata::IndexManager> d_index_manager;
+    std::shared_ptr<simpledb::metadata::TableManager> d_tableManager;
+    std::shared_ptr<simpledb::metadata::ViewManager> d_viewManager;
+    std::shared_ptr<simpledb::metadata::StatManager> d_statManager;
+    std::shared_ptr<simpledb::metadata::IndexManager> d_indexManager;
 };
 } // namespace simpledb::metadata

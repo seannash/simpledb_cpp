@@ -2,14 +2,14 @@
 
 namespace simpledb::parse {
 
-InsertData::InsertData(std::string table_name, std::vector<std::string> fields, std::vector<simpledb::query::Constant> values)
-: d_table_name(std::move(table_name))
+InsertData::InsertData(std::string tableName, std::vector<std::string> fields, std::vector<simpledb::query::Constant> values)
+: d_tableName(std::move(tableName))
 , d_fields(std::move(fields))
 , d_values(std::move(values))
 {}
 
-const std::string& InsertData::table_name() const {
-    return d_table_name;
+const std::string& InsertData::tableName() const {
+    return d_tableName;
 }
 
 const std::vector<std::string>& InsertData::fields() const {

@@ -12,12 +12,12 @@ class Term {
 public:
     Term(std::shared_ptr<Expression> lhs, std::shared_ptr<Expression> rhs);
 
-    bool is_satisfied(simpledb::query::Scan& s) const;
-    bool applies_to(const simpledb::record::Schema& sch) const;
-    int reduction_factor(const simpledb::plan::Plan& plan) const;
-    Constant equates_with_constant(std::string_view field) const;
-    std::string equates_with_field(std::string_view field) const;
-    std::string to_string() const;
+    bool isSatisfied(simpledb::query::Scan& s) const;
+    bool appliesTo(const simpledb::record::Schema& sch) const;
+    int reductionFactor(const simpledb::plan::Plan& plan) const;
+    Constant equatesWithConstant(std::string_view field) const;
+    std::string equatesWithField(std::string_view field) const;
+    std::string toString() const;
 
 private:
     std::shared_ptr<Expression> d_lhs;

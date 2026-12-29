@@ -16,7 +16,7 @@ GroupByPlan::GroupByPlan(std::shared_ptr<simpledb::tx::Transaction> tx,
       d_schema.add(fldname, d_plan->schema());
    }
    for (const auto& fn : d_aggfns) {
-      d_schema.add_int_field(fn->fieldName());
+      d_schema.addIntField(fn->fieldName());
    }
 }
 
@@ -25,23 +25,23 @@ std::shared_ptr<simpledb::query::Scan> GroupByPlan::open() {
     return std::make_shared<GroupByScan>(s, d_groupfields, d_aggfns);
 }
 
-int GroupByPlan::blocks_accessed() const {
-    return d_plan->blocks_accessed();
+int GroupByPlan::blocksAccessed() const {
+    return d_plan->blocksAccessed();
 }
 
-int GroupByPlan::records_output() const {
+int GroupByPlan::recordsOutput() const {
     int numgroups = 1;
     for (const auto& fldname : d_groupfields) {
-        numgroups *= d_plan->distinct_values(fldname);
+        numgroups *= d_plan->distinctValues(fldname);
     }
     return numgroups;
 }
 
-int GroupByPlan::distinct_values(std::string_view field) const {
+int GroupByPlan::distinctValues(std::string_view field) const {
     if (std::find(d_groupfields.begin(), d_groupfields.end(), field) != d_groupfields.end()) {
-        return d_plan->distinct_values(field);
+        return d_plan->distinctValues(field);
     }
-    return records_output();
+    return recordsOutput();
 }
 
 const simpledb::record::Schema& GroupByPlan::schema() const {

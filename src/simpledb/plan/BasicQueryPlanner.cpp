@@ -7,25 +7,25 @@
 
 namespace simpledb::plan {
 
-BasicQueryPlanner::BasicQueryPlanner(std::shared_ptr<metadata::MetadataManager> metadata_manager)
-    : d_metadata_manager(metadata_manager)
+BasicQueryPlanner::BasicQueryPlanner(std::shared_ptr<metadata::MetadataManager> metadataManager)
+    : d_metadataManager(metadataManager)
 {
 }
 
-std::shared_ptr<Plan> BasicQueryPlanner::create_plan(
+std::shared_ptr<Plan> BasicQueryPlanner::createPlan(
     const parse::QueryData& data,
     std::shared_ptr<tx::Transaction> tx)
 {
     std::vector<std::shared_ptr<Plan>> plans;
-    for (const auto& table_name : data.table_list()) {
-        const auto viewdef = d_metadata_manager->get_view_def(table_name, tx);
+    for (const auto& tableName : data.tableList()) {
+        const auto viewdef = d_metadataManager->getViewDef(tableName, tx);
         if (!viewdef.empty()) {
             simpledb::parse::Parser parser{viewdef};
-            auto query_data = parser.query();
-            auto plan = create_plan(query_data, tx);
+            auto queryData = parser.query();
+            auto plan = createPlan(queryData, tx);
             plans.push_back(plan);
         } else {
-            plans.push_back(std::make_shared<TablePlan>(tx, table_name, d_metadata_manager));
+            plans.push_back(std::make_shared<TablePlan>(tx, tableName, d_metadataManager));
         }
     }
 
@@ -39,7 +39,7 @@ std::shared_ptr<Plan> BasicQueryPlanner::create_plan(
     p = std::make_shared<SelectPlan>(p, data.predicate());
 
     // Step 4: Project on the field names
-    return std::make_shared<ProjectPlan>(p, data.select_list());
+    return std::make_shared<ProjectPlan>(p, data.selectList());
 }
 
 } // namespace simpledb::plan 

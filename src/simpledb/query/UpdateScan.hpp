@@ -12,14 +12,14 @@ public:
 
     ~UpdateScan() = default;
 
-    virtual void set_int(std::string_view field, int val) = 0;
-    virtual void set_string(std::string_view field, std::string_view val) = 0;
-    virtual void set_val(std::string_view field, Constant val) = 0;
+    virtual void setInt(std::string_view field, int val) = 0;
+    virtual void setString(std::string_view field, std::string_view val) = 0;
+    virtual void setVal(std::string_view field, Constant val) = 0;
     
     virtual void insert() = 0;
-    virtual void delete_record() = 0;
-    virtual simpledb::record::RID current_rid() = 0;
-    virtual void move_to_rid(simpledb::record::RID rid) = 0;
+    virtual void deleteRecord() = 0;
+    virtual simpledb::record::RID currentRid() = 0;
+    virtual void moveToRid(simpledb::record::RID rid) = 0;
 
 };
 

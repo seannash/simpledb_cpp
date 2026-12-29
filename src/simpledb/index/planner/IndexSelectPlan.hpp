@@ -10,9 +10,9 @@ public:
     IndexSelectPlan(std::shared_ptr<simpledb::plan::Plan> p, std::shared_ptr<simpledb::metadata::IndexInfo> ii, const simpledb::query::Constant& val);
 
     std::shared_ptr<simpledb::query::Scan> open() override;
-    int blocks_accessed() const override;
-    int records_output() const override;
-    int distinct_values(std::string_view field) const override;
+    int blocksAccessed() const override;
+    int recordsOutput() const override;
+    int distinctValues(std::string_view field) const override;
     const record::Schema& schema() const override;
 
 private:

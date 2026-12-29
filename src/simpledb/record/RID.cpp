@@ -2,13 +2,13 @@
 
 namespace simpledb::record {
 
-RID::RID(int block_number, int slot)
-    : d_block_number(block_number)
+RID::RID(int blockNumber, int slot)
+    : d_blockNumber(blockNumber)
     , d_slot(slot) {
 }
 
-int RID::block_number() const {
-    return d_block_number;
+int RID::blockNumber() const {
+    return d_blockNumber;
 }
 
 int RID::slot() const {

@@ -20,12 +20,12 @@ public:
 
 
     void close() override;
-    void before_first() override;
+    void beforeFirst() override;
     bool next() override;
-    int get_int(std::string_view field) override;
-    std::string get_string(std::string_view field) override;
-    simpledb::query::Constant get_val(std::string_view field) override;
-    bool has_field(std::string_view field) override;
+    int getInt(std::string_view field) override;
+    std::string getString(std::string_view field) override;
+    simpledb::query::Constant getVal(std::string_view field) override;
+    bool hasField(std::string_view field) override;
 
 private:
     std::shared_ptr<simpledb::query::Scan> d_s1;

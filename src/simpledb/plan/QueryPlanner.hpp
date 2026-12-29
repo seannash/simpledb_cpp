@@ -15,7 +15,7 @@ class QueryPlanner {
 public:
     virtual ~QueryPlanner() = default;  
 
-    virtual std::shared_ptr<Plan> create_plan(
+    virtual std::shared_ptr<Plan> createPlan(
         const parse::QueryData& data,
         std::shared_ptr<tx::Transaction> tx) = 0;
 };

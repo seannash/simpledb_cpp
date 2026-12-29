@@ -11,17 +11,17 @@ public:
     RecordPage(std::shared_ptr<simpledb::tx::Transaction> tx, simpledb::file::BlockId& blk, Layout layout);
     ~RecordPage() = default;
 
-    int get_int(int slot, std::string_view field);
-    std::string get_string(int slot, std::string_view field);
-    void set_int(int slot, std::string_view field, int value);
-    void set_string(int slot, std::string_view field, std::string_view value);
+    int getInt(int slot, std::string_view field);
+    std::string getString(int slot, std::string_view field);
+    void setInt(int slot, std::string_view field, int value);
+    void setString(int slot, std::string_view field, std::string_view value);
     void format();
-    void delete_slot(int slot);
+    void deleteSlot(int slot);
     
-    int next_after(int slot);
-    int insert_after(int slot);
+    int nextAfter(int slot);
+    int insertAfter(int slot);
     
-    bool is_slot_valid(int slot);
+    bool isSlotValid(int slot);
 
     simpledb::file::BlockId block() const;
     
@@ -32,7 +32,7 @@ private:
 
     int offset(int slot);
     
-    void set_flag(int slot, int flag);
-    int search_after(int slot, int flag);
+    void setFlag(int slot, int flag);
+    int searchAfter(int slot, int flag);
 };
 } // namespace simpledb::record

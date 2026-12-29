@@ -6,52 +6,52 @@ namespace simpledb::log {
 LogManager::LogManager(std::shared_ptr<file::FileManager> fileManager, const std::string& logFilePath)
     : d_fileManager(fileManager)
     , d_logFile(logFilePath)
-    , d_log_page(fileManager->blockSize())
+    , d_logPage(fileManager->blockSize())
     , d_currentBlock(file::BlockId(logFilePath, 0))
-    , d_latest_lsn(0)
-    , d_last_saved_lsn(0)
+    , d_latestLsn(0)
+    , d_lastSavedLsn(0)
 {
-    int log_size = fileManager->length(logFilePath);
-    if (log_size == 0) {
+    int logSize = fileManager->length(logFilePath);
+    if (logSize == 0) {
         d_currentBlock = appendNewBlock();
     } else {
-        d_currentBlock = file::BlockId(logFilePath, log_size - 1);
-        d_fileManager->read(d_currentBlock, &d_log_page);
+        d_currentBlock = file::BlockId(logFilePath, logSize - 1);
+        d_fileManager->read(d_currentBlock, &d_logPage);
     }
 }
 
-int LogManager::append(std::span<char> log_record) {
-    int boundary = d_log_page.getInt(0);
-    int record_size = log_record.size();
-    int bytes_needed = record_size + sizeof(int);
-    if ((boundary - bytes_needed) < (int)sizeof(int)) {
+int LogManager::append(std::span<char> logRecord) {
+    int boundary = d_logPage.getInt(0);
+    int recordSize = logRecord.size();
+    int bytesNeeded = recordSize + sizeof(int);
+    if ((boundary - bytesNeeded) < (int)sizeof(int)) {
         flush();
         d_currentBlock = appendNewBlock();
-        boundary = d_log_page.getInt(0);
+        boundary = d_logPage.getInt(0);
     }
-    int rec_pos = boundary - bytes_needed;
-    d_log_page.setBytes(rec_pos, log_record);
-    d_log_page.setInt(0, rec_pos);
-    d_latest_lsn++;
-    return d_latest_lsn;
+    int recPos = boundary - bytesNeeded;
+    d_logPage.setBytes(recPos, logRecord);
+    d_logPage.setInt(0, recPos);
+    d_latestLsn++;
+    return d_latestLsn;
 }
 
 file::BlockId LogManager::appendNewBlock() {
     file::BlockId blk = d_fileManager->append(d_logFile);
-    d_log_page.setInt(0, d_fileManager->blockSize());
-    d_fileManager->write(blk, &d_log_page);
+    d_logPage.setInt(0, d_fileManager->blockSize());
+    d_fileManager->write(blk, &d_logPage);
     return blk;
 }
 
 void LogManager::flush(int lsn) {
-    if (lsn >= d_last_saved_lsn) {
+    if (lsn >= d_lastSavedLsn) {
         flush();
     }
 }
 
 void LogManager::flush() {
-    d_fileManager->write(d_currentBlock, &d_log_page);
-    d_last_saved_lsn = d_latest_lsn;
+    d_fileManager->write(d_currentBlock, &d_logPage);
+    d_lastSavedLsn = d_latestLsn;
 }
 
 LogIterator LogManager::iterator() {

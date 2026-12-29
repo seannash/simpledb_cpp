@@ -23,10 +23,10 @@ public:
 private:
     std::shared_ptr<file::FileManager> d_fileManager;
     std::string d_logFile;
-    file::Page d_log_page;
+    file::Page d_logPage;
     file::BlockId d_currentBlock;
-    int d_latest_lsn;
-    int d_last_saved_lsn;
+    int d_latestLsn;
+    int d_lastSavedLsn;
 
     file::BlockId appendNewBlock();
     

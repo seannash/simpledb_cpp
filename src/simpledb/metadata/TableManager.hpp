@@ -11,19 +11,19 @@ namespace simpledb::metadata {
 class TableManager {
 public:
     static constexpr int MAX_NAME_LEN = 16;
-    TableManager(bool is_new, std::shared_ptr<simpledb::tx::Transaction> tx);
+    TableManager(bool isNew, std::shared_ptr<simpledb::tx::Transaction> tx);
     ~TableManager() = default;
 
-    void create_table(std::string_view table_name,
+    void createTable(std::string_view tableName,
                      std::shared_ptr<simpledb::record::Schema> schema,
                      std::shared_ptr<simpledb::tx::Transaction> tx);
-    std::shared_ptr<simpledb::record::Layout> get_layout(std::string_view table_name,
+    std::shared_ptr<simpledb::record::Layout> getLayout(std::string_view tableName,
                                                         std::shared_ptr<simpledb::tx::Transaction> tx) const;
 
 private:
     std::shared_ptr<simpledb::tx::Transaction> d_tx;
-    std::shared_ptr<simpledb::record::Layout> d_tcat_layout;
-    std::shared_ptr<simpledb::record::Layout> d_fcat_layout;
+    std::shared_ptr<simpledb::record::Layout> d_tcatLayout;
+    std::shared_ptr<simpledb::record::Layout> d_fcatLayout;
 
 };
 

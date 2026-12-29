@@ -7,11 +7,11 @@ const int NUM_BUCKETS = 100;
 namespace simpledb::index::hash {
 
 HashIndex::HashIndex(std::shared_ptr<simpledb::tx::Transaction> tx, 
-                    std::string_view index_name, 
-                    std::shared_ptr<simpledb::record::Layout> index_layout)
+                    std::string_view indexName, 
+                    std::shared_ptr<simpledb::record::Layout> indexLayout)
     : d_tx(std::move(tx))
-    , d_indexName(index_name)
-    , d_indexLayout(std::move(index_layout))
+    , d_indexName(indexName)
+    , d_indexLayout(std::move(indexLayout))
     , d_searchKey()
     , d_ts(nullptr)
 {
@@ -29,7 +29,7 @@ void HashIndex::beforeFirst(const simpledb::query::Constant& dataval)
 bool HashIndex::next()
 {
     while (d_ts->next()) {
-        if (d_ts->get_val("dataval") == d_searchKey) {
+        if (d_ts->getVal("dataval") == d_searchKey) {
             return true;
         }
     }
@@ -38,8 +38,8 @@ bool HashIndex::next()
 
 simpledb::record::RID HashIndex::getDataRid()
 {
-    int blknum = d_ts->get_int("block");
-    int id = d_ts->get_int("id");
+    int blknum = d_ts->getInt("block");
+    int id = d_ts->getInt("id");
     return simpledb::record::RID(blknum, id);
 }
 
@@ -48,18 +48,18 @@ void HashIndex::insert(const simpledb::query::Constant& dataval,
 {
     beforeFirst(dataval);
     d_ts->insert();
-    d_ts->set_int("block", rid.block_number());
-    d_ts->set_int("id", rid.slot());
-    d_ts->set_val("dataval", dataval);
+    d_ts->setInt("block", rid.blockNumber());
+    d_ts->setInt("id", rid.slot());
+    d_ts->setVal("dataval", dataval);
 }
 
-void HashIndex::delete_row(const simpledb::query::Constant& dataval, 
+void HashIndex::deleteRow(const simpledb::query::Constant& dataval, 
                            const simpledb::record::RID& rid)
 {
     beforeFirst(dataval);
     while (next()) {
         if (getDataRid() == rid) {
-            d_ts->delete_record();
+            d_ts->deleteRecord();
             return;
         }
     }

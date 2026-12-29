@@ -8,61 +8,61 @@ SelectScan::SelectScan(std::shared_ptr<Scan> scan, std::shared_ptr<Predicate> pr
 , d_predicate(pred) {
 }
 
-void SelectScan::before_first() {
-    d_scan->before_first();
+void SelectScan::beforeFirst() {
+    d_scan->beforeFirst();
 }
 
 bool SelectScan::next() {
     while (d_scan->next()) {
-        if (d_predicate->is_satisfied(*d_scan)) {
+        if (d_predicate->isSatisfied(*d_scan)) {
             return true;
         }
     }
     return false;
 }
 
-int SelectScan::get_int(std::string_view field) {
-    return d_scan->get_int(field);
+int SelectScan::getInt(std::string_view field) {
+    return d_scan->getInt(field);
 }
 
-std::string SelectScan::get_string(std::string_view field) {
-    return d_scan->get_string(field);
+std::string SelectScan::getString(std::string_view field) {
+    return d_scan->getString(field);
 }
 
-simpledb::query::Constant SelectScan::get_val(std::string_view field) {
-    return d_scan->get_val(field);
+simpledb::query::Constant SelectScan::getVal(std::string_view field) {
+    return d_scan->getVal(field);
 }
 
-bool SelectScan::has_field(std::string_view field) {
-    return d_scan->has_field(field);
+bool SelectScan::hasField(std::string_view field) {
+    return d_scan->hasField(field);
 }
 
 void SelectScan::close() {
     d_scan->close();
 }
 
-void SelectScan::set_int(std::string_view field, int val) {
+void SelectScan::setInt(std::string_view field, int val) {
     auto us = std::dynamic_pointer_cast<UpdateScan>(d_scan);
     if (us) {
-        us->set_int(field, val);
+        us->setInt(field, val);
     } else {
         throw std::runtime_error("Underlying scan is not an UpdateScan");
     }
 }
 
-void SelectScan::set_string(std::string_view field, std::string_view val) {
+void SelectScan::setString(std::string_view field, std::string_view val) {
     auto us = std::dynamic_pointer_cast<UpdateScan>(d_scan);
     if (us) {
-        us->set_string(field, val);
+        us->setString(field, val);
     } else {
         throw std::runtime_error("Underlying scan is not an UpdateScan");
     }
 }
 
-void SelectScan::set_val(std::string_view field, simpledb::query::Constant val) {
+void SelectScan::setVal(std::string_view field, simpledb::query::Constant val) {
     auto us = std::dynamic_pointer_cast<UpdateScan>(d_scan);
     if (us) {
-        us->set_val(field, val);
+        us->setVal(field, val);
     } else {
         throw std::runtime_error("Underlying scan is not an UpdateScan");
     }
@@ -77,28 +77,28 @@ void SelectScan::insert() {
     }
 }
 
-void SelectScan::delete_record() {
+void SelectScan::deleteRecord() {
     auto us = std::dynamic_pointer_cast<UpdateScan>(d_scan);
     if (us) {
-        us->delete_record();
+        us->deleteRecord();
     } else {
         throw std::runtime_error("Underlying scan is not an UpdateScan");
     }
 }
 
-simpledb::record::RID SelectScan::current_rid() {
+simpledb::record::RID SelectScan::currentRid() {
     auto us = std::dynamic_pointer_cast<UpdateScan>(d_scan);
     if (us) {
-        return us->current_rid();
+        return us->currentRid();
     } else {
         throw std::runtime_error("Underlying scan is not an UpdateScan");
     }
 }
 
-void SelectScan::move_to_rid(simpledb::record::RID rid) {
+void SelectScan::moveToRid(simpledb::record::RID rid) {
     auto us = std::dynamic_pointer_cast<UpdateScan>(d_scan);
     if (us) {
-        us->move_to_rid(rid);
+        us->moveToRid(rid);
     } else {
         throw std::runtime_error("Underlying scan is not an UpdateScan");
     }

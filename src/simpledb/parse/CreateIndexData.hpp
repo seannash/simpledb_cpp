@@ -7,17 +7,17 @@ namespace simpledb::parse {
 
 class CreateIndexData {
 public:
-    CreateIndexData(std::string index_name, std::string table_name, std::string field_name);
+    CreateIndexData(std::string indexName, std::string tableName, std::string fieldName);
     ~CreateIndexData() = default;
 
-    const std::string& index_name() const;
-    const std::string& table_name() const;
-    const std::string& field_name() const;
+    const std::string& indexName() const;
+    const std::string& tableName() const;
+    const std::string& fieldName() const;
 
 private:
-    std::string d_index_name;
-    std::string d_table_name;
-    std::string d_field_name;
+    std::string d_indexName;
+    std::string d_tableName;
+    std::string d_fieldName;
 };
 
 } // namespace simpledb::parse 

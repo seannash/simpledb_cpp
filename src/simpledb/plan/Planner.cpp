@@ -11,12 +11,12 @@ Planner::Planner(std::shared_ptr<QueryPlanner> qplanner, std::shared_ptr<UpdateP
 std::shared_ptr<Plan> Planner::createQueryPlan(const std::string& qry, std::shared_ptr<tx::Transaction> tx) {
     parse::Parser parser(qry);
     auto data = parser.query();
-    return d_qplanner->create_plan(data, tx);
+    return d_qplanner->createPlan(data, tx);
 }
 
 int Planner::executeUpdate(const std::string& cmd, std::shared_ptr<tx::Transaction> tx) {
     parse::Parser parser(cmd);
-    auto data = parser.parse_update_command();
+    auto data = parser.parseUpdateCommand();
     
     // FIXME: Is this the best way?
     return std::visit([this, &tx](const auto& cmd) {

@@ -8,15 +8,15 @@ namespace simpledb::parse {
 
 class CreateTableData {
 public:
-    CreateTableData(std::string table_name, simpledb::record::Schema schema);
+    CreateTableData(std::string tableName, simpledb::record::Schema schema);
     ~CreateTableData() = default;
 
-    const std::string& table_name() const;
-    const simpledb::record::Schema& new_schema() const;
+    const std::string& tableName() const;
+    const simpledb::record::Schema& newSchema() const;
 
 private:
-    std::string d_table_name;
-    simpledb::record::Schema d_new_schema;
+    std::string d_tableName;
+    simpledb::record::Schema d_newSchema;
 };
 
 } // namespace simpledb::parse 

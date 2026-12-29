@@ -19,7 +19,7 @@ ChunkScan::ChunkScan(std::shared_ptr<simpledb::tx::Transaction> tx,
         simpledb::file::BlockId blk(d_filename, i);
         d_buffs.push_back(std::make_shared<simpledb::record::RecordPage>(d_tx, blk, d_layout));
     }
-    move_to_block(startbnum);
+    moveToBlock(startbnum);
 }
 
 void ChunkScan::close() {
@@ -29,43 +29,43 @@ void ChunkScan::close() {
     }
 }
 
-void ChunkScan::before_first() {
-    move_to_block(d_startbnum);
+void ChunkScan::beforeFirst() {
+    moveToBlock(d_startbnum);
 }
 
 bool ChunkScan::next() {
-    d_currentslot = d_rp->next_after(d_currentslot);
+    d_currentslot = d_rp->nextAfter(d_currentslot);
     while (d_currentslot < 0) {
         if (d_currentbnum == d_endbnum) {
             return false;
         }
-        move_to_block(d_rp->block().number() + 1);
-        d_currentslot = d_rp->next_after(d_currentslot);
+        moveToBlock(d_rp->block().number() + 1);
+        d_currentslot = d_rp->nextAfter(d_currentslot);
     }
     return true;
 }
 
-int ChunkScan::get_int(std::string_view field) {
-    return d_rp->get_int(d_currentslot, std::string(field));
+int ChunkScan::getInt(std::string_view field) {
+    return d_rp->getInt(d_currentslot, std::string(field));
 }
 
-std::string ChunkScan::get_string(std::string_view field) {
-    return d_rp->get_string(d_currentslot, std::string(field));
+std::string ChunkScan::getString(std::string_view field) {
+    return d_rp->getString(d_currentslot, std::string(field));
 }
 
-simpledb::query::Constant ChunkScan::get_val(std::string_view field) {
-    if (d_layout.schema().get_type(std::string(field)) == jdbc::ColumnType::INT) {
-        return simpledb::query::Constant(get_int(field));
+simpledb::query::Constant ChunkScan::getVal(std::string_view field) {
+    if (d_layout.schema().getType(std::string(field)) == jdbc::ColumnType::INT) {
+        return simpledb::query::Constant(getInt(field));
     } else {
-        return simpledb::query::Constant(get_string(field));
+        return simpledb::query::Constant(getString(field));
     }
 }
 
-bool ChunkScan::has_field(std::string_view field) {
-    return d_layout.schema().has_field(std::string(field));
+bool ChunkScan::hasField(std::string_view field) {
+    return d_layout.schema().hasField(std::string(field));
 }
 
-void ChunkScan::move_to_block(int blknum) {
+void ChunkScan::moveToBlock(int blknum) {
     d_currentbnum = blknum;
     d_rp = d_buffs[d_currentbnum - d_startbnum];
     d_currentslot = -1;

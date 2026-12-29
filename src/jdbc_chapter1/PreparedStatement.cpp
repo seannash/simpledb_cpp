@@ -46,16 +46,16 @@ void PreparedStatement::clearParameters() {
 }
 
 std::unique_ptr<ResultSet> PreparedStatement::executeQuery() {
-    std::string full_query = buildSql();
-    return d_internalConnection->executeQuery(full_query);
+    std::string fullQuery = buildSql();
+    return d_internalConnection->executeQuery(fullQuery);
 }
 
 int PreparedStatement::executeUpdate() {
     if (!d_internalConnection) {
         throw SQLException("No internal connection available");
     }
-    std::string full_query = buildSql();
-    return d_internalConnection->executeUpdate(full_query);
+    std::string fullQuery = buildSql();
+    return d_internalConnection->executeUpdate(fullQuery);
 }
 
 void PreparedStatement::close() {

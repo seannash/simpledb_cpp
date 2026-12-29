@@ -17,14 +17,14 @@ int CheckpointLogRecord::txnum() const {
 void CheckpointLogRecord::undo(Transaction& tx) {
 }
 
-int CheckpointLogRecord::write_to_log(std::shared_ptr<simpledb::log::LogManager> lm, int txnum) {
+int CheckpointLogRecord::writeToLog(std::shared_ptr<simpledb::log::LogManager> lm, int txnum) {
     std::vector<char> data(sizeof(int), 0); 
     *reinterpret_cast<int*>(data.data()) = CHECKPOINT;
     *reinterpret_cast<int*>(data.data() + sizeof(int)) = txnum;
     return lm->append(data);
 }
 
-std::string CheckpointLogRecord::to_string() const {
+std::string CheckpointLogRecord::toString() const {
     return "<CHECKPOINT>";
 }
 

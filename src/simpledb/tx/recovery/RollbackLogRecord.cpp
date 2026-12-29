@@ -22,13 +22,13 @@ int RollbackLogRecord::txnum() const {
 void RollbackLogRecord::undo(Transaction& tx) {
 }
 
-std::string RollbackLogRecord::to_string() const {
+std::string RollbackLogRecord::toString() const {
     std::stringstream ss;
     ss << "<ROLLBACK " << d_txnum << ">";
     return ss.str();
 }
 
-int RollbackLogRecord::write_to_log(std::shared_ptr<simpledb::log::LogManager> lm, int txnum) {
+int RollbackLogRecord::writeToLog(std::shared_ptr<simpledb::log::LogManager> lm, int txnum) {
     std::vector<char> buf(sizeof(int)*2, 0);
     *reinterpret_cast<int*>(buf.data()) = ROLLBACK;
     *reinterpret_cast<int*>(buf.data() + sizeof(int)) = txnum;

@@ -10,41 +10,41 @@ HeuristicQueryPlanner::HeuristicQueryPlanner(
 {
 }
 
-std::shared_ptr<simpledb::plan::Plan> HeuristicQueryPlanner::create_plan(
+std::shared_ptr<simpledb::plan::Plan> HeuristicQueryPlanner::createPlan(
       const simpledb::parse::QueryData& data,
       std::shared_ptr<simpledb::tx::Transaction> tx) {
     
     // Step 1: Create a TablePlanner object for each mentioned table
     // FIXME: Should predicate be a pointer?
-    for (const auto& tblname : data.table_list()) {
+    for (const auto& tblname : data.tableList()) {
         d_tableplanners.push_back(std::make_shared<TablePlanner>(
             tblname, *data.predicate(), tx, d_mdm));
     }
     
     // Step 2: Choose the lowest-size plan to begin the join order
-    auto currentplan = get_lowest_select_plan();
+    auto currentplan = getLowestSelectPlan();
     
     // Step 3: Repeatedly add a plan to the join order
     while (!d_tableplanners.empty()) {
-        auto p = get_lowest_join_plan(currentplan);
+        auto p = getLowestJoinPlan(currentplan);
         if (p) {
             currentplan = p;
         } else {  // no applicable join
-            currentplan = get_lowest_product_plan(currentplan);
+            currentplan = getLowestProductPlan(currentplan);
         }
     }
     
     // Step 4: Project on the field names and return
-    return std::make_shared<simpledb::plan::ProjectPlan>(currentplan, data.select_list());
+    return std::make_shared<simpledb::plan::ProjectPlan>(currentplan, data.selectList());
 }
 
-std::shared_ptr<simpledb::plan::Plan> HeuristicQueryPlanner::get_lowest_select_plan() {
+std::shared_ptr<simpledb::plan::Plan> HeuristicQueryPlanner::getLowestSelectPlan() {
     std::shared_ptr<TablePlanner> besttp;
     std::shared_ptr<simpledb::plan::Plan> bestplan;
     
     for (const auto& tp : d_tableplanners) {
-        auto plan = tp->make_select_plan();
-        if (!bestplan || plan->records_output() < bestplan->records_output()) {
+        auto plan = tp->makeSelectPlan();
+        if (!bestplan || plan->recordsOutput() < bestplan->recordsOutput()) {
             besttp = tp;
             bestplan = plan;
         }
@@ -59,14 +59,14 @@ std::shared_ptr<simpledb::plan::Plan> HeuristicQueryPlanner::get_lowest_select_p
     return bestplan;
 }
 
-std::shared_ptr<simpledb::plan::Plan> HeuristicQueryPlanner::get_lowest_join_plan(
+std::shared_ptr<simpledb::plan::Plan> HeuristicQueryPlanner::getLowestJoinPlan(
     std::shared_ptr<simpledb::plan::Plan> current) {
     std::shared_ptr<TablePlanner> besttp;
     std::shared_ptr<simpledb::plan::Plan> bestplan;
     
     for (const auto& tp : d_tableplanners) {
-        auto plan = tp->make_join_plan(current);
-        if (plan && (!bestplan || plan->records_output() < bestplan->records_output())) {
+        auto plan = tp->makeJoinPlan(current);
+        if (plan && (!bestplan || plan->recordsOutput() < bestplan->recordsOutput())) {
             besttp = tp;
             bestplan = plan;
         }
@@ -81,14 +81,14 @@ std::shared_ptr<simpledb::plan::Plan> HeuristicQueryPlanner::get_lowest_join_pla
     return bestplan;
 }
 
-std::shared_ptr<simpledb::plan::Plan> HeuristicQueryPlanner::get_lowest_product_plan(
+std::shared_ptr<simpledb::plan::Plan> HeuristicQueryPlanner::getLowestProductPlan(
     std::shared_ptr<simpledb::plan::Plan> current) {
     std::shared_ptr<TablePlanner> besttp;
     std::shared_ptr<simpledb::plan::Plan> bestplan;
     
     for (const auto& tp : d_tableplanners) {
-        auto plan = tp->make_product_plan(current);
-        if (!bestplan || plan->records_output() < bestplan->records_output()) {
+        auto plan = tp->makeProductPlan(current);
+        if (!bestplan || plan->recordsOutput() < bestplan->recordsOutput()) {
             besttp = tp;
             bestplan = plan;
         }
@@ -103,7 +103,7 @@ std::shared_ptr<simpledb::plan::Plan> HeuristicQueryPlanner::get_lowest_product_
     return bestplan;
 }
 
-void HeuristicQueryPlanner::set_planner(std::shared_ptr<simpledb::plan::Planner> p) {
+void HeuristicQueryPlanner::setPlanner(std::shared_ptr<simpledb::plan::Planner> p) {
     // for use in planning views, which
     // for simplicity this code doesn't do.
 }

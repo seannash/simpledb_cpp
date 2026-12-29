@@ -3,58 +3,58 @@
 
 namespace simpledb::metadata {
 
-MetadataManager::MetadataManager(bool is_new, std::shared_ptr<simpledb::tx::Transaction> tx) {
-    d_table_manager = std::make_shared<TableManager>(is_new, tx);
-    d_view_manager = std::make_shared<ViewManager>(is_new, d_table_manager, tx);
-    d_stat_manager = std::make_shared<StatManager>(d_table_manager, tx);
-    d_index_manager = std::make_shared<IndexManager>(is_new, d_table_manager, d_stat_manager, tx);
+MetadataManager::MetadataManager(bool isNew, std::shared_ptr<simpledb::tx::Transaction> tx) {
+    d_tableManager = std::make_shared<TableManager>(isNew, tx);
+    d_viewManager = std::make_shared<ViewManager>(isNew, d_tableManager, tx);
+    d_statManager = std::make_shared<StatManager>(d_tableManager, tx);
+    d_indexManager = std::make_shared<IndexManager>(isNew, d_tableManager, d_statManager, tx);
 }
 
-void MetadataManager::create_table(
-       std::string_view table_name,
+void MetadataManager::createTable(
+       std::string_view tableName,
        std::shared_ptr<simpledb::record::Schema> schema,
        std::shared_ptr<simpledb::tx::Transaction> tx) {
-    d_table_manager->create_table(table_name, schema, tx);
+    d_tableManager->createTable(tableName, schema, tx);
 }
 
-std::shared_ptr<simpledb::record::Layout> MetadataManager::get_layout(
-        std::string_view table_name,
+std::shared_ptr<simpledb::record::Layout> MetadataManager::getLayout(
+        std::string_view tableName,
         std::shared_ptr<simpledb::tx::Transaction> tx) {
-    return d_table_manager->get_layout(table_name, tx);
+    return d_tableManager->getLayout(tableName, tx);
 }
 
-void MetadataManager::create_view(
-        std::string_view view_name,
-        std::string_view view_def,
+void MetadataManager::createView(
+        std::string_view viewName,
+        std::string_view viewDef,
         std::shared_ptr<simpledb::tx::Transaction> tx) {
-    d_view_manager->create_view(view_name, view_def, tx);
+    d_viewManager->createView(viewName, viewDef, tx);
 }
 
-std::string MetadataManager::get_view_def(
-        std::string_view view_name,
+std::string MetadataManager::getViewDef(
+        std::string_view viewName,
         std::shared_ptr<simpledb::tx::Transaction> tx) {
-    return d_view_manager->get_view_def(view_name, tx);
+    return d_viewManager->getViewDef(viewName, tx);
 }
 
-void MetadataManager::create_index(
-        std::string_view index_name,
-        std::string_view table_name,
-        std::string_view field_name,
+void MetadataManager::createIndex(
+        std::string_view indexName,
+        std::string_view tableName,
+        std::string_view fieldName,
         std::shared_ptr<simpledb::tx::Transaction> tx) {
-    d_index_manager->create_index(index_name, table_name, field_name, tx);
+    d_indexManager->createIndex(indexName, tableName, fieldName, tx);
 }
 
-std::map<std::string, IndexInfo> MetadataManager::get_index_info(
-        std::string_view table_name,
+std::map<std::string, IndexInfo> MetadataManager::getIndexInfo(
+        std::string_view tableName,
         std::shared_ptr<simpledb::tx::Transaction> tx) {
-    return d_index_manager->get_index_info(table_name, tx);
+    return d_indexManager->getIndexInfo(tableName, tx);
 }
 
-StatInfo MetadataManager::get_stat_info(
-        std::string_view table_name,
+StatInfo MetadataManager::getStatInfo(
+        std::string_view tableName,
         std::shared_ptr<simpledb::record::Layout> layout,
         std::shared_ptr<simpledb::tx::Transaction> tx) {
-    return d_stat_manager->get_stat_info(std::string(table_name), layout, tx);
+    return d_statManager->getStatInfo(std::string(tableName), layout, tx);
 }
 
 } // namespace simpledb::metadata

@@ -21,19 +21,19 @@ std::shared_ptr<simpledb::query::Scan> IndexSelectPlan::open()
     return std::make_shared<simpledb::index::query::IndexSelectScan>(ts, idx, d_val);
 }
 
-int IndexSelectPlan::blocks_accessed() const
+int IndexSelectPlan::blocksAccessed() const
 {
-    return d_ii->blocks_accessed() + records_output();
+    return d_ii->blocksAccessed() + recordsOutput();
 }
 
-int IndexSelectPlan::records_output() const
+int IndexSelectPlan::recordsOutput() const
 {
-    return d_ii->records_output();
+    return d_ii->recordsOutput();
 }
 
-int IndexSelectPlan::distinct_values(std::string_view field) const
+int IndexSelectPlan::distinctValues(std::string_view field) const
 {
-    return d_ii->distinct_values(field);
+    return d_ii->distinctValues(field);
 }
 
 const simpledb::record::Schema& IndexSelectPlan::schema() const

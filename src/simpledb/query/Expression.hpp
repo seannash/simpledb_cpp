@@ -13,23 +13,23 @@ class Expression {
 public:
 
     Expression(Constant val);
-    Expression(std::string field_name);
+    Expression(std::string fieldName);
     ~Expression() = default;
     
-    bool is_field_name() const;
-    bool is_constant() const;
+    bool isFieldName() const;
+    bool isConstant() const;
     
-    std::string as_field_name() const;
-    Constant as_constant() const;
+    std::string asFieldName() const;
+    Constant asConstant() const;
     
     Constant evaluate(simpledb::query::Scan& scan) const;
-    bool applies_to(const simpledb::record::Schema& schema) const;
-    std::string to_string() const;
+    bool appliesTo(const simpledb::record::Schema& schema) const;
+    std::string toString() const;
 
 private:
-    bool d_is_field_name;
+    bool d_isFieldName;
     Constant d_val;
-    std::string d_field_name;
+    std::string d_fieldName;
 };
 
 std::ostream& operator<<(std::ostream& os, const Expression& e);

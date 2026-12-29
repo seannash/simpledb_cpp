@@ -20,15 +20,15 @@ int main() {
     try {
         // Initialize the database
         auto db = std::make_unique<server::SimpleDB>("studentdb");
-        auto tx = db->new_tx();
-        auto mdm = db->metadata_manager();
+        auto tx = db->newTx();
+        auto mdm = db->metadataManager();
 
         // Open a scan on the data table
         auto studentplan = std::make_unique<plan::TablePlan>(tx, "student", mdm);
         auto studentscan = std::dynamic_pointer_cast<simpledb::query::UpdateScan>(studentplan->open());
 
         // Open the index on MajorId
-        auto indexes = mdm->get_index_info("student", tx);
+        auto indexes = mdm->getIndexInfo("student", tx);
         auto ii = indexes.at("majorid");
         auto idx = ii.open();
 
@@ -38,8 +38,8 @@ int main() {
         while (idx->next()) {
             // Use the datarid to go to the corresponding STUDENT record
             auto datarid = idx->getDataRid();
-            studentscan->move_to_rid(datarid);
-            std::cout << studentscan->get_string("sname") << std::endl;
+            studentscan->moveToRid(datarid);
+            std::cout << studentscan->getString("sname") << std::endl;
         }
 
         // Close the index and the data table

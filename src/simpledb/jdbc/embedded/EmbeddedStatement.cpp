@@ -11,7 +11,7 @@ EmbeddedStatement::EmbeddedStatement(EmbeddedConnection* conn, std::shared_ptr<p
 
 std::unique_ptr<::jdbc::ResultSet> EmbeddedStatement::executeQuery(std::string_view sql) {
     try {
-        auto tx = d_conn->get_transaction();
+        auto tx = d_conn->getTransaction();
         // FIXME: Convert to string_view
         auto plan = d_planner->createQueryPlan(std::string(sql), tx);
         return std::make_unique<simpledb::jdbc::embedded::EmbeddedResultSet>(plan, d_conn);
@@ -23,7 +23,7 @@ std::unique_ptr<::jdbc::ResultSet> EmbeddedStatement::executeQuery(std::string_v
 
 int EmbeddedStatement::executeUpdate(std::string_view sql) {
     try {
-        auto tx = d_conn->get_transaction();
+        auto tx = d_conn->getTransaction();
         // FIXME: Convert to string_view
         auto result = d_planner->executeUpdate(std::string(sql), tx);
         d_conn->commit();

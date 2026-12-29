@@ -15,9 +15,9 @@ public:
     int op() const override;
     int txnum() const override;
     void undo(Transaction& tx) override;
-    std::string to_string() const override;
+    std::string toString() const override;
 
-    static int write_to_log(std::shared_ptr<simpledb::log::LogManager> lm, int txnum);
+    static int writeToLog(std::shared_ptr<simpledb::log::LogManager> lm, int txnum);
 
 private:
     int d_txnum;

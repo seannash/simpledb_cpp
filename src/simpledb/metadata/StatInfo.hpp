@@ -7,16 +7,16 @@ namespace simpledb::metadata {
 
 class StatInfo {
 public:
-    StatInfo(int num_blocks, int num_records);
+    StatInfo(int numBlocks, int numRecords);
     ~StatInfo() = default;
 
-    int blocks_accessed() const;
-    int records_output() const;
-    int distinct_values(std::string_view field) const;
+    int blocksAccessed() const;
+    int recordsOutput() const;
+    int distinctValues(std::string_view field) const;
 
 private:
-    int d_num_blocks;
-    int d_num_records;
+    int d_numBlocks;
+    int d_numRecords;
 };
 
 } // namespace simpledb::metadata

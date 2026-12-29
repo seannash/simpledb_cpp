@@ -38,11 +38,11 @@ simpledb::record::RID BTreeLeaf::getDataRid() const
     return d_contents->getDataRid(d_currentslot);
 }
 
-void BTreeLeaf::delete_record(const simpledb::record::RID& datarid)
+void BTreeLeaf::deleteRecord(const simpledb::record::RID& datarid)
 {
     while (next()) {
         if (getDataRid() == datarid) {
-            d_contents->delete_record(d_currentslot);
+            d_contents->deleteRecord(d_currentslot);
             return;
         }
     }

@@ -11,18 +11,18 @@ public:
     Layout(Schema schema);
     Layout(Schema schema,
            std::unordered_map<std::string, int> offsets,
-           int slot_size);
+           int slotSize);
 
-    int slot_size();
+    int slotSize();
     int offset(std::string_view field);
     Schema& schema();
     
 private:
     Schema d_schema;
     std::unordered_map<std::string, int> d_offsets;
-    int d_slot_size;
+    int d_slotSize;
 
-    int length_in_bytes(std::string_view field);
+    int lengthInBytes(std::string_view field);
 };
 
 } // namespace simpledb::record

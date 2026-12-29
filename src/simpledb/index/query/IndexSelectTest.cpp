@@ -13,7 +13,7 @@
 #include "simpledb/record/TableScan.hpp"
 
 // Find the grades of student 6.
-void use_index_manually(std::shared_ptr<simpledb::metadata::IndexInfo> ii,
+void useIndexManually(std::shared_ptr<simpledb::metadata::IndexInfo> ii,
                        std::shared_ptr<simpledb::plan::Plan> p,
                        const simpledb::query::Constant& c)
 {
@@ -26,14 +26,14 @@ void use_index_manually(std::shared_ptr<simpledb::metadata::IndexInfo> ii,
     while (idx->next()) {
         // Use the datarid to go to the corresponding Enroll record.
         auto datarid = idx->getDataRid();
-        s->move_to_rid(datarid);  // table scans can move to a specified RID.
-        std::cout << s->get_string("grade") << std::endl;
+        s->moveToRid(datarid);  // table scans can move to a specified RID.
+        std::cout << s->getString("grade") << std::endl;
     }
     idx->close();
     s->close();
 }
 
-void use_index_scan(std::shared_ptr<simpledb::metadata::IndexInfo> ii,
+void useIndexScan(std::shared_ptr<simpledb::metadata::IndexInfo> ii,
                    std::shared_ptr<simpledb::plan::Plan> p,
                    const simpledb::query::Constant& c)
 {
@@ -42,7 +42,7 @@ void use_index_scan(std::shared_ptr<simpledb::metadata::IndexInfo> ii,
     auto s = idxplan->open();
     
     while (s->next()) {
-        std::cout << s->get_string("grade") << std::endl;
+        std::cout << s->getString("grade") << std::endl;
     }
     s->close();
 }
@@ -50,17 +50,17 @@ void use_index_scan(std::shared_ptr<simpledb::metadata::IndexInfo> ii,
 int main()
 {
     auto db = std::make_shared<simpledb::server::SimpleDB>("studentdb");
-    auto mdm = db->metadata_manager();
-    auto tx = db->new_tx();
+    auto mdm = db->metadataManager();
+    auto tx = db->newTx();
 
     // Find the index on StudentId.
-    auto indexes = mdm->get_index_info("enroll", tx);
+    auto indexes = mdm->getIndexInfo("enroll", tx);
     for (const auto& [key, value] : indexes) {
         std::cout << "Index: " <<key << std::endl;
     }
-    auto sid_idx = indexes.at("studentid");
+    auto sidIdx = indexes.at("studentid");
     // FIXME: Making shared_ptr
-    auto sid_idx_ptr = std::make_shared<simpledb::metadata::IndexInfo>(sid_idx);
+    auto sidIdxPtr = std::make_shared<simpledb::metadata::IndexInfo>(sidIdx);
     // Get the plan for the Enroll table
     auto enrollplan = std::make_shared<simpledb::plan::TablePlan>(tx, "enroll", mdm);
     
@@ -68,8 +68,8 @@ int main()
     simpledb::query::Constant c(6);
     
     // Two different ways to use the index in simpledb:
-    use_index_manually(sid_idx_ptr, enrollplan, c);       
-    use_index_scan(sid_idx_ptr, enrollplan, c);
+    useIndexManually(sidIdxPtr, enrollplan, c);       
+    useIndexScan(sidIdxPtr, enrollplan, c);
     
     tx->commit();
     return 0;

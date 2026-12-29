@@ -22,9 +22,9 @@ void BufferList::unpin(const file::BlockId& blk) {
     auto it = d_buffers.find(blk);
     if (it != d_buffers.end()) {
         d_bm->unpin(*it->second);
-        auto pin_it = std::find(d_pins.begin(), d_pins.end(), blk);
-        if (pin_it != d_pins.end()) {
-            d_pins.erase(pin_it);
+        auto pinIt = std::find(d_pins.begin(), d_pins.end(), blk);
+        if (pinIt != d_pins.end()) {
+            d_pins.erase(pinIt);
         }
         if (std::find(d_pins.begin(), d_pins.end(), blk) == d_pins.end()) {
             d_buffers.erase(it);

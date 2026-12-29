@@ -12,18 +12,18 @@ const int MAX_TIME = 10000;
 
 }
 
-BufferManager::BufferManager(std::shared_ptr<simpledb::file::FileManager> file_manager,
-                           std::shared_ptr<simpledb::log::LogManager> log_manager,
-                           int num_buffers)
+BufferManager::BufferManager(std::shared_ptr<simpledb::file::FileManager> fileManager,
+                           std::shared_ptr<simpledb::log::LogManager> logManager,
+                           int numBuffers)
     : d_mutex()
-    , d_file_manager(file_manager)
-    , d_log_manager(log_manager)
-    , d_num_buffers(num_buffers)
-    , d_buffer_pool()
-    , d_num_available(num_buffers)
+    , d_fileManager(fileManager)
+    , d_logManager(logManager)
+    , d_numBuffers(numBuffers)
+    , d_bufferPool()
+    , d_numAvailable(numBuffers)
 {
-    for (int i = 0; i < num_buffers; i++) {
-        d_buffer_pool.push_back(std::make_shared<Buffer>(file_manager, log_manager));
+    for (int i = 0; i < numBuffers; i++) {
+        d_bufferPool.push_back(std::make_shared<Buffer>(fileManager, logManager));
     }
 }
 
@@ -33,13 +33,13 @@ BufferManager::~BufferManager() {
 
 int BufferManager::available() {
     std::lock_guard guard(d_mutex);
-    return d_num_available;
+    return d_numAvailable;
 }
 
-void BufferManager::flush_all(int txnum) {
+void BufferManager::flushAll(int txnum) {
     std::lock_guard guard(d_mutex);
-    for (auto& buffer : d_buffer_pool) {
-        if (buffer->modifing_tx() == txnum) {
+    for (auto& buffer : d_bufferPool) {
+        if (buffer->modifingTx() == txnum) {
             buffer->flush();
         }
     }
@@ -48,7 +48,7 @@ void BufferManager::flush_all(int txnum) {
 std::shared_ptr<Buffer> BufferManager::pin(const simpledb::file::BlockId& blk) {
     std::lock_guard guard(d_mutex);
     // TODO add back in retry logic
-    auto buffer = try_to_pin(blk);
+    auto buffer = tryToPin(blk);
     if (!buffer) {
         throw std::runtime_error("BufferManager::pin: Failed to pin block");
     }
@@ -58,29 +58,29 @@ std::shared_ptr<Buffer> BufferManager::pin(const simpledb::file::BlockId& blk) {
 void BufferManager::unpin(Buffer& buffer) {
     std::lock_guard guard(d_mutex);
     buffer.unpin();
-    if (!buffer.is_pinned()) {
-        d_num_available++;
+    if (!buffer.isPinned()) {
+        d_numAvailable++;
     }
 }
 
-std::shared_ptr<Buffer> BufferManager::try_to_pin(const simpledb::file::BlockId& blk) {
-    auto buffer = find_existing_buffer(blk);
+std::shared_ptr<Buffer> BufferManager::tryToPin(const simpledb::file::BlockId& blk) {
+    auto buffer = findExistingBuffer(blk);
     if (!buffer) {
-        buffer = choose_unpinned_buffer();
+        buffer = chooseUnpinnedBuffer();
         if (!buffer) {
             return nullptr;
         }
-        buffer->assign_to_block(blk);
+        buffer->assignToBlock(blk);
     }
-    if (!buffer->is_pinned()) {
-        d_num_available--;
+    if (!buffer->isPinned()) {
+        d_numAvailable--;
     }
     buffer->pin();
     return buffer;
 }
 
-std::shared_ptr<Buffer> BufferManager::find_existing_buffer(const simpledb::file::BlockId& blk) {
-    for (auto& buffer : d_buffer_pool) {
+std::shared_ptr<Buffer> BufferManager::findExistingBuffer(const simpledb::file::BlockId& blk) {
+    for (auto& buffer : d_bufferPool) {
         if (buffer->block() == blk) {
             return buffer;
         }
@@ -88,9 +88,9 @@ std::shared_ptr<Buffer> BufferManager::find_existing_buffer(const simpledb::file
     return nullptr;
 }
 
-std::shared_ptr<Buffer> BufferManager::choose_unpinned_buffer() {
-    for (auto& buffer : d_buffer_pool) {
-        if (!buffer->is_pinned()) {
+std::shared_ptr<Buffer> BufferManager::chooseUnpinnedBuffer() {
+    for (auto& buffer : d_bufferPool) {
+        if (!buffer->isPinned()) {
             return buffer;
         }
     }

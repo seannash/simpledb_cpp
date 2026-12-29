@@ -7,11 +7,11 @@ using namespace simpledb;
 int main() {
     auto db = std::make_shared<simpledb::server::SimpleDB>("studentdb");
     auto planner = db->planner();
-    auto tx = db->new_tx();
+    auto tx = db->newTx();
 
     std::cout << "Part -1: Create a table" << std::endl;
-    std::string create_table = "create table student (sname varchar(20), gradeyear int, majorid int)";
-    planner->executeUpdate(create_table, tx);
+    std::string createTable = "create table student (sname varchar(20), gradeyear int, majorid int)";
+    planner->executeUpdate(createTable, tx);
 
     {
     
@@ -30,7 +30,7 @@ int main() {
         auto p = planner->createQueryPlan(query, tx);
         auto s = p->open();
         while (s->next()) {
-            std::cout << s->get_string("sname") << " " << s->get_int("gradeyear") << std::endl;
+            std::cout << s->getString("sname") << " " << s->getInt("gradeyear") << std::endl;
         }
         s->close();
     }
@@ -38,8 +38,8 @@ int main() {
     {
         std::cout << "Part 2: Process an update" << std::endl;
         std::string cmd = "delete from student where MajorId = 30";
-        int num_affected = planner->executeUpdate(cmd, tx);
-        std::cout << "Number of affected records: " << num_affected << std::endl;
+        int numAffected = planner->executeUpdate(cmd, tx);
+        std::cout << "Number of affected records: " << numAffected << std::endl;
     }
     {
         std::cout << "Part 3: Display all records" << std::endl;
@@ -47,7 +47,7 @@ int main() {
         auto p = planner->createQueryPlan(query, tx);
         auto s = p->open();
         while (s->next()) {
-            std::cout << s->get_string("sname") << " " << s->get_int("gradeyear") << std::endl;
+            std::cout << s->getString("sname") << " " << s->getInt("gradeyear") << std::endl;
         }
         s->close();
     }

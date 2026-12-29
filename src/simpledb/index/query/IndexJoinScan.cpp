@@ -11,12 +11,12 @@ IndexJoinScan::IndexJoinScan(std::shared_ptr<simpledb::query::Scan> lhs,
 , d_joinfield(std::move(joinfield))
 , d_rhs(std::move(rhs))
 {
-    before_first();
+    beforeFirst();
 }
 
-void IndexJoinScan::before_first()
+void IndexJoinScan::beforeFirst()
 {
-    d_lhs->before_first();
+    d_lhs->beforeFirst();
     d_lhs->next();
     resetIndex();
 }
@@ -25,7 +25,7 @@ bool IndexJoinScan::next()
 {
     while (true) {
         if (d_idx->next()) {
-            d_rhs->move_to_rid(d_idx->getDataRid());
+            d_rhs->moveToRid(d_idx->getDataRid());
             return true;
         }
         if (!d_lhs->next()) {
@@ -35,36 +35,36 @@ bool IndexJoinScan::next()
     }
 }
 
-int IndexJoinScan::get_int(std::string_view fldname)
+int IndexJoinScan::getInt(std::string_view fldname)
 {
-    if (d_rhs->has_field(fldname)) {
-        return d_rhs->get_int(fldname);
+    if (d_rhs->hasField(fldname)) {
+        return d_rhs->getInt(fldname);
     } else {
-        return d_lhs->get_int(fldname);
+        return d_lhs->getInt(fldname);
     }
 }
 
-simpledb::query::Constant IndexJoinScan::get_val(std::string_view fldname)
+simpledb::query::Constant IndexJoinScan::getVal(std::string_view fldname)
 {
-    if (d_rhs->has_field(fldname)) {
-        return d_rhs->get_val(fldname);
+    if (d_rhs->hasField(fldname)) {
+        return d_rhs->getVal(fldname);
     } else {
-        return d_lhs->get_val(fldname);
+        return d_lhs->getVal(fldname);
     }
 }
 
-std::string IndexJoinScan::get_string(std::string_view fldname)
+std::string IndexJoinScan::getString(std::string_view fldname)
 {
-    if (d_rhs->has_field(fldname)) {
-        return d_rhs->get_string(fldname);
+    if (d_rhs->hasField(fldname)) {
+        return d_rhs->getString(fldname);
     } else {
-        return d_lhs->get_string(fldname);
+        return d_lhs->getString(fldname);
     }
 }
 
-bool IndexJoinScan::has_field(std::string_view fldname)
+bool IndexJoinScan::hasField(std::string_view fldname)
 {
-    return d_rhs->has_field(fldname) || d_lhs->has_field(fldname);
+    return d_rhs->hasField(fldname) || d_lhs->hasField(fldname);
 }
 
 void IndexJoinScan::close()
@@ -76,7 +76,7 @@ void IndexJoinScan::close()
 
 void IndexJoinScan::resetIndex()
 {
-    auto searchkey = d_lhs->get_val(d_joinfield);
+    auto searchkey = d_lhs->getVal(d_joinfield);
     d_idx->beforeFirst(searchkey);
 }
 

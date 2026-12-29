@@ -23,13 +23,13 @@ int StartLogRecord::txnum() const {
 void StartLogRecord::undo(Transaction& tx) {
 }
 
-std::string StartLogRecord::to_string() const {
+std::string StartLogRecord::toString() const {
     std::stringstream ss;
     ss << "<START " << d_txnum << ">";
     return ss.str();
 }
 
-int StartLogRecord::write_to_log(std::shared_ptr<simpledb::log::LogManager> lm, int txnum) {
+int StartLogRecord::writeToLog(std::shared_ptr<simpledb::log::LogManager> lm, int txnum) {
     std::vector<char> buf(sizeof(int)*2, 0);
     *reinterpret_cast<int*>(buf.data()) = START;
     *reinterpret_cast<int*>(buf.data() + sizeof(int)) = txnum;

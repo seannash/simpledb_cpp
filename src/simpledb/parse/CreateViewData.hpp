@@ -7,15 +7,15 @@ namespace simpledb::parse {
 
 class CreateViewData {
 public:
-    CreateViewData(std::string view_name, QueryData view_def);
+    CreateViewData(std::string viewName, QueryData viewDef);
     ~CreateViewData() = default;
 
-    const std::string& view_name() const;
-    const std::string& view_def() const;
+    const std::string& viewName() const;
+    const std::string& viewDef() const;
 
 private:
-    std::string d_view_name;
-    std::string d_view_def;
+    std::string d_viewName;
+    std::string d_viewDef;
 };
 
 } // namespace simpledb::parse 

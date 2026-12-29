@@ -9,7 +9,7 @@
 namespace simpledb::jdbc {
 
 namespace {
-    std::string to_lower(std::string_view str) {
+    std::string toLower(std::string_view str) {
         std::string result{str};
         std::transform(result.begin(), result.end(), result.begin(), ::tolower);
         return result;
@@ -45,7 +45,7 @@ TransactionIsolation FakeInternalConnection::getTransactionIsolation() const {
 }
 
 std::unique_ptr<ResultSet> FakeInternalConnection::executeQuery(std::string_view sql) {
-    auto sqlString = to_lower(sql);
+    auto sqlString = toLower(sql);
     if (sqlString == "select 1;") {
         std::vector<std::string> columnNames {"unknown"};
         std::vector<ColumnType> columnTypes {ColumnType::INT};

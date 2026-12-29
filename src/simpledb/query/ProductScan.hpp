@@ -8,19 +8,19 @@ namespace simpledb::query {
 
 class ProductScan : public Scan {
 public:
-    ProductScan(std::shared_ptr<Scan> left_scan, std::shared_ptr<Scan> right_scan);
+    ProductScan(std::shared_ptr<Scan> leftScan, std::shared_ptr<Scan> rightScan);
 
-    void before_first() override;
+    void beforeFirst() override;
     bool next() override;
-    int get_int(std::string_view field) override;
-    std::string get_string(std::string_view field) override;
-    Constant get_val(std::string_view field) override;
-    bool has_field(std::string_view field) override;
+    int getInt(std::string_view field) override;
+    std::string getString(std::string_view field) override;
+    Constant getVal(std::string_view field) override;
+    bool hasField(std::string_view field) override;
     void close() override;
 
 private:
-    std::shared_ptr<Scan> d_left_scan;
-    std::shared_ptr<Scan> d_right_scan;
+    std::shared_ptr<Scan> d_leftScan;
+    std::shared_ptr<Scan> d_rightScan;
 };
 
 } // namespace simpledb::query

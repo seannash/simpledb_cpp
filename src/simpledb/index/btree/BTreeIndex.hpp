@@ -23,7 +23,7 @@ public:
     bool next() override;
     simpledb::record::RID getDataRid() override;
     void insert(const simpledb::query::Constant& key, const simpledb::record::RID& rid) override;
-    void delete_row(const simpledb::query::Constant& key, const simpledb::record::RID& rid) override;
+    void deleteRow(const simpledb::query::Constant& key, const simpledb::record::RID& rid) override;
     void close() override;
     
 private:

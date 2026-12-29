@@ -10,25 +10,25 @@ namespace simpledb::buffer {
 
 class BufferManager {
 public:
-    BufferManager(std::shared_ptr<simpledb::file::FileManager> file_manager, std::shared_ptr<simpledb::log::LogManager> log_manager, int num_buffers);
+    BufferManager(std::shared_ptr<simpledb::file::FileManager> fileManager, std::shared_ptr<simpledb::log::LogManager> logManager, int numBuffers);
     ~BufferManager();
     std::shared_ptr<Buffer> pin(const simpledb::file::BlockId& blk);
     void unpin(Buffer& buffer);
 
     int available();
-    void flush_all(int txnum);
+    void flushAll(int txnum);
 
 private:
     std::mutex d_mutex;
-    std::shared_ptr<simpledb::file::FileManager> d_file_manager;
-    std::shared_ptr<simpledb::log::LogManager> d_log_manager;
-    int d_num_buffers;
-    std::vector<std::shared_ptr<Buffer>> d_buffer_pool;
-    int d_num_available;
+    std::shared_ptr<simpledb::file::FileManager> d_fileManager;
+    std::shared_ptr<simpledb::log::LogManager> d_logManager;
+    int d_numBuffers;
+    std::vector<std::shared_ptr<Buffer>> d_bufferPool;
+    int d_numAvailable;
 
-    std::shared_ptr<Buffer> choose_unpinned_buffer();
-    std::shared_ptr<Buffer> find_existing_buffer(const simpledb::file::BlockId& blk);
-    std::shared_ptr<Buffer> try_to_pin(const simpledb::file::BlockId& blk);
+    std::shared_ptr<Buffer> chooseUnpinnedBuffer();
+    std::shared_ptr<Buffer> findExistingBuffer(const simpledb::file::BlockId& blk);
+    std::shared_ptr<Buffer> tryToPin(const simpledb::file::BlockId& blk);
 };
 } // namespace simpledb::buffer
 

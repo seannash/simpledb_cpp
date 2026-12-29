@@ -14,12 +14,12 @@ public:
     SortScan(std::vector<std::shared_ptr<TempTable>> runs,
              RecordComparator comp);
 
-    void before_first() override;
+    void beforeFirst() override;
     bool next() override;
-    int get_int(std::string_view field) override;
-    std::string get_string(std::string_view field) override;
-    simpledb::query::Constant get_val(std::string_view field) override;
-    bool has_field(std::string_view field) override;
+    int getInt(std::string_view field) override;
+    std::string getString(std::string_view field) override;
+    simpledb::query::Constant getVal(std::string_view field) override;
+    bool hasField(std::string_view field) override;
     void close() override;
     void savePosition();
     void restorePosition();

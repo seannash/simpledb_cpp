@@ -14,21 +14,21 @@ public:
     Constant(int val);
     Constant(std::string val);
 
-    bool is_null() const;
+    bool isNull() const;
 
-    int as_int() const;
-    std::string as_string() const;
+    int asInt() const;
+    std::string asString() const;
 
     std::strong_ordering operator<=>(const Constant& other) const;
     bool operator==(const Constant& other) const;
 
-    std::string to_string() const;
+    std::string toString() const;
 
 
     int hashCode() const;
     
 private:
-    bool d_is_null;
+    bool d_isNull;
     ::jdbc::ColumnType d_type;
     std::any d_val;
 };

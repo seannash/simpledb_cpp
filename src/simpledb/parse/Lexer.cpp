@@ -172,7 +172,7 @@ void Lexer::nextToken() {
     throw BadSyntaxException();
 }
 
-bool Lexer::is_keyword(const std::string& s) const {
+bool Lexer::isKeyword(const std::string& s) const {
     std::string lower = s;
     std::transform(lower.begin(), lower.end(), lower.begin(), ::tolower);
     return d_keywords.contains(lower);

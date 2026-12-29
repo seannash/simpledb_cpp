@@ -15,21 +15,21 @@ namespace simpledb::plan {
 class TablePlan: public Plan {
 public:
     TablePlan(std::shared_ptr<simpledb::tx::Transaction> tx,
-              std::string_view table_name,
-              std::shared_ptr<simpledb::metadata::MetadataManager> metadata_manager);
+              std::string_view tableName,
+              std::shared_ptr<simpledb::metadata::MetadataManager> metadataManager);
     ~TablePlan();
 
     std::shared_ptr<simpledb::query::Scan> open() override;
-    int blocks_accessed() const override;
-    int records_output() const override;
-    int distinct_values(std::string_view field) const override;
+    int blocksAccessed() const override;
+    int recordsOutput() const override;
+    int distinctValues(std::string_view field) const override;
     const record::Schema& schema() const override;
 
 private:
     std::shared_ptr<simpledb::tx::Transaction> d_tx;
-    std::string d_table_name;
+    std::string d_tableName;
     std::shared_ptr<record::Layout> d_layout;
-    metadata::StatInfo d_stat_info;
+    metadata::StatInfo d_statInfo;
 };
 
 } // namespace simpledb::plan

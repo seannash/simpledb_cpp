@@ -21,25 +21,25 @@ public:
                 std::shared_ptr<simpledb::tx::Transaction> tx,
                 std::shared_ptr<simpledb::metadata::MetadataManager> mdm);
    
-   std::shared_ptr<simpledb::plan::Plan> make_select_plan();
+   std::shared_ptr<simpledb::plan::Plan> makeSelectPlan();
    
-   std::shared_ptr<simpledb::plan::Plan> make_join_plan(
+   std::shared_ptr<simpledb::plan::Plan> makeJoinPlan(
        std::shared_ptr<simpledb::plan::Plan> current);
    
-   std::shared_ptr<simpledb::plan::Plan> make_product_plan(
+   std::shared_ptr<simpledb::plan::Plan> makeProductPlan(
        std::shared_ptr<simpledb::plan::Plan> current);
    
 private:
-   std::shared_ptr<simpledb::plan::Plan> make_index_select();
-   std::shared_ptr<simpledb::plan::Plan> make_index_join(
+   std::shared_ptr<simpledb::plan::Plan> makeIndexSelect();
+   std::shared_ptr<simpledb::plan::Plan> makeIndexJoin(
        std::shared_ptr<simpledb::plan::Plan> current,
        const simpledb::record::Schema& currsch);
-   std::shared_ptr<simpledb::plan::Plan> make_product_join(
+   std::shared_ptr<simpledb::plan::Plan> makeProductJoin(
        std::shared_ptr<simpledb::plan::Plan> current,
        const simpledb::record::Schema& currsch);
-   std::shared_ptr<simpledb::plan::Plan> add_select_pred(
+   std::shared_ptr<simpledb::plan::Plan> addSelectPred(
        std::shared_ptr<simpledb::plan::Plan> p);
-   std::shared_ptr<simpledb::plan::Plan> add_join_pred(
+   std::shared_ptr<simpledb::plan::Plan> addJoinPred(
        std::shared_ptr<simpledb::plan::Plan> p,
        const simpledb::record::Schema& currsch);
 

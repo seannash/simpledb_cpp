@@ -2,23 +2,23 @@
 
 namespace simpledb::parse {
 
-ModifyData::ModifyData(std::string table_name, std::string target_field, std::shared_ptr<simpledb::query::Expression> new_value, std::shared_ptr<simpledb::query::Predicate> predicate)
-    : d_table_name(std::move(table_name))
-    , d_target_field(std::move(target_field))
-    , d_new_value(std::move(new_value))
+ModifyData::ModifyData(std::string tableName, std::string targetField, std::shared_ptr<simpledb::query::Expression> newValue, std::shared_ptr<simpledb::query::Predicate> predicate)
+    : d_tableName(std::move(tableName))
+    , d_targetField(std::move(targetField))
+    , d_newValue(std::move(newValue))
     , d_predicate(std::move(predicate))
 {}
 
-const std::string& ModifyData::table_name() const {
-    return d_table_name;
+const std::string& ModifyData::tableName() const {
+    return d_tableName;
 }
 
-std::string ModifyData::target_field() const {
-    return d_target_field;
+std::string ModifyData::targetField() const {
+    return d_targetField;
 }
 
-std::shared_ptr<simpledb::query::Expression> ModifyData::new_value() const {
-    return d_new_value;
+std::shared_ptr<simpledb::query::Expression> ModifyData::newValue() const {
+    return d_newValue;
 }
 
 const std::shared_ptr<simpledb::query::Predicate> ModifyData::predicate() const {

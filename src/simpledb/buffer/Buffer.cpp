@@ -2,15 +2,15 @@
 
 namespace simpledb::buffer {
 
-Buffer::Buffer(std::shared_ptr<simpledb::file::FileManager> file_manager, 
-              std::shared_ptr<simpledb::log::LogManager> log_manager)
-    : d_file_manager(file_manager)
-    , d_log_manager(log_manager)
-    , d_page(file_manager->blockSize())
+Buffer::Buffer(std::shared_ptr<simpledb::file::FileManager> fileManager, 
+              std::shared_ptr<simpledb::log::LogManager> logManager)
+    : d_fileManager(fileManager)
+    , d_logManager(logManager)
+    , d_page(fileManager->blockSize())
     , d_pins(0)
-    , d_modifying_tx(-1)
-    , d_modifying_lsn(-1)
-    , d_block_id(simpledb::file::BlockId("",0))
+    , d_modifyingTx(-1)
+    , d_modifyingLsn(-1)
+    , d_blockId(simpledb::file::BlockId("",0))
 {
 }
 
@@ -22,36 +22,36 @@ simpledb::file::Page& Buffer::contents() {
 }
 
 simpledb::file::BlockId Buffer::block() {
-    return d_block_id;
+    return d_blockId;
 }
 
-bool Buffer::is_pinned() {
+bool Buffer::isPinned() {
     return d_pins > 0;
 }
 
-void Buffer::set_modified(int txnum, int lsn) {
-    d_modifying_tx = txnum;
+void Buffer::setModified(int txnum, int lsn) {
+    d_modifyingTx = txnum;
     if (lsn >= 0) {
-        d_modifying_lsn = lsn;
+        d_modifyingLsn = lsn;
     }
 }
 
-int Buffer::modifing_tx() {
-    return d_modifying_tx;
+int Buffer::modifingTx() {
+    return d_modifyingTx;
 }
 
-void Buffer::assign_to_block(const simpledb::file::BlockId& blk) {
+void Buffer::assignToBlock(const simpledb::file::BlockId& blk) {
     flush();
-    d_block_id = blk;
-    d_file_manager->read(d_block_id, &d_page);
+    d_blockId = blk;
+    d_fileManager->read(d_blockId, &d_page);
     d_pins = 0;
 }
 
 void Buffer::flush() {
-    if (d_modifying_tx >= 0) {
-        d_log_manager->flush(d_modifying_lsn);
-        d_file_manager->write(d_block_id, &d_page);
-        d_modifying_tx = -1;
+    if (d_modifyingTx >= 0) {
+        d_logManager->flush(d_modifyingLsn);
+        d_fileManager->write(d_blockId, &d_page);
+        d_modifyingTx = -1;
     }
 }
 

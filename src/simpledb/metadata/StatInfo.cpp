@@ -2,19 +2,19 @@
 
 namespace simpledb::metadata {
 
-StatInfo::StatInfo(int num_blocks, int num_records)
-: d_num_blocks(num_blocks), d_num_records(num_records) {}
+StatInfo::StatInfo(int numBlocks, int numRecords)
+: d_numBlocks(numBlocks), d_numRecords(numRecords) {}
 
-int StatInfo::blocks_accessed() const {
-    return d_num_blocks;
+int StatInfo::blocksAccessed() const {
+    return d_numBlocks;
 }
 
-int StatInfo::records_output() const {
-    return d_num_records;
+int StatInfo::recordsOutput() const {
+    return d_numRecords;
 }
 
-int StatInfo::distinct_values(std::string_view field) const {
-    return 1 + (d_num_records / 3); // TODO: Not accurate
+int StatInfo::distinctValues(std::string_view field) const {
+    return 1 + (d_numRecords / 3); // TODO: Not accurate
 }
 
 } // namespace simpledb::metadata

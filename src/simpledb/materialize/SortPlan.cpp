@@ -47,22 +47,19 @@ const simpledb::record::Schema& SortPlan::schema() const {
 std::vector<std::shared_ptr<TempTable>> SortPlan::splitIntoRuns(std::shared_ptr<simpledb::query::Scan> src) {
     std::vector<std::shared_ptr<TempTable>> temps;
     src->beforeFirst();
-    if (!src->next()) {
-        return temps;
-    }
+    bool hasmore = src->next();
+    // An empty source still gets one (empty) run for SortScan to read.
     auto currenttemp = std::make_shared<TempTable>(d_tx, d_schema);
     temps.push_back(currenttemp);
     auto currentscan = std::dynamic_pointer_cast<simpledb::query::UpdateScan>(currenttemp->open());
-    while (copy(*src, *currentscan))
-    // Create initial sorted runs
-    while (src->next()) {
+    // Start a new run whenever the next record sorts before the last one copied
+    while (hasmore && copy(*src, *currentscan)) {
         if (d_comp.compare(*src, *currentscan) < 0) {
             currentscan->close();
             currenttemp = std::make_shared<TempTable>(d_tx, d_schema);
             temps.push_back(currenttemp);
             currentscan = std::dynamic_pointer_cast<simpledb::query::UpdateScan>(currenttemp->open());
         }
-
     }
     currentscan->close();
     return temps;

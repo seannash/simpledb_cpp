@@ -11,7 +11,7 @@ ConcurrencyManager::~ConcurrencyManager() {
 
 void ConcurrencyManager::sLock(const simpledb::file::BlockId& blk) {
     if (d_locks.find(blk) == d_locks.end()) {
-        d_lockTable.sLock(blk);
+        s_lockTable.sLock(blk);
         d_locks[blk] = "S";
     }
 }
@@ -19,14 +19,14 @@ void ConcurrencyManager::sLock(const simpledb::file::BlockId& blk) {
 void ConcurrencyManager::xLock(const simpledb::file::BlockId& blk) {
     if (!hasXLock(blk)) {
         sLock(blk);  // Upgrade to X lock by first getting S lock
-        d_lockTable.xLock(blk);
+        s_lockTable.xLock(blk);
         d_locks[blk] = "X";
     }
 }
 
 void ConcurrencyManager::release() {
     for (const auto& [blk, _] : d_locks) {
-        d_lockTable.unlock(blk);
+        s_lockTable.unlock(blk);
     }
     d_locks.clear();
 }

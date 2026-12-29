@@ -16,7 +16,7 @@ public:
     void release();
 
 private:
-    LockTable d_lockTable;
+    inline static LockTable s_lockTable;  // shared by all transactions
     std::unordered_map<simpledb::file::BlockId, std::string> d_locks;
 
     bool hasXLock(const simpledb::file::BlockId& blk);

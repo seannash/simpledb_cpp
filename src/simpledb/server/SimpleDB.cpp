@@ -28,6 +28,9 @@ SimpleDB::SimpleDB(std::string_view dbDirectory, int blockSize, int bufferSize)
     d_logManager = std::make_shared<simpledb::log::LogManager>(d_fileManager, "logfile");
     d_bufferManager = std::make_shared<simpledb::buffer::BufferManager>(d_fileManager, d_logManager, bufferSize);
     auto tx = newTx();
+    if (!isNew) {
+        tx->recover();
+    }
     d_metadataManager = std::make_shared<simpledb::metadata::MetadataManager>(isNew, tx);
     tx->commit();
     std::shared_ptr<simpledb::plan::QueryPlanner> qplanner = std::make_shared<simpledb::plan::BasicQueryPlanner>(d_metadataManager);

@@ -51,3 +51,13 @@ target_link_libraries(sql_test
         Catch2::Catch2WithMain
 )
 add_test(NAME sql_test COMMAND sql_test)
+
+add_executable(select_plan_test
+    SelectPlan.t.cpp
+)
+target_link_libraries(select_plan_test
+    PRIVATE
+        simpledb
+        Catch2::Catch2WithMain
+)
+add_test(NAME select_plan_test COMMAND select_plan_test)

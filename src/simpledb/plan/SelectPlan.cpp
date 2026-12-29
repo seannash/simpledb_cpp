@@ -32,7 +32,7 @@ int SelectPlan::distinctValues(std::string_view field) const {
     if (!d_pred->equatesWithConstant(field).isNull()) {
         return 1;
     } else if (!d_pred->equatesWithField(field).isNull()) {
-        std::string_view otherField = d_pred->equatesWithField(field).asString();
+        const std::string otherField = d_pred->equatesWithField(field).asString();
         return std::min(d_plan->distinctValues(field), d_plan->distinctValues(otherField));
     } else {
         return d_plan->distinctValues(field);

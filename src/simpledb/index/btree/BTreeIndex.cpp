@@ -28,7 +28,7 @@ BTreeIndex::BTreeIndex(std::shared_ptr<simpledb::tx::Transaction> tx,
     if (d_tx->size(dirtbl) == 0) {
         d_tx->append(dirtbl);
         BTPage node{d_tx, d_rootblk, d_dirLayout};
-        node.format(d_rootblk, -1);
+        node.format(d_rootblk, 0);
         auto fldtype = dirsch.getType("dataval");
         simpledb::query::Constant minval = (fldtype == jdbc::ColumnType::INT)
             ? simpledb::query::Constant(std::numeric_limits<int>::min())
@@ -62,6 +62,7 @@ void BTreeIndex::insert(const simpledb::query::Constant& key, const simpledb::re
 {
     beforeFirst(key);
     auto e = d_leaf->insert(rid);
+    d_leaf->close();
     if (!e.has_value()) {
         return;
     }
@@ -69,8 +70,8 @@ void BTreeIndex::insert(const simpledb::query::Constant& key, const simpledb::re
     auto e2 = root.insert(e.value());
     if (e2.has_value()) {
         root.makeNewRoot(e2.value());
-    root.close();        
     }
+    root.close();
 }
 
 void BTreeIndex::deleteRow(const simpledb::query::Constant& key, const simpledb::record::RID& rid)
